@@ -361,4 +361,23 @@
     <string name="ai_preset_improve">Improve prose</string>
     <string name="ai_preset_brainstorm">Brainstorm</string>
     <string name="ai_preset_describe">Describe</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_ai">Writing assistant</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_appearance">Theme</string>
+    <string name="settings_appearance_hint">Paper, Dark Ink, Sepia or Midnight</string>
+    <string name="settings_files">Files</string>
+    <string name="settings_files_hint">Backups, exports, research and inbox</string>
+    <string name="settings_backup">Automatic backup</string>
+    <string name="settings_backup_hint">A ZIP backup is taken daily and the newest 7 are kept</string>
+    <string name="settings_keys_hint">BYOK keys for the streaming AI assistant</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_body">Offline-first novel-writing studio. Your manuscripts, keys and backups stay on your device.</string>
+    <string name="settings_open">Open</string>
+    <string name="settings_key_saved">Key saved</string>
+    <string name="settings_edit_book">Edit book</string>
 </resources>

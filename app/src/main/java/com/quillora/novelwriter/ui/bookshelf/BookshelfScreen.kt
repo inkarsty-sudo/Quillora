@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -73,6 +74,7 @@ fun BookshelfScreen(
     onBookClick: (String) -> Unit,
     onOpenFiles: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -120,6 +122,12 @@ fun BookshelfScreen(
                         Icon(
                             imageVector = Icons.Outlined.Folder,
                             contentDescription = stringResource(R.string.bookshelf_files_cd),
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.settings_title),
                         )
                     }
                 },

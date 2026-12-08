@@ -43,3 +43,9 @@ data class StatsRoute(val bookId: String)
 
 @Serializable
 data class ExportRoute(val bookId: String)
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data object AiKeysRoute

@@ -36,8 +36,11 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
 - **Phase 9 — AI BYOK** (done): streaming assistant (OpenAI-compatible + Anthropic over OkHttp SSE)
   with Continue / Improve / Brainstorm / Describe presets, custom instructions, insert-into-scene;
   API keys live only in EncryptedSharedPreferences (Keystore), never in Room, DataStore or backups.
+- **Phase 10 — Polish, Settings & Tests** (done): Settings hub (theme, files, auto-backup facts,
+  standalone BYOK key screen, about), edit-book from Book Detail, instrumented Compose UI tests
+  (editor stats/find-replace, scene card, chapter dialog, markdown/mentions).
 
-Next: Phase 10 (polish + settings + UI tests).
+All ten phases are complete.
 
 ## Tech stack (locked versions)
 

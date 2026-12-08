@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.quillora.novelwriter.core.navigation.AiAssistantRoute
+import com.quillora.novelwriter.core.navigation.AiKeysRoute
 import com.quillora.novelwriter.core.navigation.AppearanceRoute
 import com.quillora.novelwriter.core.navigation.BibleRoute
 import com.quillora.novelwriter.core.navigation.BookDetailRoute
@@ -20,10 +21,12 @@ import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
+import com.quillora.novelwriter.core.navigation.SettingsRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.core.navigation.TimelineRoute
 import com.quillora.novelwriter.ui.ai.AiAssistantScreen
+import com.quillora.novelwriter.ui.ai.AiKeysScreen
 import com.quillora.novelwriter.ui.appearance.AppearanceScreen
 import com.quillora.novelwriter.ui.bible.BibleScreen
 import com.quillora.novelwriter.ui.bookdetail.BookDetailScreen
@@ -33,6 +36,7 @@ import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
+import com.quillora.novelwriter.ui.settings.SettingsScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
@@ -71,7 +75,19 @@ fun QuilloraNavHost(
                 onBookClick = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId)) },
                 onOpenFiles = { navController.navigate(FilesBrowserRoute) },
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
+                onOpenSettings = { navController.navigate(SettingsRoute) },
             )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenAppearance = { navController.navigate(AppearanceRoute) },
+                onOpenFiles = { navController.navigate(FilesBrowserRoute) },
+                onOpenAiKeys = { navController.navigate(AiKeysRoute) },
+            )
+        }
+        composable<AiKeysRoute> {
+            AiKeysScreen(onBack = { navController.popBackStack() })
         }
         composable<BookDetailRoute> { backStackEntry ->
             val detailBookId = backStackEntry.toRoute<BookDetailRoute>().bookId

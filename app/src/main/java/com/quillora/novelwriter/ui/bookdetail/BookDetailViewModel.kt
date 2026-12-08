@@ -65,6 +65,7 @@ class BookDetailViewModel @Inject constructor(
     private val createChapterUseCase: CreateChapterUseCase,
     private val createSceneUseCase: CreateSceneUseCase,
     private val updatePartUseCase: UpdatePartUseCase,
+    private val updateBookUseCase: com.quillora.novelwriter.domain.usecase.UpdateBookUseCase,
     private val updateChapterUseCase: UpdateChapterUseCase,
     private val updateSceneUseCase: UpdateSceneUseCase,
     private val deletePartUseCase: DeletePartUseCase,
@@ -210,6 +211,10 @@ class BookDetailViewModel @Inject constructor(
 
     fun addScene(chapterId: String, title: String) {
         viewModelScope.launch { createSceneUseCase(chapterId = chapterId, title = title) }
+    }
+
+    fun updateBook(book: com.quillora.novelwriter.domain.model.Book) {
+        viewModelScope.launch { updateBookUseCase(book) }
     }
 
     fun updatePart(part: Part) {

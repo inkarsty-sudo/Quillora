@@ -20,7 +20,7 @@ data class Scene(
     val updatedAt: Long,
     val povCharacterId: String?,
     val locationId: String?,
-    val storyDate: Long?,
+    val storyDate: String?,
     val storyTime: String?,
     val sceneStatus: SceneStatus,
     val goal: String?,

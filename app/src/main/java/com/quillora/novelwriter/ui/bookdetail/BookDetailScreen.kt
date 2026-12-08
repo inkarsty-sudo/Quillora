@@ -82,6 +82,7 @@ fun BookDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<DialogState>(DialogState.None) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var editBookOpen by remember { mutableStateOf(false) }
     val state = uiState
 
     Scaffold(
@@ -130,6 +131,13 @@ fun BookDetailScreen(
                         )
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_edit_book)) },
+                            onClick = {
+                                menuExpanded = false
+                                editBookOpen = true
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.bible_title)) },
                             onClick = {
@@ -324,6 +332,31 @@ fun BookDetailScreen(
             },
         )
         DialogState.None -> Unit
+    }
+
+    if (editBookOpen) {
+        val success = state as? BookDetailViewModel.UiState.Success
+        if (success != null) {
+            com.quillora.novelwriter.ui.bookshelf.BookEditDialog(
+                initial = success.book,
+                onDismiss = { editBookOpen = false },
+                onConfirm = { draft ->
+                    viewModel.updateBook(
+                        success.book.copy(
+                            title = draft.title,
+                            author = draft.author,
+                            genre = draft.genre,
+                            description = draft.description,
+                            coverColor = draft.coverColor,
+                            targetWordCount = draft.targetWordCount,
+                            dailyGoal = draft.dailyGoal,
+                            status = draft.status,
+                        ),
+                    )
+                    editBookOpen = false
+                },
+            )
+        }
     }
 }
 
