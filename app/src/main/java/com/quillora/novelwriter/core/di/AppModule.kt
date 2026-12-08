@@ -3,9 +3,21 @@
 
 package com.quillora.novelwriter.core.di
 
+import com.quillora.novelwriter.data.repository.BibleRepositoryImpl
+import com.quillora.novelwriter.data.repository.BookRepositoryImpl
 import com.quillora.novelwriter.data.repository.InboxRepositoryImpl
+import com.quillora.novelwriter.data.repository.OutlineRepositoryImpl
+import com.quillora.novelwriter.data.repository.ResearchRepositoryImpl
+import com.quillora.novelwriter.data.repository.SnapshotRepositoryImpl
+import com.quillora.novelwriter.data.repository.StatsRepositoryImpl
 import com.quillora.novelwriter.data.repository.UserRepositoryImpl
+import com.quillora.novelwriter.domain.repository.BibleRepository
+import com.quillora.novelwriter.domain.repository.BookRepository
 import com.quillora.novelwriter.domain.repository.InboxRepository
+import com.quillora.novelwriter.domain.repository.OutlineRepository
+import com.quillora.novelwriter.domain.repository.ResearchRepository
+import com.quillora.novelwriter.domain.repository.SnapshotRepository
+import com.quillora.novelwriter.domain.repository.StatsRepository
 import com.quillora.novelwriter.domain.repository.UserRepository
 import dagger.Binds
 import dagger.Module
@@ -21,4 +33,22 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindInboxRepository(impl: InboxRepositoryImpl): InboxRepository
+
+    @Binds
+    abstract fun bindBookRepository(impl: BookRepositoryImpl): BookRepository
+
+    @Binds
+    abstract fun bindOutlineRepository(impl: OutlineRepositoryImpl): OutlineRepository
+
+    @Binds
+    abstract fun bindBibleRepository(impl: BibleRepositoryImpl): BibleRepository
+
+    @Binds
+    abstract fun bindResearchRepository(impl: ResearchRepositoryImpl): ResearchRepository
+
+    @Binds
+    abstract fun bindSnapshotRepository(impl: SnapshotRepositoryImpl): SnapshotRepository
+
+    @Binds
+    abstract fun bindStatsRepository(impl: StatsRepositoryImpl): StatsRepository
 }
