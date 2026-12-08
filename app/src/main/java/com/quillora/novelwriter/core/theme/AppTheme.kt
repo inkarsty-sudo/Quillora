@@ -14,7 +14,8 @@ enum class AppTheme(
     PAPER("paper", R.string.theme_paper, isDark = false),
     DARK_INK("dark_ink", R.string.theme_dark_ink, isDark = true),
     SEPIA("sepia", R.string.theme_sepia, isDark = false),
-    MIDNIGHT("midnight", R.string.theme_midnight, isDark = true);
+    MIDNIGHT("midnight", R.string.theme_midnight, isDark = true),
+    AMOLED("amoled", R.string.theme_amoled, isDark = true);
 
     companion object {
         fun fromKey(key: String?): AppTheme =

@@ -466,7 +466,11 @@ fun ChapterStatus.labelRes(): Int = when (this) {
 }
 
 fun SceneStatus.labelRes(): Int = when (this) {
+    SceneStatus.IDEA -> R.string.scene_status_idea
+    SceneStatus.OUTLINED -> R.string.scene_status_outlined
+    SceneStatus.FIRST_DRAFT -> R.string.scene_status_first_draft
     SceneStatus.DRAFT -> R.string.scene_status_draft
+    SceneStatus.REVISED -> R.string.scene_status_revised
     SceneStatus.POLISHED -> R.string.scene_status_polished
     SceneStatus.FINAL -> R.string.scene_status_final
 }

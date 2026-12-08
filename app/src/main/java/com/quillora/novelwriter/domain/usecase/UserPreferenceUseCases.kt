@@ -4,6 +4,7 @@
 package com.quillora.novelwriter.domain.usecase
 
 import com.quillora.novelwriter.core.theme.AppTheme
+import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -24,6 +25,18 @@ class ObserveOnboardingUseCase @Inject constructor(
     private val userRepository: UserRepository,
 ) {
     operator fun invoke(): Flow<Boolean> = userRepository.onboardingCompleted
+}
+
+class ObserveEditorPrefsUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<EditorPrefs> = userRepository.editorPrefs
+}
+
+class SetEditorPrefsUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke(prefs: EditorPrefs) = userRepository.setEditorPrefs(prefs)
 }
 
 class CompleteOnboardingUseCase @Inject constructor(

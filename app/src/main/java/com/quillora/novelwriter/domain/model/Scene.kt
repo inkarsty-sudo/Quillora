@@ -4,7 +4,11 @@
 package com.quillora.novelwriter.domain.model
 
 enum class SceneStatus {
+    IDEA,
+    OUTLINED,
+    FIRST_DRAFT,
     DRAFT,
+    REVISED,
     POLISHED,
     FINAL,
 }

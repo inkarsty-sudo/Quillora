@@ -1,0 +1,90 @@
+# Quillora Feature Plan
+
+Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) · 📋 planned · ⛔ out of scope (with reason).
+
+## 1. Core Writing & Distraction-Free Editor
+- ✅ Distraction-Free / Zen (focus) mode — hides system bars + all UI
+- 🔨 Typewriter scrolling — keep active line centered (batch 1)
+- 🔨 Focus highlighting — dim all but current paragraph (batch 1)
+- 🔨 Customizable typography — font family (serif/sans/mono), size, line height, margins (batch 1; first-line indent/paragraph spacing are layout-level and excluded by the 100k-safe BasicTextField choice)
+- ✅ Markdown + live preview (preview with bold/italic/headings/quotes)
+- 🔨 Smart punctuation — curly quotes, em-dash, ellipsis (batch 1)
+- ⛔ Multi-cursor — not supported by Android text editing APIs
+- 🔨 On-screen accessory toolbar — em-dash, quotes, scene break, undo/redo, tab, @ (batch 1)
+- 🔨 Hardware keyboard shortcuts — Ctrl+B/I/Z/Y/F (batch 1)
+- ⛔ Voice-to-text — Android IME dictation already covers this; audio memos deferred (recording permissions/UX)
+
+## 2. Manuscript Hierarchy & Organization
+- ✅ Nested binder Parts → Chapters → Scenes (Beats = scene notes)
+- ✅ Drag-and-drop reordering (transactional, survives restart)
+- 📋 Scene splitting & merging (batch 2)
+- ✅ Status tracking (extending to Idea/Outlined/First Draft/Revised/Final — batch 1)
+- 📋 Cut-room floor / Boneyard (soft-deleted scenes) (batch 2)
+- ⛔ Series/shared-world linking — multi-book schema redesign, deferred past alpha
+
+## 3. Plotting, Outlining & Visual Storyboarding
+- ✅ Digital corkboard (index cards, drag, POV/location/words/status)
+- 📋 Plot grid / matrix view (batch 2)
+- 📋 Story structure templates (Three-Act, Save the Cat, Hero's Journey, 7-Point) (batch 2)
+- ✅ Interactive timeline with editable story dates
+- ⛔ Mind-map canvas — standalone graphics editor, out of scope
+- ✅ Scene synopsis & beat notes (goal/conflict/outcome + notes field — notes editable in batch 1)
+
+## 4. Worldbuilding & Story Bible
+- ✅ Linked wiki @mentions in prose → character card
+- 🔨 [[Location]] wiki links → location card (batch 1)
+- ✅ Character sheets (traits, backstory, arc, voice, avatar)
+- 📋 Relationship web (batch 3, list-based)
+- ✅ Location profiles (type, climate, description, avatar)
+- 📋 Lore/glossary entries via Research Vault categories (batch 3)
+- ✅ Moodboards-lite (one image per character/location)
+- 📋 In-scene appearance tracker on character cards (batch 2)
+
+## 5. Revision, Editing & Self-Critique
+- ✅ Snapshots with restore (+ list with dates/word counts)
+- 📋 Inline comments & marginalia (batch 3)
+- 🔨 Regex / case / whole-word find & replace (batch 1 editor-scoped; project-wide in batch 2)
+- 📋 Pacing & readability analytics (Flesch-Kincaid, dialogue ratio, sentence length) (batch 2)
+- 📋 Overused word & echo detector (batch 2)
+- 📋 Text-to-speech read-aloud (batch 2)
+- ⛔ Track changes — full diff engine, out of scope
+
+## 6. Android-Specific UX
+- ✅ True offline-first (everything works with zero network; only optional BYOK AI touches network)
+- 📋 Adaptive multi-pane for tablets (batch 3)
+- ✅ Split-screen / floating windows compatible (standard Compose activity)
+- 🔨 AMOLED pure-black theme (batch 1)
+- ✅ Quick-capture widget + inbox + quick-settings tiles
+- ⛔ Stylus handwriting — needs androidx handwriting APIs outside the locked stack
+- ✅ Performance (LazyColumn, BasicTextField+TextFieldValue, bounded lists)
+
+## 7. Sync, Backup & Data Ownership
+- ⛔ Real-time multi-platform sync — needs servers/apps on other platforms
+- ⛔ Google Drive/Dropbox/OneDrive/WebDAV — OAuth SDKs outside the locked stack; BYOC roadmap post-alpha
+- ✅ Open human-readable formats (TXT, Markdown, EPUB, HTML planned) + ZIP backups
+- ✅ Automated rolling backups (daily, keeps 7)
+- ⛔ Smart merge conflict resolution — depends on multi-device sync
+
+## 8. Productivity, Goals & Gamification
+- ✅ Daily + total word targets (per book) + deadline-driven quota (batch 2 adds deadline)
+- 📋 Streak heatmap (GitHub-style) (batch 2)
+- ✅ Writing sprints (worker + notifications) — 📋 in-app sprint timer UI (batch 2)
+- ✅ Session statistics (words logged per save with duration)
+- 📋 Name generator + writing prompts (batch 2)
+
+## 9. Formatting, Compiling & Exporting
+- ✅ One-click compile (parts/chapters/scenes → file)
+- 📋 Front matter (title page, copyright, dedication) + chapter numbering + scene breaks (batch 2)
+- ✅ DOCX/EPUB/PDF/TXT/MD — 📋 HTML + RTF (batch 2), EPUB cover (batch 3)
+- 📋 Compile profiles (choose chapters, synopsis-only, Bible export) (batch 3)
+
+## 10. Privacy, Security & Business Model
+- ✅ BYOK AI — user picks provider or none at all
+- 📋 App PIN lock (Keystore-backed) (batch 2; biometric needs an out-of-stack artifact)
+- ⛔ E2EE cross-device sharing — depends on sync infrastructure
+- ✅ Free forever, no accounts, no analytics
+
+## Batches
+- **Batch 1 (now)**: typewriter scrolling, focus highlighting, smart punctuation, accessory toolbar, keyboard shortcuts, typography settings, [[Location]] links, scene notes field, extended scene statuses, AMOLED theme.
+- **Batch 2**: scene split/merge, boneyard, plot grid, structure templates, regex + project-wide find/replace, echo/readability analytics, TTS, heatmap, sprint timer UI, name generator, deadline calculator, front matter/numbering/scene breaks, HTML+RTF export, PIN lock, appearance tracker.
+- **Batch 3**: inline comments, relationships, glossary/lore categories, adaptive multi-pane, compile profiles, EPUB cover, [[worldbuilding]] links.

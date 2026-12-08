@@ -13,6 +13,7 @@ import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.utils.WordCounter
 import com.quillora.novelwriter.domain.model.Character
+import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.model.Location
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.Snapshot
@@ -20,6 +21,7 @@ import com.quillora.novelwriter.domain.usecase.CreateSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveEditorPrefsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneUseCase
 import com.quillora.novelwriter.domain.usecase.LogWritingSessionUseCase
@@ -27,6 +29,7 @@ import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
+import com.quillora.novelwriter.domain.usecase.SetEditorPrefsUseCase
 import com.quillora.novelwriter.domain.usecase.UpdateSceneUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -50,6 +53,8 @@ class EditorViewModel @Inject constructor(
     observeLocationsUseCase: ObserveLocationsUseCase,
     observeSnapshotsUseCase: ObserveSnapshotsUseCase,
     observeBookScenesUseCase: ObserveBookScenesUseCase,
+    observeEditorPrefsUseCase: ObserveEditorPrefsUseCase,
+    private val setEditorPrefsUseCase: SetEditorPrefsUseCase,
     private val saveSceneContentUseCase: SaveSceneContentUseCase,
     private val updateSceneUseCase: UpdateSceneUseCase,
     private val createSnapshotUseCase: CreateSnapshotUseCase,
@@ -86,6 +91,19 @@ class EditorViewModel @Inject constructor(
     private val bookSceneIds = MutableStateFlow<List<String>>(emptyList())
 
     private val sceneFlow = observeSceneUseCase(sceneId)
+
+    val editorPrefs: StateFlow<EditorPrefs> = observeEditorPrefsUseCase()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = EditorPrefs(),
+        )
+
+    fun updateEditorPrefs(transform: (EditorPrefs) -> EditorPrefs) {
+        viewModelScope.launch {
+            setEditorPrefsUseCase(transform(editorPrefs.value))
+        }
+    }
 
     private var saveJob: Job? = null
     private var lastLoggedWords: Int = 0
@@ -168,8 +186,35 @@ class EditorViewModel @Inject constructor(
         lastLoggedWords = newWords
     }
 
+    private val undoStack = ArrayDeque<TextFieldValue>()
+    private val redoStack = ArrayDeque<TextFieldValue>()
+
     fun onTextChange(value: TextFieldValue) {
-        editorText.value = value
+        undoStack.addLast(editorText.value)
+        if (undoStack.size > MAX_UNDO_STEPS) {
+            undoStack.removeFirst()
+        }
+        redoStack.clear()
+        val smartValue = applySmartPunctuation(value)
+        editorText.value = smartValue
+        scheduleSave(smartValue)
+    }
+
+    fun undo() {
+        val previous = undoStack.removeLastOrNull() ?: return
+        redoStack.addLast(editorText.value)
+        editorText.value = previous
+        scheduleSave(previous)
+    }
+
+    fun redo() {
+        val next = redoStack.removeLastOrNull() ?: return
+        undoStack.addLast(editorText.value)
+        editorText.value = next
+        scheduleSave(next)
+    }
+
+    private fun scheduleSave(value: TextFieldValue) {
         unsavedChanges.value = true
         saveJob?.cancel()
         saveJob = viewModelScope.launch {
@@ -178,6 +223,70 @@ class EditorViewModel @Inject constructor(
             logWordDelta(value.text)
             unsavedChanges.value = false
         }
+    }
+
+    fun insertAtCaret(text: String) {
+        val current = editorText.value
+        val caret = current.selection.end.coerceIn(0, current.text.length)
+        val newText = current.text.substring(0, caret) + text + current.text.substring(caret)
+        onTextChange(TextFieldValue(text = newText, selection = TextRange(caret + text.length)))
+    }
+
+    fun wrapSelection(prefix: String, suffix: String) {
+        val current = editorText.value
+        val start = current.selection.start
+        val end = current.selection.end
+        val inner = current.text.substring(start, end)
+        val newText = current.text.substring(0, start) + prefix + inner + suffix + current.text.substring(end)
+        onTextChange(
+            TextFieldValue(
+                text = newText,
+                selection = TextRange(start + prefix.length, end + prefix.length),
+            ),
+        )
+    }
+
+    private fun applySmartPunctuation(value: TextFieldValue): TextFieldValue {
+        if (!editorPrefs.value.smartPunctuation) return value
+        val caret = value.selection.end
+        if (!value.selection.collapsed || caret <= 0 || caret > value.text.length) return value
+        val text = value.text
+        return when (text[caret - 1]) {
+            '"' -> {
+                val open = caret == 1 || !text[caret - 2].isLetterOrDigit()
+                replaced(text, caret - 1, caret, if (open) "“" else "”", caret)
+            }
+            '\'' -> {
+                val open = caret == 1 || !text[caret - 2].isLetterOrDigit()
+                replaced(text, caret - 1, caret, if (open) "‘" else "’", caret)
+            }
+            '-' -> {
+                if (caret >= 2 && text[caret - 2] == '-') {
+                    replaced(text, caret - 2, caret, "—", caret - 1)
+                } else {
+                    value
+                }
+            }
+            '.' -> {
+                if (caret >= 3 && text[caret - 2] == '.' && text[caret - 3] == '.') {
+                    replaced(text, caret - 3, caret, "…", caret - 2)
+                } else {
+                    value
+                }
+            }
+            else -> value
+        }
+    }
+
+    private fun replaced(
+        text: String,
+        start: Int,
+        end: Int,
+        replacement: String,
+        newCaret: Int,
+    ): TextFieldValue {
+        val newText = text.substring(0, start) + replacement + text.substring(end)
+        return TextFieldValue(text = newText, selection = TextRange(newCaret))
     }
 
     fun setFocusMode(enabled: Boolean) {
@@ -301,5 +410,6 @@ class EditorViewModel @Inject constructor(
 
     companion object {
         const val AUTOSAVE_DEBOUNCE_MS = 2_000L
+        const val MAX_UNDO_STEPS = 100
     }
 }

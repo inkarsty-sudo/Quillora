@@ -6,6 +6,8 @@ package com.quillora.novelwriter.data.repository
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import com.quillora.novelwriter.core.theme.AppTheme
+import com.quillora.novelwriter.domain.model.EditorFontFamily
+import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.domain.repository.UserRepository
@@ -70,6 +72,35 @@ class UserRepositoryImpl @Inject constructor(
         withContext(Dispatchers.IO) {
             context.userDataStore.edit { preferences ->
                 preferences[UserPreferenceKeys.LAST_WRITING_DATE] = date
+            }
+        }
+    }
+
+    override val editorPrefs: Flow<EditorPrefs> =
+        context.userDataStore.data.map { preferences ->
+            EditorPrefs(
+                fontFamily = preferences[UserPreferenceKeys.EDITOR_FONT_FAMILY]
+                    ?.let { key -> EditorFontFamily.entries.firstOrNull { it.name == key } }
+                    ?: EditorFontFamily.SERIF,
+                fontSizeSp = preferences[UserPreferenceKeys.EDITOR_FONT_SIZE] ?: 18f,
+                lineHeightSp = preferences[UserPreferenceKeys.EDITOR_LINE_HEIGHT] ?: 30f,
+                marginDp = preferences[UserPreferenceKeys.EDITOR_MARGIN] ?: 16,
+                typewriterScrolling = preferences[UserPreferenceKeys.EDITOR_TYPEWRITER] ?: false,
+                focusHighlight = preferences[UserPreferenceKeys.EDITOR_FOCUS_HIGHLIGHT] ?: false,
+                smartPunctuation = preferences[UserPreferenceKeys.EDITOR_SMART_PUNCTUATION] ?: true,
+            )
+        }
+
+    override suspend fun setEditorPrefs(prefs: EditorPrefs) {
+        withContext(Dispatchers.IO) {
+            context.userDataStore.edit { preferences ->
+                preferences[UserPreferenceKeys.EDITOR_FONT_FAMILY] = prefs.fontFamily.name
+                preferences[UserPreferenceKeys.EDITOR_FONT_SIZE] = prefs.fontSizeSp
+                preferences[UserPreferenceKeys.EDITOR_LINE_HEIGHT] = prefs.lineHeightSp
+                preferences[UserPreferenceKeys.EDITOR_MARGIN] = prefs.marginDp
+                preferences[UserPreferenceKeys.EDITOR_TYPEWRITER] = prefs.typewriterScrolling
+                preferences[UserPreferenceKeys.EDITOR_FOCUS_HIGHLIGHT] = prefs.focusHighlight
+                preferences[UserPreferenceKeys.EDITOR_SMART_PUNCTUATION] = prefs.smartPunctuation
             }
         }
     }

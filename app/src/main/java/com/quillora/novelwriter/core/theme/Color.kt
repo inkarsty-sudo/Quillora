@@ -181,6 +181,42 @@ fun colorSchemeFor(theme: AppTheme): ColorScheme = when (theme) {
         scrim = Color(0xFF000000),
         surfaceTint = Color(0xFFD4AF6F),
     )
+    AppTheme.AMOLED -> darkColorScheme(
+        primary = Color(0xFFD8B778),
+        onPrimary = Color(0xFF151006),
+        primaryContainer = Color(0xFF3A3020),
+        onPrimaryContainer = Color(0xFFF0E2C4),
+        secondary = Color(0xFFB7BDC7),
+        onSecondary = Color(0xFF101216),
+        secondaryContainer = Color(0xFF262A31),
+        onSecondaryContainer = Color(0xFFD8DDE6),
+        tertiary = Color(0xFF9BC6B8),
+        onTertiary = Color(0xFF0B1612),
+        tertiaryContainer = Color(0xFF20322B),
+        onTertiaryContainer = Color(0xFFCFE8E0),
+        error = Color(0xFFF2B8B5),
+        onError = Color(0xFF601410),
+        errorContainer = Color(0xFF8C1D18),
+        onErrorContainer = Color(0xFFF9DEDC),
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFE8E8E8),
+        surface = Color(0xFF000000),
+        onSurface = Color(0xFFE8E8E8),
+        surfaceVariant = Color(0xFF141414),
+        onSurfaceVariant = Color(0xFFB4B4B4),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF0A0A0A),
+        surfaceContainer = Color(0xFF121212),
+        surfaceContainerHigh = Color(0xFF1A1A1A),
+        surfaceContainerHighest = Color(0xFF222222),
+        outline = Color(0xFF616161),
+        outlineVariant = Color(0xFF2E2E2E),
+        inverseSurface = Color(0xFFE8E8E8),
+        inverseOnSurface = Color(0xFF1A1A1A),
+        inversePrimary = Color(0xFFA9853F),
+        scrim = Color(0xFF000000),
+        surfaceTint = Color(0xFFD8B778),
+    )
 }
 
 fun quilloraExtrasFor(theme: AppTheme): QuilloraExtras = when (theme) {
@@ -220,6 +256,15 @@ fun quilloraExtrasFor(theme: AppTheme): QuilloraExtras = when (theme) {
         editorHint = Color(0xFF737E96),
         cardBackground = Color(0xFF1A2236),
         divider = Color(0xFF2B3349),
+        success = Color(0xFF8FCFA0),
+        warning = Color(0xFFE5BE7A),
+    )
+    AppTheme.AMOLED -> QuilloraExtras(
+        editorBackground = Color(0xFF000000),
+        editorText = Color(0xFFE8E8E8),
+        editorHint = Color(0xFF737373),
+        cardBackground = Color(0xFF0D0D0D),
+        divider = Color(0xFF222222),
         success = Color(0xFF8FCFA0),
         warning = Color(0xFFE5BE7A),
     )

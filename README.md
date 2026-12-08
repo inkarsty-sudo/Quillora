@@ -40,6 +40,12 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
   standalone BYOK key screen, about), edit-book from Book Detail, instrumented Compose UI tests
   (editor stats/find-replace, scene card, chapter dialog, markdown/mentions).
 
+- **Batch 1 — Editor experience** (done): typewriter scrolling, focus highlighting, smart
+  punctuation, on-screen accessory toolbar, hardware keyboard shortcuts (Ctrl+B/I/Z/Y/F),
+  customizable typography (font/size/line-height/margin) + editor settings sheet, [[Location]]
+  wiki links, scene notes field, 7-stage scene statuses, AMOLED theme. See `PLAN.md` for the
+  full feature roadmap (Batch 2/3 + out-of-scope rationale).
+
 All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
 
 ## Releases

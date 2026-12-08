@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -43,13 +44,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -72,7 +88,10 @@ fun EditorScreen(
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val prefs by viewModel.editorPrefs.collectAsStateWithLifecycle()
     var showMetadata by remember { mutableStateOf(false) }
+    var showEditorSettings by remember { mutableStateOf(false) }
+    var locationTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Location?>(null) }
     var showSnapshots by remember { mutableStateOf(false) }
     var showFindReplace by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
@@ -150,6 +169,12 @@ fun EditorScreen(
                                 contentDescription = stringResource(R.string.editor_metadata),
                             )
                         }
+                        IconButton(onClick = { showEditorSettings = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.editor_settings),
+                            )
+                        }
                         IconButton(onClick = { viewModel.setFocusMode(true) }) {
                             Icon(
                                 imageVector = Icons.Default.Lock,
@@ -203,8 +228,12 @@ fun EditorScreen(
                         MarkdownPreview(
                             content = state.text.text,
                             characters = state.characters,
+                            locations = state.locations,
                             onMentionClick = { id ->
                                 mentionTarget = state.characters.firstOrNull { it.id == id }
+                            },
+                            onLocationClick = { id ->
+                                locationTarget = state.locations.firstOrNull { it.id == id }
                             },
                             modifier = Modifier.weight(1f),
                         )
@@ -212,7 +241,9 @@ fun EditorScreen(
                         WritingSurface(
                             state = state,
                             viewModel = viewModel,
+                            prefs = prefs,
                             onMentionClick = { mentionTarget = it },
+                            onFindShortcut = { showFindReplace = true },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -257,6 +288,8 @@ fun EditorScreen(
                 onGoalChange = { goal -> viewModel.updateMetadata { it.copy(goal = goal) } },
                 onConflictChange = { conflict -> viewModel.updateMetadata { it.copy(conflict = conflict) } },
                 onOutcomeChange = { outcome -> viewModel.updateMetadata { it.copy(outcome = outcome) } },
+                notes = success.scene.notes,
+                onNotesChange = { notes -> viewModel.updateMetadata { it.copy(notes = notes) } },
             )
         }
     }
@@ -291,17 +324,52 @@ fun EditorScreen(
             onDismiss = { mentionTarget = null },
         )
     }
+    locationTarget?.let { location ->
+        LocationCardDialog(
+            location = location,
+            onDismiss = { locationTarget = null },
+        )
+    }
+    if (showEditorSettings) {
+        EditorSettingsSheet(
+            prefs = prefs,
+            onPrefsChange = { newPrefs -> viewModel.updateEditorPrefs { newPrefs } },
+            onDismiss = { showEditorSettings = false },
+        )
+    }
 }
 
 @Composable
 private fun WritingSurface(
     state: EditorViewModel.UiState.Success,
     viewModel: EditorViewModel,
+    prefs: com.quillora.novelwriter.domain.model.EditorPrefs,
     onMentionClick: (com.quillora.novelwriter.domain.model.Character) -> Unit,
+    onFindShortcut: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
     val suggestions = viewModel.mentionSuggestions(state.text.text, state.text.selection.end)
+    val density = LocalDensity.current
+    val baseColor = MaterialTheme.colorScheme.onSurface
+    val focusTransformation = rememberFocusHighlight(
+        enabled = prefs.focusHighlight,
+        text = state.text.text,
+        selectionEnd = state.text.selection.end,
+        baseColor = baseColor,
+    )
+
+    LaunchedEffect(state.text.selection.end, prefs.typewriterScrolling, prefs.lineHeightSp) {
+        if (prefs.typewriterScrolling) {
+            val caret = state.text.selection.end.coerceIn(0, state.text.text.length)
+            val lineIndex = state.text.text.substring(0, caret).count { it == '\n' }
+            val lineHeightPx = with(density) { prefs.lineHeightSp.sp.toPx() }
+            val target = (lineIndex * lineHeightPx - scrollState.viewportSize / 2f)
+                .toInt()
+                .coerceAtLeast(0)
+            scrollState.scrollTo(target)
+        }
+    }
 
     Column(modifier = modifier) {
         if (suggestions.isNotEmpty()) {
@@ -328,18 +396,94 @@ private fun WritingSurface(
             value = state.text,
             onValueChange = { viewModel.onTextChange(it) },
             textStyle = TextStyle(
-                fontFamily = FontFamily.Serif,
-                fontSize = 18.sp,
-                lineHeight = 30.sp,
-                color = MaterialTheme.colorScheme.onSurface,
+                fontFamily = when (prefs.fontFamily) {
+                    com.quillora.novelwriter.domain.model.EditorFontFamily.SERIF -> FontFamily.Serif
+                    com.quillora.novelwriter.domain.model.EditorFontFamily.SANS -> FontFamily.SansSerif
+                    com.quillora.novelwriter.domain.model.EditorFontFamily.MONO -> FontFamily.Monospace
+                },
+                fontSize = prefs.fontSizeSp.sp,
+                lineHeight = prefs.lineHeightSp.sp,
+                color = baseColor,
             ),
+            visualTransformation = focusTransformation,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
-                .padding(16.dp),
+                .padding(prefs.marginDp.dp)
+                .onPreviewKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) {
+                        return@onPreviewKeyEvent false
+                    }
+                    when (event.key) {
+                        Key.B -> {
+                            viewModel.wrapSelection("**", "**")
+                            true
+                        }
+                        Key.I -> {
+                            viewModel.wrapSelection("*", "*")
+                            true
+                        }
+                        Key.Z -> {
+                            if (event.isShiftPressed) viewModel.redo() else viewModel.undo()
+                            true
+                        }
+                        Key.Y -> {
+                            viewModel.redo()
+                            true
+                        }
+                        Key.F -> {
+                            onFindShortcut()
+                            true
+                        }
+                        else -> false
+                    }
+                },
         )
+        AccessoryToolbar(
+            onUndo = { viewModel.undo() },
+            onRedo = { viewModel.redo() },
+            onInsert = { viewModel.insertAtCaret(it) },
+            onTab = { viewModel.insertAtCaret("    ") },
+        )
+    }
+}
+
+@Composable
+private fun rememberFocusHighlight(
+    enabled: Boolean,
+    text: String,
+    selectionEnd: Int,
+    baseColor: Color,
+): VisualTransformation {
+    return remember(enabled, text, selectionEnd, baseColor) {
+        if (!enabled) {
+            VisualTransformation.None
+        } else {
+            VisualTransformation { annotated ->
+                val caret = selectionEnd.coerceIn(0, annotated.length)
+                val start = annotated.text.lastIndexOf("\n\n", (caret - 1).coerceAtLeast(0))
+                    .let { if (it < 0) 0 else it + 2 }
+                val end = annotated.text.indexOf("\n\n", caret)
+                    .let { if (it < 0) annotated.length else it }
+                val dimmed = baseColor.copy(alpha = 0.35f)
+                val builder = buildAnnotatedString {
+                    if (start > 0) {
+                        withStyle(SpanStyle(color = dimmed)) {
+                            append(annotated.text.substring(0, start))
+                        }
+                    }
+                    append(annotated.text.substring(start, end))
+                    if (end < annotated.length) {
+                        withStyle(SpanStyle(color = dimmed)) {
+                            append(annotated.text.substring(end))
+                        }
+                    }
+                }
+                TransformedText(builder, OffsetMapping.Identity)
+            }
+        }
     }
 }
 
@@ -347,17 +491,30 @@ private fun WritingSurface(
 private fun MarkdownPreview(
     content: String,
     characters: List<com.quillora.novelwriter.domain.model.Character>,
+    locations: List<com.quillora.novelwriter.domain.model.Location>,
     onMentionClick: (String) -> Unit,
+    onLocationClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mentions = remember(characters) {
         characters.associate { it.name.lowercase() to it.id }
     }
+    val locationLinks = remember(locations) {
+        locations.associate { it.name.lowercase() to it.id }
+    }
     val baseColor = MaterialTheme.colorScheme.onSurface
     val headingColor = MaterialTheme.colorScheme.primary
     val quoteColor = MaterialTheme.colorScheme.onSurfaceVariant
     val mentionColor = MaterialTheme.colorScheme.primary
-    val annotated = remember(content, mentions, baseColor, headingColor, quoteColor, mentionColor) {
+    val annotated = remember(
+        content,
+        mentions,
+        locationLinks,
+        baseColor,
+        headingColor,
+        quoteColor,
+        mentionColor,
+    ) {
         MarkdownRenderer.toAnnotatedString(
             content = content,
             baseColor = baseColor,
@@ -366,6 +523,8 @@ private fun MarkdownPreview(
             mentionColor = mentionColor,
             mentions = mentions,
             onMentionClick = onMentionClick,
+            locations = locationLinks,
+            onLocationClick = onLocationClick,
         )
     }
     Text(

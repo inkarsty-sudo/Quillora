@@ -393,4 +393,30 @@
     <string name="stats_goal_met">Daily goal reached</string>
     <string name="editor_next_scene">Next scene</string>
     <string name="editor_prev_scene">Previous scene</string>
+
+    <!-- Batch 1: editor experience -->
+    <string name="theme_amoled">AMOLED</string>
+    <string name="scene_status_idea">Idea</string>
+    <string name="scene_status_outlined">Outlined</string>
+    <string name="scene_status_first_draft">First draft</string>
+    <string name="scene_status_revised">Revised</string>
+    <string name="editor_settings">Editor settings</string>
+    <string name="editor_settings_font">Font</string>
+    <string name="editor_settings_font_serif">Serif</string>
+    <string name="editor_settings_font_sans">Sans</string>
+    <string name="editor_settings_font_mono">Mono</string>
+    <string name="editor_settings_font_size">Font size — %1$d sp</string>
+    <string name="editor_settings_line_height">Line height — %1$d sp</string>
+    <string name="editor_settings_margin">Page margin — %1$d dp</string>
+    <string name="editor_settings_typewriter">Typewriter scrolling</string>
+    <string name="editor_settings_focus_highlight">Focus highlighting (dim other paragraphs)</string>
+    <string name="editor_settings_smart_punctuation">Smart punctuation (curly quotes, em-dashes, ellipses)</string>
+    <string name="editor_toolbar_undo">Undo</string>
+    <string name="editor_toolbar_redo">Redo</string>
+    <string name="editor_toolbar_em_dash">Em-dash</string>
+    <string name="editor_toolbar_en_dash">En-dash</string>
+    <string name="editor_toolbar_quotes">Quotation marks</string>
+    <string name="editor_toolbar_scene_break">Scene break</string>
+    <string name="editor_toolbar_tab">Indent</string>
+    <string name="location_card_title">Location</string>
 </resources>
