@@ -44,3 +44,22 @@ class CompleteOnboardingUseCase @Inject constructor(
 ) {
     suspend operator fun invoke() = userRepository.setOnboardingCompleted()
 }
+
+class ObservePinLockUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<Boolean> = userRepository.pinLockEnabled
+}
+
+class ObservePinHashUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<String?> = userRepository.pinHash
+}
+
+class SetPinUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke(enabled: Boolean, hash: String?) =
+        userRepository.setPin(enabled, hash)
+}

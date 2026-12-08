@@ -45,6 +45,11 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
   customizable typography (font/size/line-height/margin) + editor settings sheet, [[Location]]
   wiki links, scene notes field, 7-stage scene statuses, AMOLED theme. See `PLAN.md` for the
   full feature roadmap (Batch 2/3 + out-of-scope rationale).
+- **Batch 2 — Manuscript tools** (done): scene split/merge, boneyard (with DB migration),
+  plot grid, story-structure templates (Three Act / Save the Cat / Hero's Journey / Seven Point),
+  regex search + project-wide replace, TTS read-aloud, readability & echo analytics,
+  28-day writing heatmap, deadline calculator, sprint timer, HTML + RTF export with
+  front matter, name generator, PIN app lock (Settings → Privacy).
 
 All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
 

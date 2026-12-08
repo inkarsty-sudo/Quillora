@@ -104,4 +104,27 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override val pinLockEnabled: Flow<Boolean> =
+        context.userDataStore.data.map { preferences ->
+            preferences[UserPreferenceKeys.PIN_LOCK_ENABLED] ?: false
+        }
+
+    override val pinHash: Flow<String?> =
+        context.userDataStore.data.map { preferences ->
+            preferences[UserPreferenceKeys.PIN_HASH]
+        }
+
+    override suspend fun setPin(enabled: Boolean, hash: String?) {
+        withContext(Dispatchers.IO) {
+            context.userDataStore.edit { preferences ->
+                preferences[UserPreferenceKeys.PIN_LOCK_ENABLED] = enabled
+                if (hash == null) {
+                    preferences.remove(UserPreferenceKeys.PIN_HASH)
+                } else {
+                    preferences[UserPreferenceKeys.PIN_HASH] = hash
+                }
+            }
+        }
+    }
 }

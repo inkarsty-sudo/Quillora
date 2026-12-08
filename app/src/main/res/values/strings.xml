@@ -474,4 +474,18 @@
     <string name="stats_sprint_minutes">%1$d min</string>
     <string name="stats_sprint_start">Start</string>
     <string name="stats_sprint_pause">Pause</string>
+
+    <!-- Batch 2: PIN lock -->
+    <string name="lock_title">Quillora is locked</string>
+    <string name="lock_enter_pin">Enter your PIN to continue</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_set_pin">Set PIN</string>
+    <string name="lock_disable">Turn lock off</string>
+    <string name="lock_set_hint">Choose a 4–8 digit PIN.</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_hint">Protect Quillora with a PIN</string>
+    <string name="settings_app_lock_on">PIN lock is on</string>
 </resources>

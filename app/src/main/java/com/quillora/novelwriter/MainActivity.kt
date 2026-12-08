@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.core.theme.AppTheme
 import com.quillora.novelwriter.core.theme.QuilloraTheme
 import com.quillora.novelwriter.ui.main.MainViewModel
+import com.quillora.novelwriter.ui.lock.LockGate
 import com.quillora.novelwriter.ui.navigation.QuilloraNavHost
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -51,7 +52,7 @@ class MainActivity : ComponentActivity() {
             val theme = (uiState as? MainViewModel.UiState.Success)?.theme ?: AppTheme.PAPER
             QuilloraTheme(theme = theme) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    QuilloraNavHost()
+                    LockGate(content = { QuilloraNavHost() })
                     SnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier.align(Alignment.BottomCenter),

@@ -88,3 +88,12 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
 - **Batch 1 (now)**: typewriter scrolling, focus highlighting, smart punctuation, accessory toolbar, keyboard shortcuts, typography settings, [[Location]] links, scene notes field, extended scene statuses, AMOLED theme.
 - **Batch 2**: scene split/merge, boneyard, plot grid, structure templates, regex + project-wide find/replace, echo/readability analytics, TTS, heatmap, sprint timer UI, name generator, deadline calculator, front matter/numbering/scene breaks, HTML+RTF export, PIN lock, appearance tracker.
 - **Batch 3**: inline comments, relationships, glossary/lore categories, adaptive multi-pane, compile profiles, EPUB cover, [[worldbuilding]] links.
+
+## Progress log
+- Batch 1 (editor experience) — DONE (commit d80e84b).
+- Batch 2 (manuscript tools) — DONE (commits a83b232 + PIN lock follow-up): scene
+  split/merge, boneyard + DB v3 migration, plot grid + 4 structure templates, regex +
+  project-wide replace, TTS read-aloud, readability/echo analytics, 28-day heatmap,
+  deadline calculator, sprint timer, HTML+RTF export with front matter, name generator,
+  PIN app lock. Remaining: Batch 3 (inline comments, relationship web, glossary,
+  adaptive multi-pane, compile profiles, EPUB cover).

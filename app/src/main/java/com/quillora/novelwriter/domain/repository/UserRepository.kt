@@ -18,4 +18,7 @@ interface UserRepository {
     suspend fun setLastWritingDate(date: String)
     val editorPrefs: Flow<EditorPrefs>
     suspend fun setEditorPrefs(prefs: EditorPrefs)
+    val pinLockEnabled: Flow<Boolean>
+    val pinHash: Flow<String?>
+    suspend fun setPin(enabled: Boolean, hash: String?)
 }

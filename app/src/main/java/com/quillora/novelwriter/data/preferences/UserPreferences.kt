@@ -26,4 +26,6 @@ object UserPreferenceKeys {
     val EDITOR_TYPEWRITER = booleanPreferencesKey("editor_typewriter")
     val EDITOR_FOCUS_HIGHLIGHT = booleanPreferencesKey("editor_focus_highlight")
     val EDITOR_SMART_PUNCTUATION = booleanPreferencesKey("editor_smart_punctuation")
+    val PIN_LOCK_ENABLED = booleanPreferencesKey("pin_lock_enabled")
+    val PIN_HASH = stringPreferencesKey("pin_hash")
 }
