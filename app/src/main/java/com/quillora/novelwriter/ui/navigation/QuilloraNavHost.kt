@@ -7,22 +7,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.quillora.novelwriter.core.navigation.AppearanceRoute
+import com.quillora.novelwriter.core.navigation.BibleRoute
 import com.quillora.novelwriter.core.navigation.BookDetailRoute
 import com.quillora.novelwriter.core.navigation.BookshelfRoute
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
+import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
+import com.quillora.novelwriter.core.navigation.TimelineRoute
 import com.quillora.novelwriter.ui.appearance.AppearanceScreen
+import com.quillora.novelwriter.ui.bible.BibleScreen
 import com.quillora.novelwriter.ui.bookdetail.BookDetailScreen
 import com.quillora.novelwriter.ui.bookshelf.BookshelfScreen
 import com.quillora.novelwriter.ui.editor.EditorScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
+import com.quillora.novelwriter.ui.research.ResearchScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
+import com.quillora.novelwriter.ui.timeline.TimelineScreen
 
 @Composable
 fun QuilloraNavHost(
@@ -60,14 +67,30 @@ fun QuilloraNavHost(
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
             )
         }
-        composable<BookDetailRoute> {
+        composable<BookDetailRoute> { backStackEntry ->
+            val detailBookId = backStackEntry.toRoute<BookDetailRoute>().bookId
             BookDetailScreen(
                 onBack = { navController.popBackStack() },
                 onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+                onOpenBible = { navController.navigate(BibleRoute(bookId = detailBookId)) },
+                onOpenResearch = { navController.navigate(ResearchRoute(bookId = detailBookId)) },
+                onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
             )
         }
         composable<EditorRoute> {
             EditorScreen(onBack = { navController.popBackStack() })
+        }
+        composable<BibleRoute> {
+            BibleScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ResearchRoute> {
+            ResearchScreen(onBack = { navController.popBackStack() })
+        }
+        composable<TimelineRoute> {
+            TimelineScreen(
+                onBack = { navController.popBackStack() },
+                onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+            )
         }
         composable<FilesBrowserRoute> {
             FilesBrowserScreen(onBack = { navController.popBackStack() })

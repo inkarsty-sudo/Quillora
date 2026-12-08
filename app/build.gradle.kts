@@ -78,6 +78,11 @@ dependencies {
 
     implementation(libs.reorderable)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.coil.compose)
+    implementation(libs.vico.compose.m3)
+    implementation(libs.okhttp)
+    implementation(libs.poi.ooxml)
 
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)

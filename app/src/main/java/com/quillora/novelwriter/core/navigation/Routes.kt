@@ -25,3 +25,12 @@ data class BookDetailRoute(val bookId: String)
 
 @Serializable
 data class EditorRoute(val sceneId: String)
+
+@Serializable
+data class BibleRoute(val bookId: String)
+
+@Serializable
+data class ResearchRoute(val bookId: String)
+
+@Serializable
+data class TimelineRoute(val bookId: String)

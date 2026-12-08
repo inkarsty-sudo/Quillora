@@ -34,3 +34,9 @@ class GetStorageInfoUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(): StorageInfo = filesRepository.getStorageInfo()
 }
+
+class SaveAvatarUseCase @Inject constructor(
+    private val filesRepository: FilesRepository,
+) {
+    suspend operator fun invoke(sourceUri: android.net.Uri): String = filesRepository.saveAvatar(sourceUri)
+}

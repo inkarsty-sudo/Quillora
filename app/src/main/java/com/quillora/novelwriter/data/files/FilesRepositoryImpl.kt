@@ -57,6 +57,17 @@ class FilesRepositoryImpl @Inject constructor(
         FileShareInfo(uri = uri, mimeType = mimeType)
     }
 
+    override suspend fun saveAvatar(sourceUri: android.net.Uri): String = withContext(Dispatchers.IO) {
+        val dir = QuilloraStorage.avatarsDir(context)
+        val target = File(dir, "avatar_${System.currentTimeMillis()}_${java.util.UUID.randomUUID()}.img")
+        val input = context.contentResolver.openInputStream(sourceUri)
+            ?: return@withContext ""
+        input.use { source ->
+            target.outputStream().use { output -> source.copyTo(output) }
+        }
+        target.absolutePath
+    }
+
     override suspend fun getStorageInfo(): StorageInfo = withContext(Dispatchers.IO) {
         QuilloraStorage.createFolders(context)
         val used = QuilloraStorage.rootDir(context).walkTopDown().sumOf { it.length() }

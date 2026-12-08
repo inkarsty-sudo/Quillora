@@ -230,4 +230,74 @@
     <string name="editor_mention_title">Character</string>
     <string name="editor_menu">Editor menu</string>
     <string name="editor_title_hint">Scene title</string>
+    <string name="editor_saved">Saved</string>
+    <string name="editor_unsaved">Unsaved changes</string>
+    <string name="editor_words">%1$d words</string>
+    <string name="editor_chars">%1$d characters</string>
+    <string name="editor_reading_time">~%1$d min read</string>
+    <string name="editor_pov_label">Point of view</string>
+    <string name="editor_location_label">Location</string>
+    <string name="editor_preview_mode">Markdown preview</string>
+    <string name="editor_focus_exit">Exit focus mode</string>
+    <string name="editor_no_snapshots">No snapshots yet</string>
+
+    <!-- Story Bible -->
+    <string name="bible_title">Story Bible</string>
+    <string name="bible_tab_characters">Characters</string>
+    <string name="bible_tab_locations">Locations</string>
+    <string name="bible_add_character">Add character</string>
+    <string name="bible_add_location">Add location</string>
+    <string name="bible_edit_character">Edit character</string>
+    <string name="bible_edit_location">Edit location</string>
+    <string name="bible_name">Name</string>
+    <string name="bible_role">Role</string>
+    <string name="bible_aliases">Aliases</string>
+    <string name="bible_age">Age</string>
+    <string name="bible_appearance">Appearance</string>
+    <string name="bible_traits">Traits</string>
+    <string name="bible_backstory">Backstory</string>
+    <string name="bible_arc">Character arc</string>
+    <string name="bible_voice_notes">Voice notes</string>
+    <string name="bible_alive">Alive</string>
+    <string name="bible_deceased">Deceased</string>
+    <string name="bible_pick_image">Choose image</string>
+    <string name="bible_remove_image">Remove image</string>
+    <string name="bible_location_type">Type</string>
+    <string name="bible_location_climate">Climate</string>
+    <string name="bible_location_description">Description</string>
+    <string name="bible_no_characters">No characters yet</string>
+    <string name="bible_no_locations">No locations yet</string>
+    <string name="bible_delete_character_title">Delete character</string>
+    <string name="bible_delete_character_body">Delete "%1$s" and unlink them from scenes?</string>
+    <string name="bible_delete_location_title">Delete location</string>
+    <string name="bible_delete_location_body">Delete "%1$s" and unlink it from scenes?</string>
+
+    <!-- Research Vault -->
+    <string name="research_title">Research Vault</string>
+    <string name="research_add">Add research</string>
+    <string name="research_edit">Edit research</string>
+    <string name="research_item_title">Title</string>
+    <string name="research_content">Notes</string>
+    <string name="research_uri">Link or file path</string>
+    <string name="research_type">Type</string>
+    <string name="research_type_note">Note</string>
+    <string name="research_type_link">Link</string>
+    <string name="research_type_image">Image</string>
+    <string name="research_type_pdf">PDF</string>
+    <string name="research_type_video">Video</string>
+    <string name="research_type_file">File</string>
+    <string name="research_filter_all">All</string>
+    <string name="research_attached_scene">Attached scene</string>
+    <string name="research_scene_none">Not attached</string>
+    <string name="research_open_link">Open link</string>
+    <string name="research_no_items">No research yet</string>
+    <string name="research_delete_title">Delete research</string>
+    <string name="research_delete_body">Delete "%1$s"?</string>
+
+    <!-- Timeline -->
+    <string name="timeline_title">Timeline</string>
+    <string name="timeline_story_date">Story date</string>
+    <string name="timeline_edit_date">Edit story date</string>
+    <string name="timeline_no_date">Undated</string>
+    <string name="timeline_no_scenes">No scenes yet</string>
 </resources>

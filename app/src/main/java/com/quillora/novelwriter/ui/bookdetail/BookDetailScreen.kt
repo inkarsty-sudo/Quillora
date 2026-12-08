@@ -22,7 +22,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -69,10 +72,14 @@ private sealed interface DialogState {
 fun BookDetailScreen(
     onBack: () -> Unit,
     onSceneClick: (String) -> Unit,
+    onOpenBible: () -> Unit,
+    onOpenResearch: () -> Unit,
+    onOpenTimeline: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<DialogState>(DialogState.None) }
+    var menuExpanded by remember { mutableStateOf(false) }
     val state = uiState
 
     Scaffold(
@@ -112,6 +119,35 @@ fun BookDetailScreen(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = stringResource(R.string.bookdetail_add_part),
+                        )
+                    }
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.bookshelf_book_options),
+                        )
+                    }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.bible_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenBible()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.research_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenResearch()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.timeline_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenTimeline()
+                            },
                         )
                     }
                 },

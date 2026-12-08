@@ -20,7 +20,7 @@ interface SceneDao {
 
     @Query(
         "SELECT s.* FROM scenes s INNER JOIN chapters c ON s.chapterId = c.id " +
-            "WHERE c.bookId = :bookId ORDER BY s.orderIndex ASC"
+            "WHERE c.bookId = :bookId ORDER BY c.orderIndex ASC, s.orderIndex ASC"
     )
     fun observeByBook(bookId: String): Flow<List<SceneEntity>>
 
