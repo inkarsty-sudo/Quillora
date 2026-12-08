@@ -18,4 +18,18 @@
 # Coroutines
 -dontwarn kotlinx.coroutines.debug.**
 
+# Apache POI (DOCX export): keep OOXML schema classes used via reflection.
+-keep class org.apache.poi.** { *; }
+-dontwarn org.apache.poi.**
+-dontwarn org.openxmlformats.**
+-dontwarn org.apache.xmlbeans.**
+-dontwarn org.apache.commons.**
+-dontwarn javax.xml.**
+-dontwarn org.w3c.dom.**
+
+# OkHttp and Okio ship consumer rules; silence optional servlet/conscrypt refs.
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
+
 # EncryptedSharedPreferences (Security-Crypto) keeps its own consumer rules.

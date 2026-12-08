@@ -40,7 +40,12 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
   standalone BYOK key screen, about), edit-book from Book Detail, instrumented Compose UI tests
   (editor stats/find-replace, scene card, chapter dialog, markdown/mentions).
 
-All ten phases are complete.
+All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
+
+## Releases
+
+- **v0.0.1-alpha** — first alpha: the complete feature set above. Build the APK with
+  `./gradlew :app:assembleRelease` (ProGuard rules included for POI/OkHttp/serialization).
 
 ## Tech stack (locked versions)
 

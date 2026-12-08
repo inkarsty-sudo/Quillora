@@ -10,6 +10,7 @@ import androidx.navigation.toRoute
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveBookUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveBookWordsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveWritingLogsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +28,7 @@ class StatsViewModel @Inject constructor(
     observeBookWordsUseCase: ObserveBookWordsUseCase,
     observeWritingLogsUseCase: ObserveWritingLogsUseCase,
     observeBookScenesUseCase: ObserveBookScenesUseCase,
+    observeBookUseCase: ObserveBookUseCase,
 ) : ViewModel() {
 
     val bookId: String = savedStateHandle.toRoute<StatsRoute>().bookId
@@ -43,6 +45,7 @@ class StatsViewModel @Inject constructor(
             val sessionCount: Int,
             val avgPerActiveDay: Int,
             val daily: List<DayStat>,
+            val dailyGoal: Int,
         ) : UiState
 
         data class Error(val messageRes: Int) : UiState
@@ -52,7 +55,8 @@ class StatsViewModel @Inject constructor(
         observeBookWordsUseCase(bookId),
         observeWritingLogsUseCase(),
         observeBookScenesUseCase(bookId),
-    ) { totalWords, logs, bookScenes ->
+        observeBookUseCase(bookId),
+    ) { totalWords, logs, bookScenes, book ->
         val sceneIds = bookScenes.map { it.id }.toSet()
         val bookLogs = logs.filter { it.sceneId in sceneIds }
         val wordsByDate = bookLogs.groupBy { it.date }.mapValues { entry -> entry.value.sumOf { it.wordCount } }
@@ -82,6 +86,7 @@ class StatsViewModel @Inject constructor(
             sessionCount = bookLogs.size,
             avgPerActiveDay = if (activeDays > 0) wordsByDate.values.filter { it > 0 }.sum() / activeDays else 0,
             daily = last14,
+            dailyGoal = book?.dailyGoal ?: 0,
         ) as UiState
     }
         .catch { emit(UiState.Error(R.string.error_generic)) }

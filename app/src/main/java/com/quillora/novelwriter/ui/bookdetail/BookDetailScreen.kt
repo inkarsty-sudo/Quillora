@@ -77,6 +77,7 @@ fun BookDetailScreen(
     onOpenTimeline: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenExport: () -> Unit,
+    onOpenSearch: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -131,6 +132,13 @@ fun BookDetailScreen(
                         )
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.search_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenSearch()
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.settings_edit_book)) },
                             onClick = {

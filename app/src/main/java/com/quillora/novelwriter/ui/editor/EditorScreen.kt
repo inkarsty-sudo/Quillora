@@ -68,6 +68,7 @@ private const val READING_WORDS_PER_MINUTE = 250
 fun EditorScreen(
     onBack: () -> Unit,
     onOpenAi: () -> Unit = {},
+    onOpenScene: (String) -> Unit = {},
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -194,6 +195,8 @@ fun EditorScreen(
                             chars = state.text.text.length,
                             readingMinutes = WordCounter.countWords(state.text.text) / READING_WORDS_PER_MINUTE,
                             unsavedChanges = state.unsavedChanges,
+                            onPreviousScene = { viewModel.previousSceneId()?.let(onOpenScene) },
+                            onNextScene = { viewModel.nextSceneId()?.let(onOpenScene) },
                         )
                     }
                     if (state.previewMode && !focusMode) {

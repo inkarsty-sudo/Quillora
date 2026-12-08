@@ -39,6 +39,9 @@ data class ResearchRoute(val bookId: String)
 data class TimelineRoute(val bookId: String)
 
 @Serializable
+data class SearchRoute(val bookId: String)
+
+@Serializable
 data class StatsRoute(val bookId: String)
 
 @Serializable

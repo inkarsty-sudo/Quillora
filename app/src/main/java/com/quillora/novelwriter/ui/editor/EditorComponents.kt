@@ -19,6 +19,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.SceneStatus
@@ -50,6 +55,8 @@ fun StatsBar(
     chars: Int,
     readingMinutes: Int,
     unsavedChanges: Boolean,
+    onPreviousScene: (() -> Unit)? = null,
+    onNextScene: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -57,6 +64,22 @@ fun StatsBar(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onPreviousScene != null) {
+            IconButton(onClick = onPreviousScene) {
+                Icon(
+                    imageVector = Icons.Default.ChevronLeft,
+                    contentDescription = stringResource(R.string.editor_prev_scene),
+                )
+            }
+        }
+        if (onNextScene != null) {
+            IconButton(onClick = onNextScene) {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = stringResource(R.string.editor_next_scene),
+                )
+            }
+        }
         Text(
             text = stringResource(R.string.editor_words, words),
             style = MaterialTheme.typography.labelMedium,

@@ -21,6 +21,7 @@ import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
+import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
@@ -36,6 +37,7 @@ import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
+import com.quillora.novelwriter.ui.search.SearchScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
@@ -99,6 +101,7 @@ fun QuilloraNavHost(
                 onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
                 onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
+                onOpenSearch = { navController.navigate(SearchRoute(bookId = detailBookId)) },
             )
         }
         composable<EditorRoute> { backStackEntry ->
@@ -106,6 +109,7 @@ fun QuilloraNavHost(
             EditorScreen(
                 onBack = { navController.popBackStack() },
                 onOpenAi = { navController.navigate(AiAssistantRoute(sceneId = editorSceneId)) },
+                onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
             )
         }
         composable<AiAssistantRoute> {
@@ -125,6 +129,12 @@ fun QuilloraNavHost(
         }
         composable<StatsRoute> {
             StatsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<SearchRoute> {
+            SearchScreen(
+                onBack = { navController.popBackStack() },
+                onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+            )
         }
         composable<ExportRoute> {
             ExportScreen(onBack = { navController.popBackStack() })

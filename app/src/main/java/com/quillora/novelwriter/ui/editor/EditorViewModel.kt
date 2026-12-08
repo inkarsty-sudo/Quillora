@@ -23,6 +23,7 @@ import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneUseCase
 import com.quillora.novelwriter.domain.usecase.LogWritingSessionUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
@@ -48,6 +49,7 @@ class EditorViewModel @Inject constructor(
     observeCharactersUseCase: ObserveCharactersUseCase,
     observeLocationsUseCase: ObserveLocationsUseCase,
     observeSnapshotsUseCase: ObserveSnapshotsUseCase,
+    observeBookScenesUseCase: ObserveBookScenesUseCase,
     private val saveSceneContentUseCase: SaveSceneContentUseCase,
     private val updateSceneUseCase: UpdateSceneUseCase,
     private val createSnapshotUseCase: CreateSnapshotUseCase,
@@ -81,6 +83,7 @@ class EditorViewModel @Inject constructor(
     private val unsavedChanges = MutableStateFlow(false)
     private val characters = MutableStateFlow<List<Character>>(emptyList())
     private val locations = MutableStateFlow<List<Location>>(emptyList())
+    private val bookSceneIds = MutableStateFlow<List<String>>(emptyList())
 
     private val sceneFlow = observeSceneUseCase(sceneId)
 
@@ -109,6 +112,11 @@ class EditorViewModel @Inject constructor(
                 }
                 launch {
                     observeLocationsUseCase(chapter.bookId).collect { locations.value = it }
+                }
+                launch {
+                    observeBookScenesUseCase(chapter.bookId).collect { scenes ->
+                        bookSceneIds.value = scenes.map { it.id }
+                    }
                 }
             }
         }
@@ -237,6 +245,18 @@ class EditorViewModel @Inject constructor(
         if (newText != current.text) {
             onTextChange(TextFieldValue(text = newText, selection = TextRange(newText.length)))
         }
+    }
+
+    fun nextSceneId(): String? {
+        val ids = bookSceneIds.value
+        val index = ids.indexOf(sceneId)
+        return if (index >= 0 && index < ids.lastIndex) ids[index + 1] else null
+    }
+
+    fun previousSceneId(): String? {
+        val ids = bookSceneIds.value
+        val index = ids.indexOf(sceneId)
+        return if (index > 0) ids[index - 1] else null
     }
 
     fun insertMention(characterId: String, characterName: String) {

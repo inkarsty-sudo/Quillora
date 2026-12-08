@@ -20,6 +20,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -135,6 +136,43 @@ fun StatsScreen(
                             value = state.avgPerActiveDay.toString(),
                             modifier = Modifier.weight(1f),
                         )
+                    }
+                    if (state.dailyGoal > 0) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = stringResource(R.string.stats_daily_goal),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = if (state.todayWords >= state.dailyGoal) {
+                                        stringResource(R.string.stats_goal_met)
+                                    } else {
+                                        stringResource(
+                                            R.string.stats_goal_of,
+                                            state.todayWords,
+                                            state.dailyGoal,
+                                        )
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                LinearProgressIndicator(
+                                    progress = {
+                                        (state.todayWords.toFloat() / state.dailyGoal)
+                                            .coerceIn(0f, 1f)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp),
+                                )
+                            }
+                        }
                     }
                     ChartCard(title = stringResource(R.string.stats_chart_daily)) {
                         DailyColumnChart(daily = state.daily)

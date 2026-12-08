@@ -380,4 +380,17 @@
     <string name="settings_open">Open</string>
     <string name="settings_key_saved">Key saved</string>
     <string name="settings_edit_book">Edit book</string>
+
+    <!-- Manuscript search -->
+    <string name="search_title">Search manuscript</string>
+    <string name="search_hint">Find in scenes</string>
+    <string name="search_empty_hint">Type to search scene titles and text</string>
+    <string name="search_no_results">No matches</string>
+
+    <!-- Goal + scene navigation -->
+    <string name="stats_daily_goal">Daily goal</string>
+    <string name="stats_goal_of">%1$d of %2$d words today</string>
+    <string name="stats_goal_met">Daily goal reached</string>
+    <string name="editor_next_scene">Next scene</string>
+    <string name="editor_prev_scene">Previous scene</string>
 </resources>
