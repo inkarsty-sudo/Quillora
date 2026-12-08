@@ -22,6 +22,7 @@ import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneUseCase
+import com.quillora.novelwriter.domain.usecase.LogWritingSessionUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
@@ -52,6 +53,7 @@ class EditorViewModel @Inject constructor(
     private val createSnapshotUseCase: CreateSnapshotUseCase,
     private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
     private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
+    private val logWritingSessionUseCase: LogWritingSessionUseCase,
 ) : ViewModel() {
 
     val sceneId: String = savedStateHandle.toRoute<EditorRoute>().sceneId
@@ -82,6 +84,10 @@ class EditorViewModel @Inject constructor(
 
     private val sceneFlow = observeSceneUseCase(sceneId)
 
+    private var saveJob: Job? = null
+    private var lastLoggedWords: Int = 0
+    private var lastLogTimeMs: Long = System.currentTimeMillis()
+
     init {
         viewModelScope.launch {
             val scene = sceneFlow.first()
@@ -94,6 +100,8 @@ class EditorViewModel @Inject constructor(
                 selection = TextRange(scene.content.length),
             )
             textSeeded.value = true
+            lastLoggedWords = WordCounter.countWords(scene.content)
+            lastLogTimeMs = System.currentTimeMillis()
             val chapter = observeChapterUseCase(scene.chapterId).first()
             if (chapter != null) {
                 launch {
@@ -137,7 +145,20 @@ class EditorViewModel @Inject constructor(
             initialValue = UiState.Loading,
         )
 
-    private var saveJob: Job? = null
+    private suspend fun logWordDelta(currentText: String) {
+        val newWords = WordCounter.countWords(currentText)
+        val delta = newWords - lastLoggedWords
+        if (delta != 0) {
+            val now = System.currentTimeMillis()
+            logWritingSessionUseCase(
+                wordCount = delta,
+                durationMs = (now - lastLogTimeMs).coerceAtLeast(1L),
+                sceneId = sceneId,
+            )
+            lastLogTimeMs = now
+        }
+        lastLoggedWords = newWords
+    }
 
     fun onTextChange(value: TextFieldValue) {
         editorText.value = value
@@ -146,6 +167,7 @@ class EditorViewModel @Inject constructor(
         saveJob = viewModelScope.launch {
             delay(AUTOSAVE_DEBOUNCE_MS)
             saveSceneContentUseCase(sceneId, value.text)
+            logWordDelta(value.text)
             unsavedChanges.value = false
         }
     }
@@ -198,6 +220,7 @@ class EditorViewModel @Inject constructor(
             saveJob = launch {
                 delay(AUTOSAVE_DEBOUNCE_MS)
                 saveSceneContentUseCase(sceneId, restored.content)
+                logWordDelta(restored.content)
                 unsavedChanges.value = false
             }
         }

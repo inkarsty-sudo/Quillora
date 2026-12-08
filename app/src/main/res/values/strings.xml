@@ -300,4 +300,18 @@
     <string name="timeline_edit_date">Edit story date</string>
     <string name="timeline_no_date">Undated</string>
     <string name="timeline_no_scenes">No scenes yet</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_total_words">Total words</string>
+    <string name="stats_streak">Day streak</string>
+    <string name="stats_best_day">Best day</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_avg_per_day">Avg / active day</string>
+    <string name="stats_chart_daily">Words per day (14 days)</string>
+    <string name="stats_chart_cumulative">Cumulative words (14 days)</string>
+    <string name="stats_no_data">No writing activity yet</string>
+    <string name="stats_words_unit">words</string>
+    <string name="stats_days_unit">days</string>
 </resources>

@@ -75,6 +75,7 @@ fun BookDetailScreen(
     onOpenBible: () -> Unit,
     onOpenResearch: () -> Unit,
     onOpenTimeline: () -> Unit,
+    onOpenStats: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -147,6 +148,13 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenTimeline()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.stats_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenStats()
                             },
                         )
                     }

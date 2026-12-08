@@ -19,6 +19,7 @@ import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
+import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.core.navigation.TimelineRoute
 import com.quillora.novelwriter.ui.appearance.AppearanceScreen
 import com.quillora.novelwriter.ui.bible.BibleScreen
@@ -29,6 +30,7 @@ import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
+import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
 
 @Composable
@@ -75,6 +77,7 @@ fun QuilloraNavHost(
                 onOpenBible = { navController.navigate(BibleRoute(bookId = detailBookId)) },
                 onOpenResearch = { navController.navigate(ResearchRoute(bookId = detailBookId)) },
                 onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
+                onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
             )
         }
         composable<EditorRoute> {
@@ -91,6 +94,9 @@ fun QuilloraNavHost(
                 onBack = { navController.popBackStack() },
                 onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
             )
+        }
+        composable<StatsRoute> {
+            StatsScreen(onBack = { navController.popBackStack() })
         }
         composable<FilesBrowserRoute> {
             FilesBrowserScreen(onBack = { navController.popBackStack() })

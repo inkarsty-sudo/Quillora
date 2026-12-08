@@ -24,9 +24,14 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
   2000ms-debounce auto-save, metadata panel (POV, location, story date, status, goal, conflict,
   outcome), smart `@` character mentions with tap-to-open card, snapshot history with restore,
   find & replace, markdown preview with clickable mentions.
+- **Phase 6 — Story Bible, Research Vault, Timeline** (done): character and location profiles with
+  image avatars (photo picker → private storage), typed research items with scene attachments and
+  link opening, story timeline with editable story dates.
+- **Phase 7 — Statistics** (done): per-book word totals, day streak, best day, sessions, average;
+  Vico 1.15 column chart (words/day, 14 days) and cumulative line chart; editor now logs writing
+  sessions with word deltas automatically.
 
-Next: Phase 6 (Story Bible 2.0 + Research Vault + Timeline), 7 (statistics + Vico),
-8 (export TXT/MD/DOCX/EPUB/PDF + ZIP backup + AutoBackupWorker), 9 (AI BYOK streaming),
+Next: Phase 8 (export TXT/MD/DOCX/EPUB/PDF + ZIP backup + AutoBackupWorker), 9 (AI BYOK streaming),
 10 (polish + settings + UI tests).
 
 ## Tech stack (locked versions)
