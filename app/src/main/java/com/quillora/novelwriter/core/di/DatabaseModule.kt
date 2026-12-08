@@ -30,6 +30,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): QuilloraDatabase =
         Room.databaseBuilder(context, QuilloraDatabase::class.java, QuilloraDatabase.DATABASE_NAME)
+            .addMigrations(QuilloraDatabase.MIGRATION_2_3)
             .build()
 
     @Provides

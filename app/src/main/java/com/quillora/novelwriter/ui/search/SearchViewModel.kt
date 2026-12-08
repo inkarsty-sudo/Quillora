@@ -12,6 +12,7 @@ import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChaptersUseCase
+import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,15 +21,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    observeBookScenesUseCase: ObserveBookScenesUseCase,
+    private val observeBookScenesUseCase: ObserveBookScenesUseCase,
     observeChaptersUseCase: ObserveChaptersUseCase,
+    private val saveSceneContentUseCase: SaveSceneContentUseCase,
 ) : ViewModel() {
 
     val bookId: String = savedStateHandle.toRoute<SearchRoute>().bookId
@@ -52,12 +56,15 @@ class SearchViewModel @Inject constructor(
     }
 
     val query = MutableStateFlow("")
+    val regexEnabled = MutableStateFlow(false)
+    val replacement = MutableStateFlow("")
 
     val uiState: StateFlow<UiState> = combine(
         query.debounce(SEARCH_DEBOUNCE_MS),
         observeBookScenesUseCase(bookId),
         observeChaptersUseCase(bookId),
-    ) { rawQuery, scenes, chapters ->
+        regexEnabled,
+    ) { rawQuery, scenes, chapters, useRegex ->
         val chaptersById = chapters.associateBy { it.id }
         val trimmed = rawQuery.trim()
         if (trimmed.isEmpty()) {
@@ -68,6 +75,7 @@ class SearchViewModel @Inject constructor(
                     scene = scene,
                     chapterTitle = chaptersById[scene.chapterId]?.title ?: "",
                     query = trimmed,
+                    useRegex = useRegex,
                 )
             }
             UiState.Success(query = trimmed, matches = matches) as UiState
@@ -80,13 +88,56 @@ class SearchViewModel @Inject constructor(
             initialValue = UiState.Loading,
         )
 
-    private fun buildMatch(scene: Scene, chapterTitle: String, query: String): Match? {
-        val titleHit = scene.title.contains(query, ignoreCase = true)
-        val contentIndex = scene.content.indexOf(query, ignoreCase = true)
-        if (!titleHit && contentIndex < 0) return null
-        return if (contentIndex >= 0) {
+    /**
+     * Replaces every occurrence of the current query across all scene contents
+     * of the book. Returns the number of replacements via [onDone].
+     */
+    fun replaceAll(onDone: (Int) -> Unit = {}) {
+        val pattern = query.value.trim()
+        if (pattern.isEmpty()) {
+            onDone(0)
+            return
+        }
+        val regex = if (regexEnabled.value) {
+            Regex(pattern, RegexOption.IGNORE_CASE)
+        } else {
+            Regex(Regex.escape(pattern), RegexOption.IGNORE_CASE)
+        }
+        viewModelScope.launch {
+            var count = 0
+            observeBookScenesUseCase(bookId).first().forEach { scene ->
+                val updated = regex.replace(scene.content) { match ->
+                    count++
+                    replacement.value.replace("\\$0", match.value)
+                        .replace("\$0", match.value)
+                }
+                if (updated != scene.content) {
+                    saveSceneContentUseCase(scene.id, updated)
+                }
+            }
+            onDone(count)
+        }
+    }
+
+    private fun buildMatch(
+        scene: Scene,
+        chapterTitle: String,
+        query: String,
+        useRegex: Boolean,
+    ): Match? {
+        val regex = if (useRegex) {
+            runCatching { Regex(query, RegexOption.IGNORE_CASE) }.getOrNull() ?: return null
+        } else {
+            Regex(Regex.escape(query), RegexOption.IGNORE_CASE)
+        }
+        val titleMatch = regex.find(scene.title)
+        val contentMatch = regex.find(scene.content)
+        if (titleMatch == null && contentMatch == null) return null
+        return if (contentMatch != null) {
+            val contentIndex = contentMatch.range.first
+            val matchLen = contentMatch.value.length
             val start = (contentIndex - SNIPPET_RADIUS).coerceAtLeast(0)
-            val end = (contentIndex + query.length + SNIPPET_RADIUS).coerceAtMost(scene.content.length)
+            val end = (contentIndex + matchLen + SNIPPET_RADIUS).coerceAtMost(scene.content.length)
             Match(
                 scene = scene,
                 chapterTitle = chapterTitle,
@@ -94,15 +145,16 @@ class SearchViewModel @Inject constructor(
                     scene.content.substring(start, end).replace('\n', ' ') +
                     (if (end < scene.content.length) "…" else ""),
                 matchStart = (contentIndex - start) + (if (start > 0) 1 else 0),
-                matchEnd = (contentIndex - start) + (if (start > 0) 1 else 0) + query.length,
+                matchEnd = (contentIndex - start) + (if (start > 0) 1 else 0) + matchLen,
             )
         } else {
+            val titleRange = titleMatch?.range ?: return null
             Match(
                 scene = scene,
                 chapterTitle = chapterTitle,
                 snippet = scene.title,
-                matchStart = scene.title.indexOf(query, ignoreCase = true),
-                matchEnd = scene.title.indexOf(query, ignoreCase = true) + query.length,
+                matchStart = titleRange.first,
+                matchEnd = titleRange.last + 1,
             )
         }
     }

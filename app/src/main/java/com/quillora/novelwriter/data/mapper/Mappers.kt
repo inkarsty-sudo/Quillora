@@ -101,6 +101,7 @@ fun SceneEntity.toDomain(): Scene = Scene(
     goal = goal,
     conflict = conflict,
     outcome = outcome,
+    boneyard = boneyard,
 )
 
 fun Scene.toEntity(): SceneEntity = SceneEntity(
@@ -120,6 +121,7 @@ fun Scene.toEntity(): SceneEntity = SceneEntity(
     goal = goal,
     conflict = conflict,
     outcome = outcome,
+    boneyard = boneyard,
 )
 
 fun CharacterEntity.toDomain(): Character = Character(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,10 +16,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -81,8 +87,57 @@ fun SearchScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp),
             )
+            val regexOn by viewModel.regexEnabled.collectAsStateWithLifecycle()
+            var replaceMode by remember { mutableStateOf(false) }
+            var replaceResult by remember { mutableStateOf<Int?>(null) }
+            val replacement by viewModel.replacement.collectAsStateWithLifecycle()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
+            ) {
+                FilterChip(
+                    selected = regexOn,
+                    onClick = { viewModel.regexEnabled.value = !regexOn },
+                    label = { Text(stringResource(R.string.search_regex)) },
+                )
+                FilterChip(
+                    selected = replaceMode,
+                    onClick = { replaceMode = !replaceMode },
+                    label = { Text(stringResource(R.string.search_replace)) },
+                )
+                if (replaceResult != null) {
+                    Text(
+                        text = stringResource(R.string.search_replaced_count, replaceResult ?: 0),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+            }
+            if (replaceMode) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                ) {
+                    OutlinedTextField(
+                        value = replacement,
+                        onValueChange = { viewModel.replacement.value = it },
+                        label = { Text(stringResource(R.string.search_replace)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        onClick = {
+                            viewModel.replaceAll { count -> replaceResult = count }
+                        },
+                    ) {
+                        Text(stringResource(R.string.search_replace_all))
+                    }
+                }
+            }
             when (state) {
                 SearchViewModel.UiState.Loading -> {
                     Box(

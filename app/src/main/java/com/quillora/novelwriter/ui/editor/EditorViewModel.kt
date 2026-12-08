@@ -18,12 +18,16 @@ import com.quillora.novelwriter.domain.model.Location
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.Snapshot
 import com.quillora.novelwriter.domain.usecase.CreateSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.CreateSceneUseCase
+import com.quillora.novelwriter.domain.usecase.DeleteSceneUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveEditorPrefsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveScenesUseCase
+import com.quillora.novelwriter.domain.usecase.ReorderScenesUseCase
 import com.quillora.novelwriter.domain.usecase.LogWritingSessionUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
@@ -57,6 +61,10 @@ class EditorViewModel @Inject constructor(
     private val setEditorPrefsUseCase: SetEditorPrefsUseCase,
     private val saveSceneContentUseCase: SaveSceneContentUseCase,
     private val updateSceneUseCase: UpdateSceneUseCase,
+    private val createSceneUseCase: CreateSceneUseCase,
+    private val deleteSceneUseCase: DeleteSceneUseCase,
+    private val observeScenesUseCase: ObserveScenesUseCase,
+    private val reorderScenesUseCase: ReorderScenesUseCase,
     private val createSnapshotUseCase: CreateSnapshotUseCase,
     private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
     private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
@@ -308,6 +316,63 @@ class EditorViewModel @Inject constructor(
             )
             updateSceneUseCase(transform(merged))
         }
+    }
+
+    /**
+     * Splits the scene at the caret: keeps the text before the caret and creates a
+     * new scene in the same chapter with the remaining text, ordered right after.
+     */
+    fun splitSceneAtCursor(onCreated: (String) -> Unit = {}) {
+        val state = _uiState.value as? UiState.Success ?: return
+        val current = state.scene
+        val caret = editorText.value.selection.end.coerceIn(0, editorText.value.text.length)
+        val before = editorText.value.text.substring(0, caret)
+        val after = editorText.value.text.substring(caret)
+        viewModelScope.launch {
+            saveJob?.cancel()
+            saveSceneContentUseCase(current.id, before)
+            val created = createSceneUseCase(
+                chapterId = current.chapterId,
+                title = current.title + " (2)",
+                content = after,
+            )
+            val ids = observeScenesUseCase(current.chapterId).first()
+                .map { it.id }
+                .filter { it != created.id }
+                .toMutableList()
+            val insertAt = ids.indexOf(current.id).let { if (it < 0) ids.size else it + 1 }
+            ids.add(insertAt, created.id)
+            reorderScenesUseCase(ids)
+            onCreated(created.id)
+        }
+    }
+
+    /** Merges the next scene of the chapter into this one and deletes it. */
+    fun mergeWithNext(onDone: () -> Unit = {}) {
+        val state = _uiState.value as? UiState.Success ?: return
+        val current = state.scene
+        viewModelScope.launch {
+            saveJob?.cancel()
+            saveSceneContentUseCase(current.id, editorText.value.text)
+            val siblings = observeScenesUseCase(current.chapterId).first()
+                .sortedBy { it.orderIndex }
+            val next = siblings.getOrNull(
+                siblings.indexOfFirst { it.id == current.id } + 1,
+            )
+            if (next == null) {
+                onDone()
+                return@launch
+            }
+            val merged = editorText.value.text.trimEnd() + "\n\n" + next.content.trimStart()
+            saveSceneContentUseCase(current.id, merged)
+            deleteSceneUseCase(next.id)
+            onDone()
+        }
+    }
+
+    /** Moves the scene to (or back from) the boneyard. */
+    fun setBoneyard(boneyard: Boolean) {
+        updateMetadata { it.copy(boneyard = boneyard) }
     }
 
     fun createSnapshot() {

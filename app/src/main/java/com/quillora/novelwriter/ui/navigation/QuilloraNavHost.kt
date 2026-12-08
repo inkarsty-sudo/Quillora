@@ -19,7 +19,9 @@ import com.quillora.novelwriter.core.navigation.BookshelfRoute
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
+import com.quillora.novelwriter.core.navigation.NameGeneratorRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
+import com.quillora.novelwriter.core.navigation.PlotGridRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
@@ -37,7 +39,9 @@ import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
+import com.quillora.novelwriter.ui.plot.PlotGridScreen
 import com.quillora.novelwriter.ui.search.SearchScreen
+import com.quillora.novelwriter.ui.tools.NameGeneratorScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
@@ -102,6 +106,8 @@ fun QuilloraNavHost(
                 onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
                 onOpenSearch = { navController.navigate(SearchRoute(bookId = detailBookId)) },
+                onOpenPlotGrid = { navController.navigate(PlotGridRoute(bookId = detailBookId)) },
+                onOpenNames = { navController.navigate(NameGeneratorRoute) },
             )
         }
         composable<EditorRoute> { backStackEntry ->
@@ -135,6 +141,15 @@ fun QuilloraNavHost(
                 onBack = { navController.popBackStack() },
                 onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
             )
+        }
+        composable<PlotGridRoute> {
+            PlotGridScreen(
+                onBack = { navController.popBackStack() },
+                onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+            )
+        }
+        composable<NameGeneratorRoute> {
+            NameGeneratorScreen(onBack = { navController.popBackStack() })
         }
         composable<ExportRoute> {
             ExportScreen(onBack = { navController.popBackStack() })

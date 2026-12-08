@@ -1,11 +1,13 @@
 // File: app/src/main/java/com/quillora/novelwriter/data/local/db/QuilloraDatabase.kt
-// Room database (schema V2, exportSchema=true) exposing all nine DAOs.
+// Room database (schema V3, exportSchema=true) exposing all nine DAOs.
 
 package com.quillora.novelwriter.data.local.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quillora.novelwriter.data.local.dao.BookDao
 import com.quillora.novelwriter.data.local.dao.ChapterDao
 import com.quillora.novelwriter.data.local.dao.CharacterDao
@@ -37,7 +39,7 @@ import com.quillora.novelwriter.data.local.entity.WritingLogEntity
         SnapshotEntity::class,
         WritingLogEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)
@@ -55,5 +57,14 @@ abstract class QuilloraDatabase : RoomDatabase() {
 
     companion object {
         const val DATABASE_NAME = "quillora.db"
+
+        /** V3 adds the scene boneyard flag. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE scenes ADD COLUMN boneyard INTEGER NOT NULL DEFAULT 0",
+                )
+            }
+        }
     }
 }

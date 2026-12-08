@@ -78,6 +78,8 @@ fun BookDetailScreen(
     onOpenStats: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenPlotGrid: () -> Unit,
+    onOpenNames: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -165,6 +167,20 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenTimeline()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.plot_grid_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenPlotGrid()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.names_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenNames()
                             },
                         )
                         DropdownMenuItem(

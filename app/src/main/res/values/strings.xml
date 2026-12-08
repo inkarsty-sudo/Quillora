@@ -419,4 +419,59 @@
     <string name="editor_toolbar_scene_break">Scene break</string>
     <string name="editor_toolbar_tab">Indent</string>
     <string name="location_card_title">Location</string>
+
+    <!-- Batch 2: editor tools -->
+    <string name="editor_more_actions">More actions</string>
+    <string name="editor_read_aloud">Read aloud</string>
+    <string name="editor_stop_reading">Stop reading</string>
+    <string name="editor_split_scene">Split scene at cursor</string>
+    <string name="editor_merge_next">Merge with next scene</string>
+    <string name="editor_boneyard">Move to boneyard</string>
+    <string name="editor_restore">Restore from boneyard</string>
+
+    <!-- Batch 2: plot grid -->
+    <string name="plot_grid_title">Plot grid</string>
+    <string name="plot_grid_template">Structure</string>
+    <string name="plot_template_pick">Story structure</string>
+    <string name="plot_apply_template">Add beats as scenes</string>
+    <string name="plot_template_hint">Beats are appended as scene skeletons in the last chapter.</string>
+    <string name="plot_col_chapter">Chapter</string>
+    <string name="plot_col_scene">Scene</string>
+
+    <!-- Batch 2: search -->
+    <string name="search_regex">Regex</string>
+    <string name="search_replace">Replace</string>
+    <string name="search_replace_all">Replace all</string>
+    <string name="search_replaced_count">%1$d replacements</string>
+
+    <!-- Batch 2: name generator -->
+    <string name="names_title">Name generator</string>
+    <string name="names_generate">Generate names</string>
+    <string name="names_style">Style</string>
+    <string name="names_any">Any</string>
+    <string name="names_feminine">Feminine</string>
+    <string name="names_masculine">Masculine</string>
+    <string name="copy">Copy</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="reset">Reset</string>
+    <string name="save">Save</string>
+    <string name="scene_status">Status</string>
+
+    <!-- Batch 2: stats insights -->
+    <string name="stats_heatmap_title">Writing heatmap (last 28 days)</string>
+    <string name="stats_analytics_title">Readability &amp; echoes</string>
+    <string name="stats_echoes">Repeated words</string>
+    <string name="stats_adverbs">%1$d adverbs</string>
+    <string name="stats_passive">%1$d passive-voice hints</string>
+    <string name="stats_avg_sentence">%1$s words per sentence</string>
+    <string name="stats_deadline_title">Deadline</string>
+    <string name="stats_deadline_days">%1$d days left</string>
+    <string name="stats_deadline_per_day">%1$d words/day needed</string>
+    <string name="stats_deadline_none">No deadline set</string>
+    <string name="stats_set_deadline">Set deadline</string>
+    <string name="stats_sprint_title">Writing sprint</string>
+    <string name="stats_sprint_minutes">%1$d min</string>
+    <string name="stats_sprint_start">Start</string>
+    <string name="stats_sprint_pause">Pause</string>
 </resources>

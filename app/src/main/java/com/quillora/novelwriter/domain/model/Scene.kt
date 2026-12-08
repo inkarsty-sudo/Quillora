@@ -30,4 +30,5 @@ data class Scene(
     val goal: String?,
     val conflict: String?,
     val outcome: String?,
+    val boneyard: Boolean = false,
 )

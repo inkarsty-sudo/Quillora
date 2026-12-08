@@ -42,6 +42,12 @@ data class TimelineRoute(val bookId: String)
 data class SearchRoute(val bookId: String)
 
 @Serializable
+data class PlotGridRoute(val bookId: String)
+
+@Serializable
+data object NameGeneratorRoute
+
+@Serializable
 data class StatsRoute(val bookId: String)
 
 @Serializable

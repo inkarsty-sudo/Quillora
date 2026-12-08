@@ -24,10 +24,13 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -66,6 +69,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import android.speech.tts.TextToSpeech
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -91,7 +95,15 @@ fun EditorScreen(
     val prefs by viewModel.editorPrefs.collectAsStateWithLifecycle()
     var showMetadata by remember { mutableStateOf(false) }
     var showEditorSettings by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var speaking by remember { mutableStateOf(false) }
+    val tts = remember { androidx.compose.runtime.mutableStateOf<TextToSpeech?>(null) }
     var locationTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Location?>(null) }
+    val isBoneyard = (uiState as? EditorViewModel.UiState.Success)?.scene?.boneyard == true
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { tts.value?.shutdown() }
+    }
     var showSnapshots by remember { mutableStateOf(false) }
     var showFindReplace by remember { mutableStateOf(false) }
     var findQuery by remember { mutableStateOf("") }
@@ -179,6 +191,99 @@ fun EditorScreen(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = stringResource(R.string.editor_focus_mode),
+                            )
+                        }
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.editor_more_actions),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            if (speaking) {
+                                                R.string.editor_stop_reading
+                                            } else {
+                                                R.string.editor_read_aloud
+                                            },
+                                        ),
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    if (speaking) {
+                                        tts.value?.stop()
+                                        speaking = false
+                                    } else {
+                                        val state = uiState as? EditorViewModel.UiState.Success
+                                        if (state != null) {
+                                            val clean = state.text.text
+                                                .replace(Regex("[#*_>`]"), "")
+                                                .replace(
+                                                    Regex("\\[\\[([^\\]|]+)(\\|[^\\]]+)?\\]\\]"),
+                                                    "$1",
+                                                )
+                                                .replace(Regex("@\\[([^\\]]+)\\]\\([^)]*\\)"), "$1")
+                                            val speakNow: (TextToSpeech) -> Unit = { engine ->
+                                                engine.language = java.util.Locale.getDefault()
+                                                engine.speak(
+                                                    clean,
+                                                    TextToSpeech.QUEUE_FLUSH,
+                                                    null,
+                                                    "quillora_scene",
+                                                )
+                                                speaking = true
+                                            }
+                                            val engine = tts.value
+                                            if (engine != null) {
+                                                speakNow(engine)
+                                            } else {
+                                                tts.value = TextToSpeech(context) { status ->
+                                                    if (status == TextToSpeech.SUCCESS) {
+                                                        tts.value?.let(speakNow)
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_split_scene)) },
+                                onClick = {
+                                    menuOpen = false
+                                    viewModel.splitSceneAtCursor()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_merge_next)) },
+                                onClick = {
+                                    menuOpen = false
+                                    viewModel.mergeWithNext()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            if (isBoneyard) {
+                                                R.string.editor_restore
+                                            } else {
+                                                R.string.editor_boneyard
+                                            },
+                                        ),
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    viewModel.setBoneyard(!isBoneyard)
+                                },
                             )
                         }
                     },
