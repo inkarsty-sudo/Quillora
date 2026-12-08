@@ -97,3 +97,7 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   deadline calculator, sprint timer, HTML+RTF export with front matter, name generator,
   PIN app lock. Remaining: Batch 3 (inline comments, relationship web, glossary,
   adaptive multi-pane, compile profiles, EPUB cover).
+- Batch 3 (advanced) — DONE (commits 788b7a7 + follow-up): inline scene comments
+  (DB v4), character relationship map, glossary research type, tablet split-view
+  editing, EPUB cover (app logo) + compile improvements (chapter numbering, scene
+  breaks in TXT/MD/HTML/RTF/EPUB). Launcher icon = user logo (adaptive, commit c08b0e1).

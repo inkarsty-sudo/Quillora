@@ -50,6 +50,9 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
   regex search + project-wide replace, TTS read-aloud, readability & echo analytics,
   28-day writing heatmap, deadline calculator, sprint timer, HTML + RTF export with
   front matter, name generator, PIN app lock (Settings → Privacy).
+- **Batch 3 — Advanced** (done): inline scene comments, character relationship map,
+  glossary research type, tablet split-view editing, EPUB cover + chapter numbering
+  + scene breaks on compile.
 
 All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
 

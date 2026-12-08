@@ -63,7 +63,11 @@ internal object TextExporters {
             writer.appendLine("<h2>${escapeHtml(heading)}</h2>")
             if (body.isNotBlank()) {
                 body.split(Regex("\\n\\s*\\n")).forEach { para ->
-                    writer.appendLine("<p>${escapeHtml(para).replace("\n", "<br>")}</p>")
+                    if (para.trim() == "***") {
+                        writer.appendLine("<p style=\"text-align:center\">* * *</p>")
+                    } else {
+                        writer.appendLine("<p>${escapeHtml(para).replace("\n", "<br>")}</p>")
+                    }
                 }
             }
         }
@@ -83,7 +87,11 @@ internal object TextExporters {
             writer.append("\\fs26\\b " + rtfEscape(heading) + "\\b0\\par\\par")
             if (body.isNotBlank()) {
                 body.split(Regex("\\n\\s*\\n")).forEach { para ->
-                    writer.append("\\fs22 " + rtfEscape(para) + "\\par\\par")
+                    if (para.trim() == "***") {
+                        writer.append("\\fs22\\qc * * *\\ql\\par\\par")
+                    } else {
+                        writer.append("\\fs22 " + rtfEscape(para) + "\\par\\par")
+                    }
                 }
             }
         }
@@ -114,6 +122,7 @@ internal object TextExporters {
         emit: (heading: String, body: String) -> Unit,
     ) {
         var currentPartId: String? = null
+        var chapterNumber = 0
         content.chapters.forEach { chapter ->
             if (chapter.partId != currentPartId) {
                 currentPartId = chapter.partId
@@ -123,9 +132,10 @@ internal object TextExporters {
                     }
                 }
             }
+            chapterNumber++
             val scenes = content.scenesByChapter[chapter.id].orEmpty()
-            val body = scenes.joinToString("\n\n") { it.content.trim() }
-            emit(chapter.title, body)
+            val body = scenes.joinToString("\n\n***\n\n") { it.content.trim() }
+            emit("Chapter $chapterNumber: ${chapter.title}", body)
         }
     }
 }
