@@ -3,6 +3,7 @@
 
 package com.quillora.novelwriter.domain.usecase
 
+import com.quillora.novelwriter.core.theme.BookCoverColors
 import com.quillora.novelwriter.domain.model.Book
 import com.quillora.novelwriter.domain.model.BookStatus
 import com.quillora.novelwriter.domain.repository.BookRepository
@@ -30,7 +31,7 @@ class CreateBookUseCase @Inject constructor(
         author: String,
         genre: String = "",
         description: String = "",
-        coverColor: Int = 0,
+        coverColor: Int = BookCoverColors.Amber,
         targetWordCount: Int = 0,
         dailyGoal: Int = 500,
         status: BookStatus = BookStatus.PLANNING,
@@ -66,4 +67,10 @@ class DeleteBookUseCase @Inject constructor(
     private val bookRepository: BookRepository,
 ) {
     suspend operator fun invoke(id: String) = bookRepository.deleteBook(id)
+}
+
+class RestoreBookUseCase @Inject constructor(
+    private val bookRepository: BookRepository,
+) {
+    suspend operator fun invoke(book: Book) = bookRepository.createBook(book)
 }

@@ -3,12 +3,14 @@
 
 package com.quillora.novelwriter.core.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.quillora.novelwriter.R
 
 object BrandColors {
     val Paper = Color(0xFFF7F3EB)
@@ -224,6 +226,25 @@ fun quilloraExtrasFor(theme: AppTheme): QuilloraExtras = when (theme) {
 }
 
 val LocalQuilloraExtras = staticCompositionLocalOf { quilloraExtrasFor(AppTheme.PAPER) }
+
+data class BookCoverColor(
+    @StringRes val nameRes: Int,
+    val argb: Int,
+)
+
+object BookCoverColors {
+    val Amber = 0xFFC19A5B.toInt()
+    val All = listOf(
+        BookCoverColor(R.string.color_amber, 0xFFC19A5B.toInt()),
+        BookCoverColor(R.string.color_ink, 0xFF3A3A3A.toInt()),
+        BookCoverColor(R.string.color_sage, 0xFF7A8B6F.toInt()),
+        BookCoverColor(R.string.color_rose, 0xFFB3737A.toInt()),
+        BookCoverColor(R.string.color_ocean, 0xFF5B7A99.toInt()),
+        BookCoverColor(R.string.color_plum, 0xFF7A5B83.toInt()),
+        BookCoverColor(R.string.color_sand, 0xFFC9A87C.toInt()),
+        BookCoverColor(R.string.color_slate, 0xFF6C7480.toInt()),
+    )
+}
 
 object WidgetPalette {
     val background = Color(0xFF1A1A1A)

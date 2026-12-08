@@ -38,6 +38,9 @@ class OutlineRepositoryImpl @Inject constructor(
     override fun observeScenes(chapterId: String): Flow<List<Scene>> =
         sceneDao.observeByChapter(chapterId).map { entities -> entities.map { it.toDomain() } }
 
+    override fun observeBookScenes(bookId: String): Flow<List<Scene>> =
+        sceneDao.observeByBook(bookId).map { entities -> entities.map { it.toDomain() } }
+
     override fun observeScene(id: String): Flow<Scene?> =
         sceneDao.observeById(id).map { it?.toDomain() }
 

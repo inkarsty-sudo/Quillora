@@ -18,6 +18,12 @@ interface SceneDao {
     @Query("SELECT * FROM scenes WHERE chapterId = :chapterId ORDER BY orderIndex ASC")
     fun observeByChapter(chapterId: String): Flow<List<SceneEntity>>
 
+    @Query(
+        "SELECT s.* FROM scenes s INNER JOIN chapters c ON s.chapterId = c.id " +
+            "WHERE c.bookId = :bookId ORDER BY s.orderIndex ASC"
+    )
+    fun observeByBook(bookId: String): Flow<List<SceneEntity>>
+
     @Query("SELECT * FROM scenes WHERE id = :id")
     fun observeById(id: String): Flow<SceneEntity?>
 

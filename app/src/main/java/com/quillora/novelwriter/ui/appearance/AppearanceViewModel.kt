@@ -1,7 +1,7 @@
-// File: app/src/main/java/com/quillora/novelwriter/ui/home/HomeViewModel.kt
-// Home state: exposes the active theme and applies theme changes.
+// File: app/src/main/java/com/quillora/novelwriter/ui/appearance/AppearanceViewModel.kt
+// Appearance state: exposes the active theme and applies theme changes.
 
-package com.quillora.novelwriter.ui.home
+package com.quillora.novelwriter.ui.appearance
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class AppearanceViewModel @Inject constructor(
     observeThemeUseCase: ObserveThemeUseCase,
     private val setThemeUseCase: SetThemeUseCase,
 ) : ViewModel() {

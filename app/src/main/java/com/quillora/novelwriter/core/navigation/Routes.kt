@@ -12,4 +12,16 @@ data object SplashRoute
 data object OnboardingRoute
 
 @Serializable
-data object HomeRoute
+data object BookshelfRoute
+
+@Serializable
+data object AppearanceRoute
+
+@Serializable
+data object FilesBrowserRoute
+
+@Serializable
+data class BookDetailRoute(val bookId: String)
+
+@Serializable
+data class EditorRoute(val sceneId: String)

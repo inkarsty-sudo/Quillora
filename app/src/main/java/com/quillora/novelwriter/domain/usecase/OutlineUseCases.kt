@@ -27,10 +27,22 @@ class ObserveChaptersUseCase @Inject constructor(
     operator fun invoke(bookId: String): Flow<List<Chapter>> = outlineRepository.observeChapters(bookId)
 }
 
+class ObserveChapterUseCase @Inject constructor(
+    private val outlineRepository: OutlineRepository,
+) {
+    operator fun invoke(id: String): Flow<Chapter?> = outlineRepository.observeChapter(id)
+}
+
 class ObserveScenesUseCase @Inject constructor(
     private val outlineRepository: OutlineRepository,
 ) {
     operator fun invoke(chapterId: String): Flow<List<Scene>> = outlineRepository.observeScenes(chapterId)
+}
+
+class ObserveBookScenesUseCase @Inject constructor(
+    private val outlineRepository: OutlineRepository,
+) {
+    operator fun invoke(bookId: String): Flow<List<Scene>> = outlineRepository.observeBookScenes(bookId)
 }
 
 class ObserveSceneUseCase @Inject constructor(
@@ -111,6 +123,12 @@ class CreateSceneUseCase @Inject constructor(
         outlineRepository.createScene(scene)
         return scene
     }
+}
+
+class UpdatePartUseCase @Inject constructor(
+    private val outlineRepository: OutlineRepository,
+) {
+    suspend operator fun invoke(part: Part) = outlineRepository.updatePart(part)
 }
 
 class UpdateChapterUseCase @Inject constructor(

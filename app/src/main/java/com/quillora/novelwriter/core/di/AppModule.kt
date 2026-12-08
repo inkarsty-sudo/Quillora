@@ -3,6 +3,7 @@
 
 package com.quillora.novelwriter.core.di
 
+import com.quillora.novelwriter.data.files.FilesRepositoryImpl
 import com.quillora.novelwriter.data.repository.BibleRepositoryImpl
 import com.quillora.novelwriter.data.repository.BookRepositoryImpl
 import com.quillora.novelwriter.data.repository.InboxRepositoryImpl
@@ -13,6 +14,7 @@ import com.quillora.novelwriter.data.repository.StatsRepositoryImpl
 import com.quillora.novelwriter.data.repository.UserRepositoryImpl
 import com.quillora.novelwriter.domain.repository.BibleRepository
 import com.quillora.novelwriter.domain.repository.BookRepository
+import com.quillora.novelwriter.domain.repository.FilesRepository
 import com.quillora.novelwriter.domain.repository.InboxRepository
 import com.quillora.novelwriter.domain.repository.OutlineRepository
 import com.quillora.novelwriter.domain.repository.ResearchRepository
@@ -33,6 +35,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindInboxRepository(impl: InboxRepositoryImpl): InboxRepository
+
+    @Binds
+    abstract fun bindFilesRepository(impl: FilesRepositoryImpl): FilesRepository
 
     @Binds
     abstract fun bindBookRepository(impl: BookRepositoryImpl): BookRepository

@@ -13,6 +13,7 @@ interface OutlineRepository {
     fun observeChapters(bookId: String): Flow<List<Chapter>>
     fun observeChapter(id: String): Flow<Chapter?>
     fun observeScenes(chapterId: String): Flow<List<Scene>>
+    fun observeBookScenes(bookId: String): Flow<List<Scene>>
     fun observeScene(id: String): Flow<Scene?>
 
     suspend fun getParts(bookId: String): List<Part>

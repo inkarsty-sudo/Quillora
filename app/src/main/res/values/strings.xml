@@ -88,4 +88,146 @@
     <string name="content_description_illustration_write">Quill writing on paper</string>
     <string name="content_description_illustration_organize">Stacked book cards</string>
     <string name="content_description_illustration_theme">Theme palette</string>
+
+    <!-- Bookshelf -->
+    <string name="bookshelf_search_hint">Search books</string>
+    <string name="bookshelf_search_cd">Search books</string>
+    <string name="bookshelf_files_cd">Files and backups</string>
+    <string name="bookshelf_appearance_cd">Appearance</string>
+    <string name="bookshelf_empty_title">Your shelf is empty</string>
+    <string name="bookshelf_empty_body">Create your first book and start writing your novel.</string>
+    <string name="bookshelf_no_results">No books match your search</string>
+    <string name="bookshelf_create_book">Create book</string>
+    <string name="bookshelf_edit_book">Edit book</string>
+    <string name="bookshelf_book_options">Book options</string>
+    <string name="bookshelf_deleted">Book deleted</string>
+    <string name="bookshelf_undo">Undo</string>
+    <string name="bookshelf_edit_action">Edit</string>
+    <string name="bookshelf_updated_at">Updated %1$s</string>
+
+    <!-- Book edit dialog -->
+    <string name="book_field_title">Title</string>
+    <string name="book_field_author">Author</string>
+    <string name="book_field_genre">Genre</string>
+    <string name="book_field_description">Description</string>
+    <string name="book_field_cover_color">Cover color</string>
+    <string name="book_field_target_words">Target word count</string>
+    <string name="book_field_daily_goal">Daily goal (words)</string>
+    <string name="book_field_status">Status</string>
+    <string name="book_status_planning">Planning</string>
+    <string name="book_status_writing">Writing</string>
+    <string name="book_status_revising">Revising</string>
+    <string name="book_status_completed">Completed</string>
+    <string name="book_error_title_required">Title is required</string>
+    <string name="content_description_swatch">%1$s swatch</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_ink">Ink</string>
+    <string name="color_sage">Sage</string>
+    <string name="color_rose">Rose</string>
+    <string name="color_ocean">Ocean</string>
+    <string name="color_plum">Plum</string>
+    <string name="color_sand">Sand</string>
+    <string name="color_slate">Slate</string>
+
+    <!-- Common dialog -->
+    <string name="dialog_save">Save</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_delete">Delete</string>
+
+    <!-- Files browser -->
+    <string name="files_title">Files &amp; Backups</string>
+    <string name="files_storage_title">Storage</string>
+    <string name="files_storage_used">Quillora data: %1$s · Device free: %2$s</string>
+    <string name="files_category_backups">Backups</string>
+    <string name="files_category_exports">Exports</string>
+    <string name="files_category_avatars">Avatars</string>
+    <string name="files_category_research">Research</string>
+    <string name="files_category_inbox">Inbox</string>
+    <string name="files_empty_folder">No files yet</string>
+    <string name="files_share">Share</string>
+    <string name="files_open">Open</string>
+    <string name="files_delete_title">Delete this file?</string>
+    <string name="files_delete_body">%1$s will be permanently deleted.</string>
+    <string name="files_deleted">File deleted</string>
+    <string name="files_share_failed">Couldn\'t share this file</string>
+    <string name="files_open_failed">No app can open this file</string>
+    <string name="files_size_format">%1$s %2$s</string>
+    <string name="files_unit_b">B</string>
+    <string name="files_unit_kb">KB</string>
+    <string name="files_unit_mb">MB</string>
+    <string name="files_unit_gb">GB</string>
+    <string name="content_description_file_icon">File</string>
+
+    <!-- Book detail / outline -->
+    <string name="bookdetail_add_part">Add part</string>
+    <string name="bookdetail_add_chapter">Add chapter</string>
+    <string name="bookdetail_add_scene">Add scene</string>
+    <string name="bookdetail_edit">Edit</string>
+    <string name="bookdetail_part_title_hint">Part title</string>
+    <string name="bookdetail_chapter_title_hint">Chapter title</string>
+    <string name="bookdetail_scene_title_hint">Scene title</string>
+    <string name="bookdetail_view_outline">Outline</string>
+    <string name="bookdetail_view_corkboard">Corkboard</string>
+    <string name="bookdetail_unassigned">No part</string>
+    <string name="bookdetail_delete_part_title">Delete this part?</string>
+    <string name="bookdetail_delete_part_body">Its chapters and scenes will also be deleted.</string>
+    <string name="bookdetail_delete_chapter_title">Delete this chapter?</string>
+    <string name="bookdetail_delete_chapter_body">Its scenes will also be deleted.</string>
+    <string name="bookdetail_delete_scene_title">Delete this scene?</string>
+    <string name="bookdetail_delete_scene_body">The scene text will be permanently deleted.</string>
+    <string name="bookdetail_words">%1$d words</string>
+    <string name="bookdetail_scene_count">%1$d scenes</string>
+    <string name="bookdetail_chapter_count">%1$d chapters</string>
+    <string name="chapter_status_outline">Outline</string>
+    <string name="chapter_status_draft">Draft</string>
+    <string name="chapter_status_revised">Revised</string>
+    <string name="chapter_status_final">Final</string>
+    <string name="scene_status_draft">Draft</string>
+    <string name="scene_status_polished">Polished</string>
+    <string name="scene_status_final">Final</string>
+    <string name="content_description_drag_handle">Drag to reorder</string>
+    <string name="content_description_expand">Show contents</string>
+    <string name="content_description_collapse">Hide contents</string>
+    <string name="bookdetail_chapter_status">Chapter status</string>
+    <string name="bookdetail_beat_type">Beat type (optional)</string>
+
+    <!-- Editor -->
+    <string name="editor_focus_mode">Focus mode</string>
+    <string name="editor_focus_mode_exit">Exit focus mode</string>
+    <string name="editor_stats_words">%1$d words</string>
+    <string name="editor_stats_chars">%1$d characters</string>
+    <string name="editor_stats_read_time">%1$d min read</string>
+    <string name="editor_find_replace">Find &amp; replace</string>
+    <string name="editor_find_hint">Find</string>
+    <string name="editor_replace_hint">Replace with</string>
+    <string name="editor_find_count">%1$d matches</string>
+    <string name="editor_replace_all">Replace all</string>
+    <string name="editor_preview">Preview</string>
+    <string name="editor_edit_mode">Edit</string>
+    <string name="editor_metadata">Scene details</string>
+    <string name="editor_snapshots">Version history</string>
+    <string name="editor_snapshot_create">Save version</string>
+    <string name="editor_snapshot_restore">Restore</string>
+    <string name="editor_snapshot_restore_title">Restore this version?</string>
+    <string name="editor_snapshot_restore_body">The current text will be replaced. Save a version first if you want to keep it.</string>
+    <string name="editor_snapshots_empty">No versions saved yet</string>
+    <string name="editor_pov">Point of view</string>
+    <string name="editor_pov_none">None</string>
+    <string name="editor_location">Location</string>
+    <string name="editor_location_none">None</string>
+    <string name="editor_story_date">Story date</string>
+    <string name="editor_story_date_clear">Clear</string>
+    <string name="editor_story_date_set">Set date</string>
+    <string name="editor_story_time">Story time</string>
+    <string name="editor_story_time_hint">e.g. dusk</string>
+    <string name="editor_status_label">Scene status</string>
+    <string name="editor_goal">Goal</string>
+    <string name="editor_conflict">Conflict</string>
+    <string name="editor_outcome">Outcome</string>
+    <string name="editor_notes">Notes</string>
+    <string name="editor_notes_hint">Private notes about this scene</string>
+    <string name="editor_back">Back</string>
+    <string name="editor_mention_title">Character</string>
+    <string name="editor_menu">Editor menu</string>
+    <string name="editor_title_hint">Scene title</string>
 </resources>
