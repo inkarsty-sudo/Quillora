@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quillora</string>
+    <string name="tagline">Write Your Novel. Distraction-Free.</string>
+
+    <!-- Themes -->
+    <string name="theme_paper">Paper</string>
+    <string name="theme_dark_ink">Dark Ink</string>
+    <string name="theme_sepia">Sepia</string>
+    <string name="theme_midnight">Midnight</string>
+
+    <!-- Splash -->
+    <string name="splash_error_continue">Continue</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_start">Start writing</string>
+    <string name="onboarding_page1_title">Write Your Novel. Distraction-Free.</string>
+    <string name="onboarding_page1_body">Quillora is a calm, offline-first writing studio. No accounts, no noise — just you and your story.</string>
+    <string name="onboarding_page2_title">Everything in its place</string>
+    <string name="onboarding_page2_body">Shape books into parts, chapters and scenes. Keep characters, locations and research in your Story Bible.</string>
+    <string name="onboarding_page3_title">Make it yours</string>
+    <string name="onboarding_page3_body">Pick a theme now — you can change it at any time.</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+
+    <!-- Home -->
+    <string name="home_title">Quillora</string>
+    <string name="home_hero_title">Your writing studio</string>
+    <string name="home_appearance_title">Appearance</string>
+    <string name="home_appearance_body">Choose how Quillora looks while you write. Your choice is applied everywhere instantly.</string>
+    <string name="home_notifications_info">Allow notifications to get daily writing reminders and streak nudges. Everything stays on your device.</string>
+    <string name="home_permission_denied">Notifications are off. You can enable them later in system settings.</string>
+
+    <!-- Notification channels -->
+    <string name="channel_writing_reminder_name">Writing reminders</string>
+    <string name="channel_writing_reminder_desc">Daily nudges to hit your writing goal</string>
+    <string name="channel_streak_alert_name">Streak alerts</string>
+    <string name="channel_streak_alert_desc">Warnings when your writing streak is at risk</string>
+    <string name="channel_backup_sync_name">Backup &amp; sync</string>
+    <string name="channel_backup_sync_desc">Auto-backup and restore results</string>
+
+    <!-- Notifications -->
+    <string name="notification_writing_title">Time to write</string>
+    <string name="notification_writing_text">Your novel is waiting. A few hundred words today keeps the story moving.</string>
+    <string name="notification_streak_title">Keep your streak alive</string>
+    <string name="notification_streak_text">You haven\'t written today yet. A short session is enough.</string>
+    <string name="notification_sprint_started_title">Sprint started</string>
+    <string name="notification_sprint_started_text">%1$d minutes of focused writing. You\'ve got this.</string>
+    <string name="notification_sprint_finished_title">Sprint complete</string>
+    <string name="notification_sprint_finished_text">Great work! Take a short break before the next one.</string>
+
+    <!-- App shortcuts -->
+    <string name="shortcut_new_book_short">New book</string>
+    <string name="shortcut_new_book_long">Start a new book</string>
+    <string name="shortcut_new_scene_short">New scene</string>
+    <string name="shortcut_new_scene_long">Add a scene to your current chapter</string>
+    <string name="shortcut_focus_short">Focus mode</string>
+    <string name="shortcut_focus_long">Hide everything but your words</string>
+    <string name="shortcut_goal_short">Today\'s goal</string>
+    <string name="shortcut_goal_long">See today\'s writing progress</string>
+
+    <!-- Widget -->
+    <string name="widget_label">Quillora</string>
+    <string name="widget_description">Continue writing and see today\'s goal at a glance.</string>
+    <string name="widget_title">Quillora</string>
+    <string name="widget_tagline">Write Your Novel. Distraction-Free.</string>
+    <string name="widget_continue">Continue Writing</string>
+
+    <!-- Quick settings tiles -->
+    <string name="tile_sprint_label">Quillora sprint</string>
+    <string name="tile_sprint_subtitle">25-minute writing sprint</string>
+    <string name="tile_focus_label">Focus mode</string>
+    <string name="tile_focus_subtitle_on">Focus mode is on</string>
+    <string name="tile_focus_subtitle_off">Focus mode is off</string>
+
+    <!-- Inbox -->
+    <string name="inbox_saved">Saved to your Quillora inbox</string>
+    <string name="inbox_nothing_to_save">Nothing to save from this share</string>
+    <string name="inbox_save_failed">Couldn\'t save to the inbox. Please try again.</string>
+
+    <!-- Errors -->
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Accessibility -->
+    <string name="content_description_logo">Quillora quill logo</string>
+    <string name="content_description_illustration_write">Quill writing on paper</string>
+    <string name="content_description_illustration_organize">Stacked book cards</string>
+    <string name="content_description_illustration_theme">Theme palette</string>
+</resources>

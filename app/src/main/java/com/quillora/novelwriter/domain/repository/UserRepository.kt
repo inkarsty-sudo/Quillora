@@ -1,0 +1,18 @@
+// File: app/src/main/java/com/quillora/novelwriter/domain/repository/UserRepository.kt
+// Contract for user-level preferences: theme, onboarding, focus mode and writing-day markers.
+
+package com.quillora.novelwriter.domain.repository
+
+import com.quillora.novelwriter.core.theme.AppTheme
+import kotlinx.coroutines.flow.Flow
+
+interface UserRepository {
+    val theme: Flow<AppTheme>
+    suspend fun setTheme(theme: AppTheme)
+    val onboardingCompleted: Flow<Boolean>
+    suspend fun setOnboardingCompleted()
+    val focusModeEnabled: Flow<Boolean>
+    suspend fun setFocusModeEnabled(enabled: Boolean)
+    val lastWritingDate: Flow<String?>
+    suspend fun setLastWritingDate(date: String)
+}

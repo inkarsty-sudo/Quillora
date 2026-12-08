@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="quillora_files" path="quillora/" />
+    <cache-path name="quillora_cache" path="quillora_cache/" />
+</paths>
