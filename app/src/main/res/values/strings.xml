@@ -314,4 +314,29 @@
     <string name="stats_no_data">No writing activity yet</string>
     <string name="stats_words_unit">words</string>
     <string name="stats_days_unit">days</string>
+
+    <!-- Export & Backup -->
+    <string name="export_title">Export &amp; Backup</string>
+    <string name="export_section">Export this book</string>
+    <string name="export_format">Format</string>
+    <string name="export_format_txt">TXT</string>
+    <string name="export_format_md">Markdown</string>
+    <string name="export_format_docx">DOCX</string>
+    <string name="export_format_epub">EPUB</string>
+    <string name="export_format_pdf">PDF</string>
+    <string name="export_button">Export</string>
+    <string name="export_success">Export saved to Files → Exports. Sharing…</string>
+    <string name="export_failed">Export failed</string>
+    <string name="backup_section">Backups</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_created">Backup created</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="backup_empty">No backups yet</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_restore_title">Restore backup</string>
+    <string name="backup_restore_body">Restore "%1$s"? The app will close so the restored data can load.</string>
+    <string name="backup_restore_done">Restore complete</string>
+    <string name="backup_restore_done_body">Backup restored. Quillora will close now — reopen it to continue.</string>
+    <string name="backup_restore_failed">Restore failed</string>
+    <string name="backup_ok">OK</string>
 </resources>

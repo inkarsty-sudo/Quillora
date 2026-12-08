@@ -76,6 +76,7 @@ fun BookDetailScreen(
     onOpenResearch: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenExport: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,6 +156,13 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenStats()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.export_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenExport()
                             },
                         )
                     }

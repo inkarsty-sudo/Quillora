@@ -7,6 +7,7 @@ import android.app.Application
 import com.quillora.novelwriter.core.files.QuilloraStorage
 import com.quillora.novelwriter.core.notifications.NotificationChannels
 import com.quillora.novelwriter.core.shortcuts.AppShortcuts
+import com.quillora.novelwriter.data.work.AutoBackupWorker
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
@@ -17,5 +18,6 @@ class QuilloraApp : Application() {
         NotificationChannels.create(this)
         QuilloraStorage.createFolders(this)
         AppShortcuts.publish(this)
+        AutoBackupWorker.schedule(this)
     }
 }

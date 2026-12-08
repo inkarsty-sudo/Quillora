@@ -30,9 +30,11 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
 - **Phase 7 — Statistics** (done): per-book word totals, day streak, best day, sessions, average;
   Vico 1.15 column chart (words/day, 14 days) and cumulative line chart; editor now logs writing
   sessions with word deltas automatically.
+- **Phase 8 — Export & Backup** (done): export book to TXT, Markdown, DOCX (POI), EPUB 3,
+  PDF (paginated); full ZIP backup/restore of database + attachments with app-restart handoff;
+  daily AutoBackupWorker keeping the newest 7 archives.
 
-Next: Phase 8 (export TXT/MD/DOCX/EPUB/PDF + ZIP backup + AutoBackupWorker), 9 (AI BYOK streaming),
-10 (polish + settings + UI tests).
+Next: Phase 9 (AI BYOK streaming), 10 (polish + settings + UI tests).
 
 ## Tech stack (locked versions)
 

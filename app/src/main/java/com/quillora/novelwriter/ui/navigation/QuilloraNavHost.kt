@@ -15,6 +15,7 @@ import com.quillora.novelwriter.core.navigation.BibleRoute
 import com.quillora.novelwriter.core.navigation.BookDetailRoute
 import com.quillora.novelwriter.core.navigation.BookshelfRoute
 import com.quillora.novelwriter.core.navigation.EditorRoute
+import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
@@ -26,6 +27,7 @@ import com.quillora.novelwriter.ui.bible.BibleScreen
 import com.quillora.novelwriter.ui.bookdetail.BookDetailScreen
 import com.quillora.novelwriter.ui.bookshelf.BookshelfScreen
 import com.quillora.novelwriter.ui.editor.EditorScreen
+import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
@@ -78,6 +80,7 @@ fun QuilloraNavHost(
                 onOpenResearch = { navController.navigate(ResearchRoute(bookId = detailBookId)) },
                 onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
                 onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
+                onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
             )
         }
         composable<EditorRoute> {
@@ -97,6 +100,9 @@ fun QuilloraNavHost(
         }
         composable<StatsRoute> {
             StatsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ExportRoute> {
+            ExportScreen(onBack = { navController.popBackStack() })
         }
         composable<FilesBrowserRoute> {
             FilesBrowserScreen(onBack = { navController.popBackStack() })

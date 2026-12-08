@@ -37,3 +37,6 @@ data class TimelineRoute(val bookId: String)
 
 @Serializable
 data class StatsRoute(val bookId: String)
+
+@Serializable
+data class ExportRoute(val bookId: String)
