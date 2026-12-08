@@ -22,12 +22,14 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -36,8 +38,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,6 +104,10 @@ fun EditorScreen(
     val tts = remember { androidx.compose.runtime.mutableStateOf<TextToSpeech?>(null) }
     var locationTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Location?>(null) }
     val isBoneyard = (uiState as? EditorViewModel.UiState.Success)?.scene?.boneyard == true
+    val comments by viewModel.comments.collectAsStateWithLifecycle()
+    var commentAnchor by remember { mutableStateOf<String?>(null) }
+    var commentDraft by remember { mutableStateOf("") }
+    var showComments by remember { mutableStateOf(false) }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { tts.value?.shutdown() }
@@ -285,6 +293,36 @@ fun EditorScreen(
                                     viewModel.setBoneyard(!isBoneyard)
                                 },
                             )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_comment_add)) },
+                                onClick = {
+                                    menuOpen = false
+                                    val state = uiState as? EditorViewModel.UiState.Success
+                                    val selection = state?.text?.selection
+                                    val anchor = if (selection != null && !selection.collapsed) {
+                                        state.text.text.substring(selection.min, selection.max)
+                                            .trim()
+                                    } else {
+                                        ""
+                                    }
+                                    if (anchor.isNotBlank()) {
+                                        commentAnchor = anchor
+                                        commentDraft = ""
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(R.string.editor_comments) +
+                                            " (" + comments.size + ")",
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    showComments = true
+                                },
+                            )
                         }
                     },
                 )
@@ -329,28 +367,57 @@ fun EditorScreen(
                             onNextScene = { viewModel.nextSceneId()?.let(onOpenScene) },
                         )
                     }
-                    if (state.previewMode && !focusMode) {
-                        MarkdownPreview(
-                            content = state.text.text,
-                            characters = state.characters,
-                            locations = state.locations,
-                            onMentionClick = { id ->
-                                mentionTarget = state.characters.firstOrNull { it.id == id }
-                            },
-                            onLocationClick = { id ->
-                                locationTarget = state.locations.firstOrNull { it.id == id }
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                    } else {
-                        WritingSurface(
-                            state = state,
-                            viewModel = viewModel,
-                            prefs = prefs,
-                            onMentionClick = { mentionTarget = it },
-                            onFindShortcut = { showFindReplace = true },
-                            modifier = Modifier.weight(1f),
-                        )
+                    androidx.compose.foundation.layout.BoxWithConstraints(
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val wideLayout = maxWidth >= 840.dp
+                        if (state.previewMode && !focusMode) {
+                            MarkdownPreview(
+                                content = state.text.text,
+                                characters = state.characters,
+                                locations = state.locations,
+                                onMentionClick = { id ->
+                                    mentionTarget = state.characters.firstOrNull { it.id == id }
+                                },
+                                onLocationClick = { id ->
+                                    locationTarget = state.locations.firstOrNull { it.id == id }
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else if (wideLayout && !focusMode) {
+                            Row(modifier = Modifier.fillMaxSize()) {
+                                WritingSurface(
+                                    state = state,
+                                    viewModel = viewModel,
+                                    prefs = prefs,
+                                    onMentionClick = { mentionTarget = it },
+                                    onFindShortcut = { showFindReplace = true },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                androidx.compose.material3.VerticalDivider()
+                                MarkdownPreview(
+                                    content = state.text.text,
+                                    characters = state.characters,
+                                    locations = state.locations,
+                                    onMentionClick = { id ->
+                                        mentionTarget = state.characters.firstOrNull { it.id == id }
+                                    },
+                                    onLocationClick = { id ->
+                                        locationTarget = state.locations.firstOrNull { it.id == id }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        } else {
+                            WritingSurface(
+                                state = state,
+                                viewModel = viewModel,
+                                prefs = prefs,
+                                onMentionClick = { mentionTarget = it },
+                                onFindShortcut = { showFindReplace = true },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
                     if (focusMode) {
                         Row(
@@ -433,6 +500,90 @@ fun EditorScreen(
         LocationCardDialog(
             location = location,
             onDismiss = { locationTarget = null },
+        )
+    }
+    commentAnchor?.let { anchor ->
+        AlertDialog(
+            onDismissRequest = { commentAnchor = null },
+            title = { Text(stringResource(R.string.editor_comment_add)) },
+            text = {
+                Column {
+                    Text(
+                        text = "“" + anchor.take(120) + "”",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = commentDraft,
+                        onValueChange = { commentDraft = it },
+                        label = { Text(stringResource(R.string.editor_comment_hint)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.addComment(anchor, commentDraft.trim())
+                        commentAnchor = null
+                    },
+                    enabled = commentDraft.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { commentAnchor = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+    if (showComments) {
+        AlertDialog(
+            onDismissRequest = { showComments = false },
+            title = { Text(stringResource(R.string.editor_comments)) },
+            text = {
+                if (comments.isEmpty()) {
+                    Text(stringResource(R.string.editor_comments_empty))
+                } else {
+                    Column {
+                        comments.forEach { comment ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "“" + comment.anchorText.take(80) + "”",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = comment.text,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { viewModel.deleteComment(comment.id) },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = stringResource(R.string.delete),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showComments = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            },
         )
     }
     if (showEditorSettings) {

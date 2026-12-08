@@ -488,4 +488,19 @@
     <string name="settings_app_lock">App lock</string>
     <string name="settings_app_lock_hint">Protect Quillora with a PIN</string>
     <string name="settings_app_lock_on">PIN lock is on</string>
+
+    <!-- Batch 3: comments & relationships -->
+    <string name="editor_comment_add">Comment on selection</string>
+    <string name="editor_comment_hint">Your comment</string>
+    <string name="editor_comments">Comments</string>
+    <string name="editor_comments_empty">No comments in this scene yet.</string>
+    <string name="delete">Delete</string>
+    <string name="close">Close</string>
+    <string name="relationships_title">Relationships</string>
+    <string name="relationships_empty">No relationships defined yet.</string>
+    <string name="relationships_add">Add relationship</string>
+    <string name="relationships_label">Label (e.g. rival, sibling, mentor)</string>
+    <string name="relationships_pick_characters">Pick two characters</string>
+    <string name="research_type_glossary">Glossary</string>
+    <string name="editor_split_view">Split view</string>
 </resources>

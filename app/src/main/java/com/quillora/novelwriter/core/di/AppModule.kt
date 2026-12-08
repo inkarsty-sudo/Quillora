@@ -11,6 +11,8 @@ import com.quillora.novelwriter.data.repository.BibleRepositoryImpl
 import com.quillora.novelwriter.data.repository.BookRepositoryImpl
 import com.quillora.novelwriter.data.repository.InboxRepositoryImpl
 import com.quillora.novelwriter.data.repository.OutlineRepositoryImpl
+import com.quillora.novelwriter.data.repository.CommentRepositoryImpl
+import com.quillora.novelwriter.data.repository.RelationshipRepositoryImpl
 import com.quillora.novelwriter.data.repository.ResearchRepositoryImpl
 import com.quillora.novelwriter.data.repository.SnapshotRepositoryImpl
 import com.quillora.novelwriter.data.repository.StatsRepositoryImpl
@@ -23,6 +25,8 @@ import com.quillora.novelwriter.domain.repository.ExportRepository
 import com.quillora.novelwriter.domain.repository.FilesRepository
 import com.quillora.novelwriter.domain.repository.InboxRepository
 import com.quillora.novelwriter.domain.repository.OutlineRepository
+import com.quillora.novelwriter.domain.repository.CommentRepository
+import com.quillora.novelwriter.domain.repository.RelationshipRepository
 import com.quillora.novelwriter.domain.repository.ResearchRepository
 import com.quillora.novelwriter.domain.repository.SnapshotRepository
 import com.quillora.novelwriter.domain.repository.StatsRepository
@@ -50,6 +54,12 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindOutlineRepository(impl: OutlineRepositoryImpl): OutlineRepository
+
+    @Binds
+    abstract fun bindCommentRepository(impl: CommentRepositoryImpl): CommentRepository
+
+    @Binds
+    abstract fun bindRelationshipRepository(impl: RelationshipRepositoryImpl): RelationshipRepository
 
     @Binds
     abstract fun bindBibleRepository(impl: BibleRepositoryImpl): BibleRepository

@@ -22,6 +22,7 @@ import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
 import com.quillora.novelwriter.core.navigation.NameGeneratorRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.PlotGridRoute
+import com.quillora.novelwriter.core.navigation.RelationshipsRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
@@ -40,6 +41,7 @@ import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
 import com.quillora.novelwriter.ui.plot.PlotGridScreen
+import com.quillora.novelwriter.ui.relationships.RelationshipsScreen
 import com.quillora.novelwriter.ui.search.SearchScreen
 import com.quillora.novelwriter.ui.tools.NameGeneratorScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
@@ -107,6 +109,9 @@ fun QuilloraNavHost(
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
                 onOpenSearch = { navController.navigate(SearchRoute(bookId = detailBookId)) },
                 onOpenPlotGrid = { navController.navigate(PlotGridRoute(bookId = detailBookId)) },
+                onOpenRelationships = {
+                    navController.navigate(RelationshipsRoute(bookId = detailBookId))
+                },
                 onOpenNames = { navController.navigate(NameGeneratorRoute) },
             )
         }
@@ -150,6 +155,9 @@ fun QuilloraNavHost(
         }
         composable<NameGeneratorRoute> {
             NameGeneratorScreen(onBack = { navController.popBackStack() })
+        }
+        composable<RelationshipsRoute> {
+            RelationshipsScreen(onBack = { navController.popBackStack() })
         }
         composable<ExportRoute> {
             ExportScreen(onBack = { navController.popBackStack() })

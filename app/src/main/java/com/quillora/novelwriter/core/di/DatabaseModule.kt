@@ -8,10 +8,12 @@ import androidx.room.Room
 import com.quillora.novelwriter.data.local.dao.BookDao
 import com.quillora.novelwriter.data.local.dao.ChapterDao
 import com.quillora.novelwriter.data.local.dao.CharacterDao
+import com.quillora.novelwriter.data.local.dao.CharacterRelationshipDao
 import com.quillora.novelwriter.data.local.dao.LocationDao
 import com.quillora.novelwriter.data.local.dao.PartDao
 import com.quillora.novelwriter.data.local.dao.ResearchItemDao
 import com.quillora.novelwriter.data.local.dao.SceneDao
+import com.quillora.novelwriter.data.local.dao.SceneCommentDao
 import com.quillora.novelwriter.data.local.dao.SnapshotDao
 import com.quillora.novelwriter.data.local.dao.WritingLogDao
 import com.quillora.novelwriter.data.local.db.QuilloraDatabase
@@ -30,7 +32,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): QuilloraDatabase =
         Room.databaseBuilder(context, QuilloraDatabase::class.java, QuilloraDatabase.DATABASE_NAME)
-            .addMigrations(QuilloraDatabase.MIGRATION_2_3)
+            .addMigrations(QuilloraDatabase.MIGRATION_2_3, QuilloraDatabase.MIGRATION_3_4)
             .build()
 
     @Provides
@@ -47,6 +49,14 @@ object DatabaseModule {
 
     @Provides
     fun provideCharacterDao(database: QuilloraDatabase): CharacterDao = database.characterDao()
+
+    @Provides
+    fun provideCharacterRelationshipDao(
+        database: QuilloraDatabase,
+    ): CharacterRelationshipDao = database.characterRelationshipDao()
+
+    @Provides
+    fun provideSceneCommentDao(database: QuilloraDatabase): SceneCommentDao = database.sceneCommentDao()
 
     @Provides
     fun provideLocationDao(database: QuilloraDatabase): LocationDao = database.locationDao()

@@ -11,19 +11,23 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.quillora.novelwriter.data.local.dao.BookDao
 import com.quillora.novelwriter.data.local.dao.ChapterDao
 import com.quillora.novelwriter.data.local.dao.CharacterDao
+import com.quillora.novelwriter.data.local.dao.CharacterRelationshipDao
 import com.quillora.novelwriter.data.local.dao.LocationDao
 import com.quillora.novelwriter.data.local.dao.PartDao
 import com.quillora.novelwriter.data.local.dao.ResearchItemDao
 import com.quillora.novelwriter.data.local.dao.SceneDao
+import com.quillora.novelwriter.data.local.dao.SceneCommentDao
 import com.quillora.novelwriter.data.local.dao.SnapshotDao
 import com.quillora.novelwriter.data.local.dao.WritingLogDao
 import com.quillora.novelwriter.data.local.entity.BookEntity
 import com.quillora.novelwriter.data.local.entity.ChapterEntity
 import com.quillora.novelwriter.data.local.entity.CharacterEntity
+import com.quillora.novelwriter.data.local.entity.CharacterRelationshipEntity
 import com.quillora.novelwriter.data.local.entity.LocationEntity
 import com.quillora.novelwriter.data.local.entity.PartEntity
 import com.quillora.novelwriter.data.local.entity.ResearchItemEntity
 import com.quillora.novelwriter.data.local.entity.SceneEntity
+import com.quillora.novelwriter.data.local.entity.SceneCommentEntity
 import com.quillora.novelwriter.data.local.entity.SnapshotEntity
 import com.quillora.novelwriter.data.local.entity.WritingLogEntity
 
@@ -38,8 +42,10 @@ import com.quillora.novelwriter.data.local.entity.WritingLogEntity
         ResearchItemEntity::class,
         SnapshotEntity::class,
         WritingLogEntity::class,
+        SceneCommentEntity::class,
+        CharacterRelationshipEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)
@@ -49,7 +55,9 @@ abstract class QuilloraDatabase : RoomDatabase() {
     abstract fun partDao(): PartDao
     abstract fun chapterDao(): ChapterDao
     abstract fun sceneDao(): SceneDao
+    abstract fun sceneCommentDao(): SceneCommentDao
     abstract fun characterDao(): CharacterDao
+    abstract fun characterRelationshipDao(): CharacterRelationshipDao
     abstract fun locationDao(): LocationDao
     abstract fun researchItemDao(): ResearchItemDao
     abstract fun snapshotDao(): SnapshotDao
@@ -63,6 +71,40 @@ abstract class QuilloraDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE scenes ADD COLUMN boneyard INTEGER NOT NULL DEFAULT 0",
+                )
+            }
+        }
+
+        /** V4 adds inline scene comments and character relationships. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `scene_comments` (" +
+                        "`id` TEXT NOT NULL, `sceneId` TEXT NOT NULL, " +
+                        "`anchorText` TEXT NOT NULL, `text` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_scene_comments_sceneId` " +
+                        "ON `scene_comments` (`sceneId`)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `character_relationships` (" +
+                        "`id` TEXT NOT NULL, `bookId` TEXT NOT NULL, " +
+                        "`fromCharacterId` TEXT NOT NULL, `toCharacterId` TEXT NOT NULL, " +
+                        "`label` TEXT NOT NULL, PRIMARY KEY(`id`))",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_character_relationships_bookId` " +
+                        "ON `character_relationships` (`bookId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_character_relationships_fromCharacterId` " +
+                        "ON `character_relationships` (`fromCharacterId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_character_relationships_toCharacterId` " +
+                        "ON `character_relationships` (`toCharacterId`)",
                 )
             }
         }

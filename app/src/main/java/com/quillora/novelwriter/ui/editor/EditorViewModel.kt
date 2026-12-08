@@ -17,8 +17,11 @@ import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.model.Location
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.Snapshot
+import com.quillora.novelwriter.domain.usecase.AddSceneCommentUseCase
 import com.quillora.novelwriter.domain.usecase.CreateSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.CreateSceneUseCase
+import com.quillora.novelwriter.domain.usecase.DeleteSceneCommentUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveSceneCommentsUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSceneUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
@@ -65,6 +68,9 @@ class EditorViewModel @Inject constructor(
     private val deleteSceneUseCase: DeleteSceneUseCase,
     private val observeScenesUseCase: ObserveScenesUseCase,
     private val reorderScenesUseCase: ReorderScenesUseCase,
+    observeSceneCommentsUseCase: ObserveSceneCommentsUseCase,
+    private val addSceneCommentUseCase: AddSceneCommentUseCase,
+    private val deleteSceneCommentUseCase: DeleteSceneCommentUseCase,
     private val createSnapshotUseCase: CreateSnapshotUseCase,
     private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
     private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
@@ -373,6 +379,26 @@ class EditorViewModel @Inject constructor(
     /** Moves the scene to (or back from) the boneyard. */
     fun setBoneyard(boneyard: Boolean) {
         updateMetadata { it.copy(boneyard = boneyard) }
+    }
+
+    val comments: StateFlow<List<com.quillora.novelwriter.domain.model.SceneComment>> =
+        observeSceneCommentsUseCase(sceneId)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList(),
+            )
+
+    fun addComment(anchorText: String, text: String) {
+        viewModelScope.launch {
+            addSceneCommentUseCase(sceneId, anchorText, text)
+        }
+    }
+
+    fun deleteComment(id: String) {
+        viewModelScope.launch {
+            deleteSceneCommentUseCase(id)
+        }
     }
 
     fun createSnapshot() {

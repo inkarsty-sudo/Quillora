@@ -79,6 +79,7 @@ fun BookDetailScreen(
     onOpenExport: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenPlotGrid: () -> Unit,
+    onOpenRelationships: () -> Unit,
     onOpenNames: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
@@ -174,6 +175,13 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenPlotGrid()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.relationships_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenRelationships()
                             },
                         )
                         DropdownMenuItem(
