@@ -10,6 +10,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.quillora.novelwriter.core.navigation.AiAssistantRoute
 import com.quillora.novelwriter.core.navigation.AppearanceRoute
 import com.quillora.novelwriter.core.navigation.BibleRoute
 import com.quillora.novelwriter.core.navigation.BookDetailRoute
@@ -22,6 +23,7 @@ import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.core.navigation.TimelineRoute
+import com.quillora.novelwriter.ui.ai.AiAssistantScreen
 import com.quillora.novelwriter.ui.appearance.AppearanceScreen
 import com.quillora.novelwriter.ui.bible.BibleScreen
 import com.quillora.novelwriter.ui.bookdetail.BookDetailScreen
@@ -83,8 +85,15 @@ fun QuilloraNavHost(
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
             )
         }
-        composable<EditorRoute> {
-            EditorScreen(onBack = { navController.popBackStack() })
+        composable<EditorRoute> { backStackEntry ->
+            val editorSceneId = backStackEntry.toRoute<EditorRoute>().sceneId
+            EditorScreen(
+                onBack = { navController.popBackStack() },
+                onOpenAi = { navController.navigate(AiAssistantRoute(sceneId = editorSceneId)) },
+            )
+        }
+        composable<AiAssistantRoute> {
+            AiAssistantScreen(onBack = { navController.popBackStack() })
         }
         composable<BibleRoute> {
             BibleScreen(onBack = { navController.popBackStack() })

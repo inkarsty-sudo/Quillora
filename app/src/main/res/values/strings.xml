@@ -339,4 +339,26 @@
     <string name="backup_restore_done_body">Backup restored. Quillora will close now — reopen it to continue.</string>
     <string name="backup_restore_failed">Restore failed</string>
     <string name="backup_ok">OK</string>
+
+    <!-- AI Assistant (BYOK) -->
+    <string name="ai_title">AI Assistant</string>
+    <string name="ai_keys_title">API keys</string>
+    <string name="ai_keys_body">Key for %1$s. Stored only in the encrypted Keystore vault — never in your manuscript data or backups.</string>
+    <string name="ai_key_field">API key</string>
+    <string name="ai_key_reveal">Show key</string>
+    <string name="ai_key_hide">Hide key</string>
+    <string name="ai_key_clear">Remove saved key</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_base_url">Base URL</string>
+    <string name="ai_custom_prompt">Your instruction</string>
+    <string name="ai_run">Run</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_streaming">Writing…</string>
+    <string name="ai_insert_scene">Insert into scene</string>
+    <string name="ai_missing_key">No API key saved for this provider.</string>
+    <string name="ai_error">The AI request failed. Check your key, model and connection.</string>
+    <string name="ai_preset_continue">Continue</string>
+    <string name="ai_preset_improve">Improve prose</string>
+    <string name="ai_preset_brainstorm">Brainstorm</string>
+    <string name="ai_preset_describe">Describe</string>
 </resources>

@@ -27,6 +27,9 @@ data class BookDetailRoute(val bookId: String)
 data class EditorRoute(val sceneId: String)
 
 @Serializable
+data class AiAssistantRoute(val sceneId: String)
+
+@Serializable
 data class BibleRoute(val bookId: String)
 
 @Serializable

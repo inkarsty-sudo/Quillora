@@ -33,8 +33,11 @@ Production-ready, offline-first Android novel-writing studio. 100% Kotlin + Jetp
 - **Phase 8 — Export & Backup** (done): export book to TXT, Markdown, DOCX (POI), EPUB 3,
   PDF (paginated); full ZIP backup/restore of database + attachments with app-restart handoff;
   daily AutoBackupWorker keeping the newest 7 archives.
+- **Phase 9 — AI BYOK** (done): streaming assistant (OpenAI-compatible + Anthropic over OkHttp SSE)
+  with Continue / Improve / Brainstorm / Describe presets, custom instructions, insert-into-scene;
+  API keys live only in EncryptedSharedPreferences (Keystore), never in Room, DataStore or backups.
 
-Next: Phase 9 (AI BYOK streaming), 10 (polish + settings + UI tests).
+Next: Phase 10 (polish + settings + UI tests).
 
 ## Tech stack (locked versions)
 
