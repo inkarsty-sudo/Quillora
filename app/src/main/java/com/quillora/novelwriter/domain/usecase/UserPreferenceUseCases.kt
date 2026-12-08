@@ -1,0 +1,33 @@
+// File: app/src/main/java/com/quillora/novelwriter/domain/usecase/UserPreferenceUseCases.kt
+// Use cases for observing/setting the app theme and completing onboarding.
+
+package com.quillora.novelwriter.domain.usecase
+
+import com.quillora.novelwriter.core.theme.AppTheme
+import com.quillora.novelwriter.domain.repository.UserRepository
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+
+class ObserveThemeUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<AppTheme> = userRepository.theme
+}
+
+class SetThemeUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke(theme: AppTheme) = userRepository.setTheme(theme)
+}
+
+class ObserveOnboardingUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<Boolean> = userRepository.onboardingCompleted
+}
+
+class CompleteOnboardingUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke() = userRepository.setOnboardingCompleted()
+}

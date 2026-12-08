@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quillora</string>
+    <string name="tagline">Write Your Novel. Distraction-Free.</string>
+
+    <!-- Themes -->
+    <string name="theme_paper">Paper</string>
+    <string name="theme_dark_ink">Dark Ink</string>
+    <string name="theme_sepia">Sepia</string>
+    <string name="theme_midnight">Midnight</string>
+
+    <!-- Splash -->
+    <string name="splash_error_continue">Continue</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_start">Start writing</string>
+    <string name="onboarding_page1_title">Write Your Novel. Distraction-Free.</string>
+    <string name="onboarding_page1_body">Quillora is a calm, offline-first writing studio. No accounts, no noise — just you and your story.</string>
+    <string name="onboarding_page2_title">Everything in its place</string>
+    <string name="onboarding_page2_body">Shape books into parts, chapters and scenes. Keep characters, locations and research in your Story Bible.</string>
+    <string name="onboarding_page3_title">Make it yours</string>
+    <string name="onboarding_page3_body">Pick a theme now — you can change it at any time.</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+
+    <!-- Home -->
+    <string name="home_title">Quillora</string>
+    <string name="home_hero_title">Your writing studio</string>
+    <string name="home_appearance_title">Appearance</string>
+    <string name="home_appearance_body">Choose how Quillora looks while you write. Your choice is applied everywhere instantly.</string>
+    <string name="home_notifications_info">Allow notifications to get daily writing reminders and streak nudges. Everything stays on your device.</string>
+    <string name="home_permission_denied">Notifications are off. You can enable them later in system settings.</string>
+
+    <!-- Notification channels -->
+    <string name="channel_writing_reminder_name">Writing reminders</string>
+    <string name="channel_writing_reminder_desc">Daily nudges to hit your writing goal</string>
+    <string name="channel_streak_alert_name">Streak alerts</string>
+    <string name="channel_streak_alert_desc">Warnings when your writing streak is at risk</string>
+    <string name="channel_backup_sync_name">Backup &amp; sync</string>
+    <string name="channel_backup_sync_desc">Auto-backup and restore results</string>
+
+    <!-- Notifications -->
+    <string name="notification_writing_title">Time to write</string>
+    <string name="notification_writing_text">Your novel is waiting. A few hundred words today keeps the story moving.</string>
+    <string name="notification_streak_title">Keep your streak alive</string>
+    <string name="notification_streak_text">You haven\'t written today yet. A short session is enough.</string>
+    <string name="notification_sprint_started_title">Sprint started</string>
+    <string name="notification_sprint_started_text">%1$d minutes of focused writing. You\'ve got this.</string>
+    <string name="notification_sprint_finished_title">Sprint complete</string>
+    <string name="notification_sprint_finished_text">Great work! Take a short break before the next one.</string>
+
+    <!-- App shortcuts -->
+    <string name="shortcut_new_book_short">New book</string>
+    <string name="shortcut_new_book_long">Start a new book</string>
+    <string name="shortcut_new_scene_short">New scene</string>
+    <string name="shortcut_new_scene_long">Add a scene to your current chapter</string>
+    <string name="shortcut_focus_short">Focus mode</string>
+    <string name="shortcut_focus_long">Hide everything but your words</string>
+    <string name="shortcut_goal_short">Today\'s goal</string>
+    <string name="shortcut_goal_long">See today\'s writing progress</string>
+
+    <!-- Widget -->
+    <string name="widget_label">Quillora</string>
+    <string name="widget_description">Continue writing and see today\'s goal at a glance.</string>
+    <string name="widget_title">Quillora</string>
+    <string name="widget_tagline">Write Your Novel. Distraction-Free.</string>
+    <string name="widget_continue">Continue Writing</string>
+
+    <!-- Quick settings tiles -->
+    <string name="tile_sprint_label">Quillora sprint</string>
+    <string name="tile_sprint_subtitle">25-minute writing sprint</string>
+    <string name="tile_focus_label">Focus mode</string>
+    <string name="tile_focus_subtitle_on">Focus mode is on</string>
+    <string name="tile_focus_subtitle_off">Focus mode is off</string>
+
+    <!-- Inbox -->
+    <string name="inbox_saved">Saved to your Quillora inbox</string>
+    <string name="inbox_nothing_to_save">Nothing to save from this share</string>
+    <string name="inbox_save_failed">Couldn\'t save to the inbox. Please try again.</string>
+
+    <!-- Errors -->
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <!-- Accessibility -->
+    <string name="content_description_logo">Quillora quill logo</string>
+    <string name="content_description_illustration_write">Quill writing on paper</string>
+    <string name="content_description_illustration_organize">Stacked book cards</string>
+    <string name="content_description_illustration_theme">Theme palette</string>
+
+    <!-- Bookshelf -->
+    <string name="bookshelf_search_hint">Search books</string>
+    <string name="bookshelf_search_cd">Search books</string>
+    <string name="bookshelf_files_cd">Files and backups</string>
+    <string name="bookshelf_appearance_cd">Appearance</string>
+    <string name="bookshelf_empty_title">Your shelf is empty</string>
+    <string name="bookshelf_empty_body">Create your first book and start writing your novel.</string>
+    <string name="bookshelf_no_results">No books match your search</string>
+    <string name="bookshelf_create_book">Create book</string>
+    <string name="bookshelf_edit_book">Edit book</string>
+    <string name="bookshelf_book_options">Book options</string>
+    <string name="bookshelf_deleted">Book deleted</string>
+    <string name="bookshelf_undo">Undo</string>
+    <string name="bookshelf_edit_action">Edit</string>
+    <string name="bookshelf_updated_at">Updated %1$s</string>
+
+    <!-- Book edit dialog -->
+    <string name="book_field_title">Title</string>
+    <string name="book_field_author">Author</string>
+    <string name="book_field_genre">Genre</string>
+    <string name="book_field_description">Description</string>
+    <string name="book_field_cover_color">Cover color</string>
+    <string name="book_field_target_words">Target word count</string>
+    <string name="book_field_daily_goal">Daily goal (words)</string>
+    <string name="book_field_status">Status</string>
+    <string name="book_status_planning">Planning</string>
+    <string name="book_status_writing">Writing</string>
+    <string name="book_status_revising">Revising</string>
+    <string name="book_status_completed">Completed</string>
+    <string name="book_error_title_required">Title is required</string>
+    <string name="content_description_swatch">%1$s swatch</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_ink">Ink</string>
+    <string name="color_sage">Sage</string>
+    <string name="color_rose">Rose</string>
+    <string name="color_ocean">Ocean</string>
+    <string name="color_plum">Plum</string>
+    <string name="color_sand">Sand</string>
+    <string name="color_slate">Slate</string>
+
+    <!-- Common dialog -->
+    <string name="dialog_save">Save</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_delete">Delete</string>
+
+    <!-- Files browser -->
+    <string name="files_title">Files &amp; Backups</string>
+    <string name="files_storage_title">Storage</string>
+    <string name="files_storage_used">Quillora data: %1$s · Device free: %2$s</string>
+    <string name="files_category_backups">Backups</string>
+    <string name="files_category_exports">Exports</string>
+    <string name="files_category_avatars">Avatars</string>
+    <string name="files_category_research">Research</string>
+    <string name="files_category_inbox">Inbox</string>
+    <string name="files_empty_folder">No files yet</string>
+    <string name="files_share">Share</string>
+    <string name="files_open">Open</string>
+    <string name="files_delete_title">Delete this file?</string>
+    <string name="files_delete_body">%1$s will be permanently deleted.</string>
+    <string name="files_deleted">File deleted</string>
+    <string name="files_share_failed">Couldn\'t share this file</string>
+    <string name="files_open_failed">No app can open this file</string>
+    <string name="files_size_format">%1$s %2$s</string>
+    <string name="files_unit_b">B</string>
+    <string name="files_unit_kb">KB</string>
+    <string name="files_unit_mb">MB</string>
+    <string name="files_unit_gb">GB</string>
+    <string name="content_description_file_icon">File</string>
+
+    <!-- Book detail / outline -->
+    <string name="bookdetail_add_part">Add part</string>
+    <string name="bookdetail_add_chapter">Add chapter</string>
+    <string name="bookdetail_add_scene">Add scene</string>
+    <string name="bookdetail_edit">Edit</string>
+    <string name="bookdetail_part_title_hint">Part title</string>
+    <string name="bookdetail_chapter_title_hint">Chapter title</string>
+    <string name="bookdetail_scene_title_hint">Scene title</string>
+    <string name="bookdetail_view_outline">Outline</string>
+    <string name="bookdetail_view_corkboard">Corkboard</string>
+    <string name="bookdetail_unassigned">No part</string>
+    <string name="bookdetail_delete_part_title">Delete this part?</string>
+    <string name="bookdetail_delete_part_body">Its chapters and scenes will also be deleted.</string>
+    <string name="bookdetail_delete_chapter_title">Delete this chapter?</string>
+    <string name="bookdetail_delete_chapter_body">Its scenes will also be deleted.</string>
+    <string name="bookdetail_delete_scene_title">Delete this scene?</string>
+    <string name="bookdetail_delete_scene_body">The scene text will be permanently deleted.</string>
+    <string name="bookdetail_words">%1$d words</string>
+    <string name="bookdetail_scene_count">%1$d scenes</string>
+    <string name="bookdetail_chapter_count">%1$d chapters</string>
+    <string name="chapter_status_outline">Outline</string>
+    <string name="chapter_status_draft">Draft</string>
+    <string name="chapter_status_revised">Revised</string>
+    <string name="chapter_status_final">Final</string>
+    <string name="scene_status_draft">Draft</string>
+    <string name="scene_status_polished">Polished</string>
+    <string name="scene_status_final">Final</string>
+    <string name="content_description_drag_handle">Drag to reorder</string>
+    <string name="content_description_expand">Show contents</string>
+    <string name="content_description_collapse">Hide contents</string>
+    <string name="bookdetail_chapter_status">Chapter status</string>
+    <string name="bookdetail_beat_type">Beat type (optional)</string>
+
+    <!-- Editor -->
+    <string name="editor_focus_mode">Focus mode</string>
+    <string name="editor_focus_mode_exit">Exit focus mode</string>
+    <string name="editor_stats_words">%1$d words</string>
+    <string name="editor_stats_chars">%1$d characters</string>
+    <string name="editor_stats_read_time">%1$d min read</string>
+    <string name="editor_find_replace">Find &amp; replace</string>
+    <string name="editor_find_hint">Find</string>
+    <string name="editor_replace_hint">Replace with</string>
+    <string name="editor_find_count">%1$d matches</string>
+    <string name="editor_replace_all">Replace all</string>
+    <string name="editor_preview">Preview</string>
+    <string name="editor_edit_mode">Edit</string>
+    <string name="editor_metadata">Scene details</string>
+    <string name="editor_snapshots">Version history</string>
+    <string name="editor_snapshot_create">Save version</string>
+    <string name="editor_snapshot_restore">Restore</string>
+    <string name="editor_snapshot_restore_title">Restore this version?</string>
+    <string name="editor_snapshot_restore_body">The current text will be replaced. Save a version first if you want to keep it.</string>
+    <string name="editor_snapshots_empty">No versions saved yet</string>
+    <string name="editor_pov">Point of view</string>
+    <string name="editor_pov_none">None</string>
+    <string name="editor_location">Location</string>
+    <string name="editor_location_none">None</string>
+    <string name="editor_story_date">Story date</string>
+    <string name="editor_story_date_clear">Clear</string>
+    <string name="editor_story_date_set">Set date</string>
+    <string name="editor_story_time">Story time</string>
+    <string name="editor_story_time_hint">e.g. dusk</string>
+    <string name="editor_status_label">Scene status</string>
+    <string name="editor_goal">Goal</string>
+    <string name="editor_conflict">Conflict</string>
+    <string name="editor_outcome">Outcome</string>
+    <string name="editor_notes">Notes</string>
+    <string name="editor_notes_hint">Private notes about this scene</string>
+    <string name="editor_back">Back</string>
+    <string name="editor_mention_title">Character</string>
+    <string name="editor_menu">Editor menu</string>
+    <string name="editor_title_hint">Scene title</string>
+    <string name="editor_saved">Saved</string>
+    <string name="editor_unsaved">Unsaved changes</string>
+    <string name="editor_words">%1$d words</string>
+    <string name="editor_chars">%1$d characters</string>
+    <string name="editor_reading_time">~%1$d min read</string>
+    <string name="editor_pov_label">Point of view</string>
+    <string name="editor_location_label">Location</string>
+    <string name="editor_preview_mode">Markdown preview</string>
+    <string name="editor_focus_exit">Exit focus mode</string>
+    <string name="editor_no_snapshots">No snapshots yet</string>
+
+    <!-- Story Bible -->
+    <string name="bible_title">Story Bible</string>
+    <string name="bible_tab_characters">Characters</string>
+    <string name="bible_tab_locations">Locations</string>
+    <string name="bible_add_character">Add character</string>
+    <string name="bible_add_location">Add location</string>
+    <string name="bible_edit_character">Edit character</string>
+    <string name="bible_edit_location">Edit location</string>
+    <string name="bible_name">Name</string>
+    <string name="bible_role">Role</string>
+    <string name="bible_aliases">Aliases</string>
+    <string name="bible_age">Age</string>
+    <string name="bible_appearance">Appearance</string>
+    <string name="bible_traits">Traits</string>
+    <string name="bible_backstory">Backstory</string>
+    <string name="bible_arc">Character arc</string>
+    <string name="bible_voice_notes">Voice notes</string>
+    <string name="bible_alive">Alive</string>
+    <string name="bible_deceased">Deceased</string>
+    <string name="bible_pick_image">Choose image</string>
+    <string name="bible_remove_image">Remove image</string>
+    <string name="bible_location_type">Type</string>
+    <string name="bible_location_climate">Climate</string>
+    <string name="bible_location_description">Description</string>
+    <string name="bible_no_characters">No characters yet</string>
+    <string name="bible_no_locations">No locations yet</string>
+    <string name="bible_delete_character_title">Delete character</string>
+    <string name="bible_delete_character_body">Delete "%1$s" and unlink them from scenes?</string>
+    <string name="bible_delete_location_title">Delete location</string>
+    <string name="bible_delete_location_body">Delete "%1$s" and unlink it from scenes?</string>
+
+    <!-- Research Vault -->
+    <string name="research_title">Research Vault</string>
+    <string name="research_add">Add research</string>
+    <string name="research_edit">Edit research</string>
+    <string name="research_item_title">Title</string>
+    <string name="research_content">Notes</string>
+    <string name="research_uri">Link or file path</string>
+    <string name="research_type">Type</string>
+    <string name="research_type_note">Note</string>
+    <string name="research_type_link">Link</string>
+    <string name="research_type_image">Image</string>
+    <string name="research_type_pdf">PDF</string>
+    <string name="research_type_video">Video</string>
+    <string name="research_type_file">File</string>
+    <string name="research_filter_all">All</string>
+    <string name="research_attached_scene">Attached scene</string>
+    <string name="research_scene_none">Not attached</string>
+    <string name="research_open_link">Open link</string>
+    <string name="research_no_items">No research yet</string>
+    <string name="research_delete_title">Delete research</string>
+    <string name="research_delete_body">Delete "%1$s"?</string>
+
+    <!-- Timeline -->
+    <string name="timeline_title">Timeline</string>
+    <string name="timeline_story_date">Story date</string>
+    <string name="timeline_edit_date">Edit story date</string>
+    <string name="timeline_no_date">Undated</string>
+    <string name="timeline_no_scenes">No scenes yet</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_today">Today</string>
+    <string name="stats_total_words">Total words</string>
+    <string name="stats_streak">Day streak</string>
+    <string name="stats_best_day">Best day</string>
+    <string name="stats_sessions">Sessions</string>
+    <string name="stats_avg_per_day">Avg / active day</string>
+    <string name="stats_chart_daily">Words per day (14 days)</string>
+    <string name="stats_chart_cumulative">Cumulative words (14 days)</string>
+    <string name="stats_no_data">No writing activity yet</string>
+    <string name="stats_words_unit">words</string>
+    <string name="stats_days_unit">days</string>
+
+    <!-- Export & Backup -->
+    <string name="export_title">Export &amp; Backup</string>
+    <string name="export_section">Export this book</string>
+    <string name="export_format">Format</string>
+    <string name="export_format_txt">TXT</string>
+    <string name="export_format_md">Markdown</string>
+    <string name="export_format_docx">DOCX</string>
+    <string name="export_format_epub">EPUB</string>
+    <string name="export_format_pdf">PDF</string>
+    <string name="export_button">Export</string>
+    <string name="export_success">Export saved to Files → Exports. Sharing…</string>
+    <string name="export_failed">Export failed</string>
+    <string name="backup_section">Backups</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_created">Backup created</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="backup_empty">No backups yet</string>
+    <string name="backup_restore">Restore</string>
+    <string name="backup_restore_title">Restore backup</string>
+    <string name="backup_restore_body">Restore "%1$s"? The app will close so the restored data can load.</string>
+    <string name="backup_restore_done">Restore complete</string>
+    <string name="backup_restore_done_body">Backup restored. Quillora will close now — reopen it to continue.</string>
+    <string name="backup_restore_failed">Restore failed</string>
+    <string name="backup_ok">OK</string>
+
+    <!-- AI Assistant (BYOK) -->
+    <string name="ai_title">AI Assistant</string>
+    <string name="ai_keys_title">API keys</string>
+    <string name="ai_keys_body">Key for %1$s. Stored only in the encrypted Keystore vault — never in your manuscript data or backups.</string>
+    <string name="ai_key_field">API key</string>
+    <string name="ai_key_reveal">Show key</string>
+    <string name="ai_key_hide">Hide key</string>
+    <string name="ai_key_clear">Remove saved key</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_base_url">Base URL</string>
+    <string name="ai_custom_prompt">Your instruction</string>
+    <string name="ai_run">Run</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_streaming">Writing…</string>
+    <string name="ai_insert_scene">Insert into scene</string>
+    <string name="ai_missing_key">No API key saved for this provider.</string>
+    <string name="ai_error">The AI request failed. Check your key, model and connection.</string>
+    <string name="ai_preset_continue">Continue</string>
+    <string name="ai_preset_improve">Improve prose</string>
+    <string name="ai_preset_brainstorm">Brainstorm</string>
+    <string name="ai_preset_describe">Describe</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_section_ai">Writing assistant</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_appearance">Theme</string>
+    <string name="settings_appearance_hint">Paper, Dark Ink, Sepia or Midnight</string>
+    <string name="settings_files">Files</string>
+    <string name="settings_files_hint">Backups, exports, research and inbox</string>
+    <string name="settings_backup">Automatic backup</string>
+    <string name="settings_backup_hint">A ZIP backup is taken daily and the newest 7 are kept</string>
+    <string name="settings_keys_hint">BYOK keys for the streaming AI assistant</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_body">Offline-first novel-writing studio. Your manuscripts, keys and backups stay on your device.</string>
+    <string name="settings_open">Open</string>
+    <string name="settings_key_saved">Key saved</string>
+    <string name="settings_edit_book">Edit book</string>
+</resources>

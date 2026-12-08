@@ -1,0 +1,285 @@
+// File: app/src/main/java/com/quillora/novelwriter/ui/editor/EditorViewModel.kt
+// Editor Pro state: TextFieldValue buffer, 2000ms debounce auto-save, metadata patches, snapshots.
+
+package com.quillora.novelwriter.ui.editor
+
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextFieldValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.navigation.EditorRoute
+import com.quillora.novelwriter.core.utils.WordCounter
+import com.quillora.novelwriter.domain.model.Character
+import com.quillora.novelwriter.domain.model.Location
+import com.quillora.novelwriter.domain.model.Scene
+import com.quillora.novelwriter.domain.model.Snapshot
+import com.quillora.novelwriter.domain.usecase.CreateSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveSceneUseCase
+import com.quillora.novelwriter.domain.usecase.LogWritingSessionUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
+import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
+import com.quillora.novelwriter.domain.usecase.UpdateSceneUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EditorViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    observeSceneUseCase: ObserveSceneUseCase,
+    observeChapterUseCase: ObserveChapterUseCase,
+    observeCharactersUseCase: ObserveCharactersUseCase,
+    observeLocationsUseCase: ObserveLocationsUseCase,
+    observeSnapshotsUseCase: ObserveSnapshotsUseCase,
+    private val saveSceneContentUseCase: SaveSceneContentUseCase,
+    private val updateSceneUseCase: UpdateSceneUseCase,
+    private val createSnapshotUseCase: CreateSnapshotUseCase,
+    private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
+    private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
+    private val logWritingSessionUseCase: LogWritingSessionUseCase,
+) : ViewModel() {
+
+    val sceneId: String = savedStateHandle.toRoute<EditorRoute>().sceneId
+
+    sealed interface UiState {
+        data object Loading : UiState
+        data class Success(
+            val scene: Scene,
+            val text: TextFieldValue,
+            val focusMode: Boolean,
+            val previewMode: Boolean,
+            val characters: List<Character>,
+            val locations: List<Location>,
+            val snapshots: List<Snapshot>,
+            val unsavedChanges: Boolean,
+        ) : UiState
+
+        data class Error(val messageRes: Int) : UiState
+    }
+
+    private val editorText = MutableStateFlow(TextFieldValue(""))
+    private val textSeeded = MutableStateFlow(false)
+    private val focusMode = MutableStateFlow(false)
+    private val previewMode = MutableStateFlow(false)
+    private val unsavedChanges = MutableStateFlow(false)
+    private val characters = MutableStateFlow<List<Character>>(emptyList())
+    private val locations = MutableStateFlow<List<Location>>(emptyList())
+
+    private val sceneFlow = observeSceneUseCase(sceneId)
+
+    private var saveJob: Job? = null
+    private var lastLoggedWords: Int = 0
+    private var lastLogTimeMs: Long = System.currentTimeMillis()
+
+    init {
+        viewModelScope.launch {
+            val scene = sceneFlow.first()
+            if (scene == null) {
+                editorText.value = TextFieldValue("")
+                return@launch
+            }
+            editorText.value = TextFieldValue(
+                text = scene.content,
+                selection = TextRange(scene.content.length),
+            )
+            textSeeded.value = true
+            lastLoggedWords = WordCounter.countWords(scene.content)
+            lastLogTimeMs = System.currentTimeMillis()
+            val chapter = observeChapterUseCase(scene.chapterId).first()
+            if (chapter != null) {
+                launch {
+                    observeCharactersUseCase(chapter.bookId).collect { characters.value = it }
+                }
+                launch {
+                    observeLocationsUseCase(chapter.bookId).collect { locations.value = it }
+                }
+            }
+        }
+    }
+
+    val uiState: StateFlow<UiState> = combine(
+        sceneFlow,
+        combine(editorText, textSeeded, unsavedChanges) { text, seeded, unsaved -> Triple(text, seeded, unsaved) },
+        combine(focusMode, previewMode) { focus, preview -> focus to preview },
+        combine(characters, locations, observeSnapshotsUseCase(sceneId)) { chars, locs, snaps ->
+            Triple(chars, locs, snaps)
+        },
+    ) { scene, textInfo, modes, meta ->
+        if (scene == null || !textInfo.second) {
+            if (scene == null) UiState.Error(R.string.error_generic) as UiState
+            else UiState.Loading as UiState
+        } else {
+            UiState.Success(
+                scene = scene,
+                text = textInfo.first,
+                focusMode = modes.first,
+                previewMode = modes.second,
+                characters = meta.first,
+                locations = meta.second,
+                snapshots = meta.third,
+                unsavedChanges = textInfo.third,
+            ) as UiState
+        }
+    }
+        .catch { emit(UiState.Error(R.string.error_generic)) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = UiState.Loading,
+        )
+
+    private suspend fun logWordDelta(currentText: String) {
+        val newWords = WordCounter.countWords(currentText)
+        val delta = newWords - lastLoggedWords
+        if (delta != 0) {
+            val now = System.currentTimeMillis()
+            logWritingSessionUseCase(
+                wordCount = delta,
+                durationMs = (now - lastLogTimeMs).coerceAtLeast(1L),
+                sceneId = sceneId,
+            )
+            lastLogTimeMs = now
+        }
+        lastLoggedWords = newWords
+    }
+
+    fun onTextChange(value: TextFieldValue) {
+        editorText.value = value
+        unsavedChanges.value = true
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(AUTOSAVE_DEBOUNCE_MS)
+            saveSceneContentUseCase(sceneId, value.text)
+            logWordDelta(value.text)
+            unsavedChanges.value = false
+        }
+    }
+
+    fun setFocusMode(enabled: Boolean) {
+        focusMode.value = enabled
+    }
+
+    fun setPreviewMode(enabled: Boolean) {
+        previewMode.value = enabled
+    }
+
+    /** Applies [transform] to the scene while preserving the live editor text. */
+    fun updateMetadata(transform: (Scene) -> Scene) {
+        viewModelScope.launch {
+            val current = sceneFlow.first() ?: return@launch
+            val text = editorText.value.text
+            val merged = current.copy(
+                content = text,
+                wordCount = WordCounter.countWords(text),
+            )
+            updateSceneUseCase(transform(merged))
+        }
+    }
+
+    fun createSnapshot() {
+        viewModelScope.launch {
+            val text = editorText.value.text
+            val scene = sceneFlow.first() ?: return@launch
+            createSnapshotUseCase(
+                sceneId = sceneId,
+                title = java.text.SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm",
+                    java.util.Locale.getDefault(),
+                ).format(java.util.Date()),
+                content = text,
+            )
+        }
+    }
+
+    fun restoreSnapshot(snapshotId: String) {
+        saveJob?.cancel()
+        viewModelScope.launch {
+            val restored = restoreSnapshotUseCase(snapshotId) ?: return@launch
+            editorText.value = TextFieldValue(
+                text = restored.content,
+                selection = TextRange(restored.content.length),
+            )
+            unsavedChanges.value = true
+            saveJob = launch {
+                delay(AUTOSAVE_DEBOUNCE_MS)
+                saveSceneContentUseCase(sceneId, restored.content)
+                logWordDelta(restored.content)
+                unsavedChanges.value = false
+            }
+        }
+    }
+
+    fun deleteSnapshot(snapshotId: String) {
+        viewModelScope.launch { deleteSnapshotUseCase(snapshotId) }
+    }
+
+    fun replaceAll(find: String, replace: String) {
+        if (find.isEmpty()) return
+        val current = editorText.value
+        val newText = current.text.replace(find, replace)
+        if (newText != current.text) {
+            onTextChange(TextFieldValue(text = newText, selection = TextRange(newText.length)))
+        }
+    }
+
+    fun insertMention(characterId: String, characterName: String) {
+        val current = editorText.value
+        val text = current.text
+        val caret = current.selection.end.coerceIn(0, text.length)
+        var triggerIndex = -1
+        var i = caret - 1
+        while (i >= 0) {
+            val ch = text[i]
+            if (ch == '@') {
+                triggerIndex = i
+                break
+            }
+            if (ch.isWhitespace()) break
+            i--
+        }
+        if (triggerIndex < 0) return
+        val insert = "@$characterName "
+        val newText = text.substring(0, triggerIndex) + insert + text.substring(caret)
+        val newCaret = triggerIndex + insert.length
+        onTextChange(TextFieldValue(text = newText, selection = TextRange(newCaret)))
+    }
+
+    /** Character suggestions for a smart mention, given the text and caret position. */
+    fun mentionSuggestions(text: String, caret: Int): List<Character> {
+        var triggerIndex = -1
+        var i = caret - 1
+        while (i >= 0) {
+            val ch = text[i]
+            if (ch == '@') {
+                triggerIndex = i
+                break
+            }
+            if (ch.isWhitespace()) break
+            i--
+        }
+        if (triggerIndex < 0) return emptyList()
+        val query = text.substring(triggerIndex + 1, caret).lowercase()
+        return characters.value.filter { it.name.lowercase().startsWith(query) }
+    }
+
+    companion object {
+        const val AUTOSAVE_DEBOUNCE_MS = 2_000L
+    }
+}

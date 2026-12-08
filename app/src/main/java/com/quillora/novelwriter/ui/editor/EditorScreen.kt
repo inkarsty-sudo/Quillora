@@ -1,0 +1,381 @@
+// File: app/src/main/java/com/quillora/novelwriter/ui/editor/EditorScreen.kt
+// Editor Pro screen: 100k-word safe BasicTextField writing surface, focus mode, preview and smart mentions.
+
+package com.quillora.novelwriter.ui.editor
+
+import android.app.Activity
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.utils.MarkdownRenderer
+import com.quillora.novelwriter.core.utils.WordCounter
+
+private const val READING_WORDS_PER_MINUTE = 250
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditorScreen(
+    onBack: () -> Unit,
+    onOpenAi: () -> Unit = {},
+    viewModel: EditorViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showMetadata by remember { mutableStateOf(false) }
+    var showSnapshots by remember { mutableStateOf(false) }
+    var showFindReplace by remember { mutableStateOf(false) }
+    var findQuery by remember { mutableStateOf("") }
+    var replaceQuery by remember { mutableStateOf("") }
+    var mentionTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Character?>(null) }
+    val context = LocalContext.current
+    val state = uiState
+
+    val focusMode = (state as? EditorViewModel.UiState.Success)?.focusMode ?: false
+    LaunchedEffect(focusMode) {
+        val activity = context as? Activity ?: return@LaunchedEffect
+        val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        if (focusMode) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            if (!focusMode) {
+                TopAppBar(
+                    title = {
+                        val scene = (state as? EditorViewModel.UiState.Success)?.scene
+                        Text(text = scene?.title ?: "", maxLines = 1)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.editor_back),
+                            )
+                        }
+                    },
+                    actions = {
+                        val success = state as? EditorViewModel.UiState.Success
+                        IconButton(
+                            onClick = { viewModel.setPreviewMode(!(success?.previewMode ?: false)) },
+                        ) {
+                            Icon(
+                                imageVector = if (success?.previewMode == true) Icons.Default.Edit else Icons.Default.List,
+                                contentDescription = stringResource(
+                                    if (success?.previewMode == true) {
+                                        R.string.editor_edit_mode
+                                    } else {
+                                        R.string.editor_preview_mode
+                                    }
+                                ),
+                            )
+                        }
+                        IconButton(onClick = { showFindReplace = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = stringResource(R.string.editor_find_replace),
+                            )
+                        }
+                        IconButton(onClick = onOpenAi) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = stringResource(R.string.ai_title),
+                            )
+                        }
+                        IconButton(onClick = { showSnapshots = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = stringResource(R.string.editor_snapshots),
+                            )
+                        }
+                        IconButton(onClick = { showMetadata = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.editor_metadata),
+                            )
+                        }
+                        IconButton(onClick = { viewModel.setFocusMode(true) }) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = stringResource(R.string.editor_focus_mode),
+                            )
+                        }
+                    },
+                )
+            }
+        },
+    ) { paddingValues ->
+        when (state) {
+            EditorViewModel.UiState.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            is EditorViewModel.UiState.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(state.messageRes),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            is EditorViewModel.UiState.Success -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .imePadding(),
+                ) {
+                    if (!focusMode) {
+                        StatsBar(
+                            words = WordCounter.countWords(state.text.text),
+                            chars = state.text.text.length,
+                            readingMinutes = WordCounter.countWords(state.text.text) / READING_WORDS_PER_MINUTE,
+                            unsavedChanges = state.unsavedChanges,
+                        )
+                    }
+                    if (state.previewMode && !focusMode) {
+                        MarkdownPreview(
+                            content = state.text.text,
+                            characters = state.characters,
+                            onMentionClick = { id ->
+                                mentionTarget = state.characters.firstOrNull { it.id == id }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        WritingSurface(
+                            state = state,
+                            viewModel = viewModel,
+                            onMentionClick = { mentionTarget = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (focusMode) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(8.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            IconButton(onClick = { viewModel.setFocusMode(false) }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.editor_focus_exit),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showMetadata) {
+        val success = state as? EditorViewModel.UiState.Success
+        if (success != null) {
+            MetadataSheet(
+                title = success.scene.title,
+                povCharacterId = success.scene.povCharacterId,
+                locationId = success.scene.locationId,
+                storyDate = success.scene.storyDate,
+                sceneStatus = success.scene.sceneStatus,
+                goal = success.scene.goal,
+                conflict = success.scene.conflict,
+                outcome = success.scene.outcome,
+                characters = success.characters,
+                locationNames = success.locations.map { it.id to it.name },
+                onDismiss = { showMetadata = false },
+                onTitleChange = { title -> viewModel.updateMetadata { it.copy(title = title) } },
+                onPovChange = { id -> viewModel.updateMetadata { it.copy(povCharacterId = id) } },
+                onLocationChange = { id -> viewModel.updateMetadata { it.copy(locationId = id) } },
+                onStoryDateChange = { date -> viewModel.updateMetadata { it.copy(storyDate = date) } },
+                onStatusChange = { status -> viewModel.updateMetadata { it.copy(sceneStatus = status) } },
+                onGoalChange = { goal -> viewModel.updateMetadata { it.copy(goal = goal) } },
+                onConflictChange = { conflict -> viewModel.updateMetadata { it.copy(conflict = conflict) } },
+                onOutcomeChange = { outcome -> viewModel.updateMetadata { it.copy(outcome = outcome) } },
+            )
+        }
+    }
+    if (showSnapshots) {
+        val success = state as? EditorViewModel.UiState.Success
+        if (success != null) {
+            SnapshotsSheet(
+                snapshots = success.snapshots,
+                onCreate = { viewModel.createSnapshot() },
+                onRestore = { viewModel.restoreSnapshot(it) },
+                onDelete = { viewModel.deleteSnapshot(it) },
+                onDismiss = { showSnapshots = false },
+            )
+        }
+    }
+    if (showFindReplace) {
+        FindReplaceDialog(
+            find = findQuery,
+            replace = replaceQuery,
+            onFindChange = { findQuery = it },
+            onReplaceChange = { replaceQuery = it },
+            onReplaceAll = {
+                viewModel.replaceAll(findQuery, replaceQuery)
+                showFindReplace = false
+            },
+            onDismiss = { showFindReplace = false },
+        )
+    }
+    mentionTarget?.let { character ->
+        CharacterCardDialog(
+            character = character,
+            onDismiss = { mentionTarget = null },
+        )
+    }
+}
+
+@Composable
+private fun WritingSurface(
+    state: EditorViewModel.UiState.Success,
+    viewModel: EditorViewModel,
+    onMentionClick: (com.quillora.novelwriter.domain.model.Character) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    val suggestions = viewModel.mentionSuggestions(state.text.text, state.text.selection.end)
+
+    Column(modifier = modifier) {
+        if (suggestions.isNotEmpty()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                suggestions.forEach { character ->
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            viewModel.insertMention(character.id, character.name)
+                            onMentionClick(character)
+                        },
+                        label = { Text(character.name) },
+                    )
+                }
+            }
+        }
+        BasicTextField(
+            value = state.text,
+            onValueChange = { viewModel.onTextChange(it) },
+            textStyle = TextStyle(
+                fontFamily = FontFamily.Serif,
+                fontSize = 18.sp,
+                lineHeight = 30.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun MarkdownPreview(
+    content: String,
+    characters: List<com.quillora.novelwriter.domain.model.Character>,
+    onMentionClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val mentions = remember(characters) {
+        characters.associate { it.name.lowercase() to it.id }
+    }
+    val baseColor = MaterialTheme.colorScheme.onSurface
+    val headingColor = MaterialTheme.colorScheme.primary
+    val quoteColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val mentionColor = MaterialTheme.colorScheme.primary
+    val annotated = remember(content, mentions, baseColor, headingColor, quoteColor, mentionColor) {
+        MarkdownRenderer.toAnnotatedString(
+            content = content,
+            baseColor = baseColor,
+            headingColor = headingColor,
+            quoteColor = quoteColor,
+            mentionColor = mentionColor,
+            mentions = mentions,
+            onMentionClick = onMentionClick,
+        )
+    }
+    Text(
+        text = annotated,
+        style = TextStyle(
+            fontFamily = FontFamily.Serif,
+            fontSize = 18.sp,
+            lineHeight = 30.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    )
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_book"
+        android:shortcutId="new_book"
+        android:shortcutLongLabel="@string/shortcut_new_book_long"
+        android:shortcutShortLabel="@string/shortcut_new_book_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quillora://new-book" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_scene"
+        android:shortcutId="new_scene"
+        android:shortcutLongLabel="@string/shortcut_new_scene_long"
+        android:shortcutShortLabel="@string/shortcut_new_scene_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quillora://new-scene" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_focus"
+        android:shortcutId="focus_mode"
+        android:shortcutLongLabel="@string/shortcut_focus_long"
+        android:shortcutShortLabel="@string/shortcut_focus_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quillora://focus-mode" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_goal"
+        android:shortcutId="today_goal"
+        android:shortcutLongLabel="@string/shortcut_goal_long"
+        android:shortcutShortLabel="@string/shortcut_goal_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quillora://today-goal" />
+    </shortcut>
+</shortcuts>
