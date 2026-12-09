@@ -1,6 +1,8 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/bookdetail/BookDetailScreen.kt
 // Book structure screen: reorderable outline (Parts -> Chapters -> Scenes) and corkboard grid.
 
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.quillora.novelwriter.ui.bookdetail
 
 import androidx.compose.foundation.layout.Arrangement
