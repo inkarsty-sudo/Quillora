@@ -101,3 +101,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   (DB v4), character relationship map, glossary research type, tablet split-view
   editing, EPUB cover (app logo) + compile improvements (chapter numbering, scene
   breaks in TXT/MD/HTML/RTF/EPUB). Launcher icon = user logo (adaptive, commit c08b0e1).
+
+- Batch 4 (quality, DONE): unit-test suites green in CI (WordCounter, Mappers,
+  BookUseCases, OutlineUseCases — 12 tests), instrumented tests compile-checked in
+  CI (3 files), CI failure logs auto-published to release notes, and the release
+  APK is R8-minified (8.6 MB, `-ignorewarnings` for POI's optional classes).
