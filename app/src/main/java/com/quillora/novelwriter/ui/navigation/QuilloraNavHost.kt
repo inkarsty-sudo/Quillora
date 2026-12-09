@@ -23,6 +23,7 @@ import com.quillora.novelwriter.core.navigation.BookshelfRoute
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
+import com.quillora.novelwriter.core.navigation.GlobalSearchRoute
 import com.quillora.novelwriter.core.navigation.NameGeneratorRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.PlotGridRoute
@@ -44,6 +45,7 @@ import com.quillora.novelwriter.ui.bookshelf.BookshelfScreen
 import com.quillora.novelwriter.ui.editor.EditorScreen
 import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
+import com.quillora.novelwriter.ui.globalsearch.GlobalSearchScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
 import com.quillora.novelwriter.ui.review.ReviewScreen
@@ -135,10 +137,18 @@ fun QuilloraNavHost(
                 onOpenFiles = { navController.navigate(FilesBrowserRoute) },
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
                 onOpenSettings = { navController.navigate(SettingsRoute) },
+                onOpenSearchAll = { navController.navigate(GlobalSearchRoute) },
             )
         }
         composable<SprintRoute> {
             SprintScreen(onBack = { navController.popBackStack() })
+        }
+        composable<GlobalSearchRoute> {
+            GlobalSearchScreen(
+                onBack = { navController.popBackStack() },
+                onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+                onOpenBook = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId)) },
+            )
         }
         composable<SettingsRoute> {
             SettingsScreen(

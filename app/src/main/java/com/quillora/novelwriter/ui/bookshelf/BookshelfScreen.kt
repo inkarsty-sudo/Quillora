@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.CircularProgressIndicator
@@ -88,6 +89,7 @@ fun BookshelfScreen(
     onOpenFiles: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenSettings: () -> Unit = {},
+    onOpenSearchAll: () -> Unit = {},
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -122,6 +124,7 @@ fun BookshelfScreen(
                 onOpenAppearance = onOpenAppearance,
                 onOpenFiles = onOpenFiles,
                 onOpenSettings = onOpenSettings,
+                    onOpenSearchAll = onOpenSearchAll,
             )
         },
         floatingActionButton = {
@@ -254,6 +257,7 @@ private fun EditorialHeader(
     onOpenAppearance: () -> Unit,
     onOpenFiles: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSearchAll: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -268,6 +272,12 @@ private fun EditorialHeader(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = onOpenSearchAll) {
+                Icon(
+                    imageVector = Icons.Default.TravelExplore,
+                    contentDescription = stringResource(R.string.search_all_cd),
+                )
+            }
             IconButton(onClick = onToggleSearch) {
                 Icon(
                     imageVector = Icons.Default.Search,

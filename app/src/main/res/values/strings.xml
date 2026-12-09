@@ -634,4 +634,12 @@
     <string name="material_you_section">Material you</string>
     <string name="material_you_title">Material You</string>
     <string name="material_you_body">Quillora is pure Material 3. On Android 12 and newer it takes the colors of your wallpaper; elsewhere it uses Google’s Material 3 palette. Light and dark follow your system.</string>
+    <string name="search_all_title">Search everything</string>
+    <string name="search_all_cd">Search everything</string>
+    <string name="search_all_hint">Any scene, character or place…</string>
+    <string name="search_all_empty_hint">Find any scene, character or place — across every book on your shelf.</string>
+    <string name="search_all_no_results">Nothing found for “%1$s”.</string>
+    <string name="search_all_scenes">Scenes</string>
+    <string name="search_all_characters">Characters</string>
+    <string name="search_all_locations">Places</string>
 </resources>

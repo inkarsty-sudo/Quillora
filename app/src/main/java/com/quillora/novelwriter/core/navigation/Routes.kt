@@ -63,6 +63,9 @@ data class ExportRoute(val bookId: String)
 data object SprintRoute
 
 @Serializable
+data object GlobalSearchRoute
+
+@Serializable
 data object SettingsRoute
 
 @Serializable

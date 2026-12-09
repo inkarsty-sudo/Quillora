@@ -155,3 +155,6 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   dynamic wallpaper colors (Android 12+), Google baseline M3 schemes elsewhere, system
   light/dark; expressive type scale + shapes; floating pill bottom bar; theme/design/accent
   pickers removed (onboarding + appearance) in favor of pure Material You.
+
+- Batch 12 — global search (DONE): search every book at once from the Library (scenes with
+  highlighted snippets, characters, places), one tap into the scene or book.
