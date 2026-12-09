@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+        run: set -o pipefail; ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
 
       - name: Show failure log
         if: failure()
