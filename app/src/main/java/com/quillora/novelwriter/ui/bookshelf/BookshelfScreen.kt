@@ -5,7 +5,10 @@
 package com.quillora.novelwriter.ui.bookshelf
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,9 +59,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -402,12 +407,23 @@ private fun BookCard(
     val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
     val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .graphicsLayer {
+                val scale = if (pressed) 0.975f else 1f
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
     ) {
         Row(modifier = Modifier.padding(14.dp)) {
             Box(
@@ -420,6 +436,23 @@ private fun BookCard(
                         shape = RoundedCornerShape(6.dp),
                     ),
             ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .width(7.dp)
+                        .height(96.dp)
+                        .background(
+                            Color.Black.copy(alpha = 0.22f),
+                            RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp),
+                        ),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .width(3.dp)
+                        .height(96.dp)
+                        .background(onCover.copy(alpha = 0.16f)),
+                )
                 Text(
                     text = initial,
                     style = MaterialTheme.typography.displaySmall,
@@ -492,13 +525,23 @@ private fun BookCard(
 
 @Composable
 private fun EmptyState(hasQuery: Boolean) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(R.drawable.ic_brand_quill),
+            contentDescription = null,
+            alpha = 0.07f,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 40.dp)
+                .size(210.dp),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 32.dp, vertical = 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
         if (hasQuery) {
             Text(
                 text = stringResource(R.string.bookshelf_no_results),
@@ -523,11 +566,12 @@ private fun EmptyState(hasQuery: Boolean) {
                 .background(MaterialTheme.colorScheme.primary),
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = stringResource(R.string.bookshelf_empty_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+            Text(
+                text = stringResource(R.string.bookshelf_empty_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }

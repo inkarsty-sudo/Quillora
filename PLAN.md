@@ -140,3 +140,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   ink pen, same bold flat style) with 8 colorways (sapphire, violet, emerald, ruby, amber,
   teal, indigo, graphite); runtime launcher-icon switching via activity-aliases
   (Settings → Appearance → App icon); editor save-state indicator; focus sprint timer.
+
+- Batch 9 — design language (DONE): ornament fleuron dividers (OrnamentDivider), fountain-pen
+  mark in the splash wordmark, splash entrance animation, tactile book cards (spine + page
+  edges + press micro-interaction), library empty-state with faded mark, ornament in the
+  manuscript header.

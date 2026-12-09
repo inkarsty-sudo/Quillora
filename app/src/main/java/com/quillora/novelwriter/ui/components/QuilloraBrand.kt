@@ -22,7 +22,7 @@ fun QuilloraLogo(
     modifier: Modifier = Modifier,
 ) {
     Image(
-        painter = painterResource(R.drawable.ic_brand_quill),
+        painter = painterResource(R.drawable.ic_launcher_fg_sapphire),
         contentDescription = stringResource(R.string.content_description_logo),
         modifier = modifier.size(size),
     )

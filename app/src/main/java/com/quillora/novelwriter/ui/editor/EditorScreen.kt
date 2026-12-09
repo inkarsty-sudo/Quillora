@@ -711,7 +711,7 @@ private fun WritingSurface(
                     },
                 )
                 Spacer(modifier = Modifier.height(12.dp))
-                com.quillora.novelwriter.ui.components.Hairline()
+                com.quillora.novelwriter.ui.components.OrnamentDivider()
             }
         }
         if (suggestions.isNotEmpty()) {
