@@ -53,6 +53,7 @@ import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.EditorFontFamily
 import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.model.Location
+import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.SceneStatus
 import com.quillora.novelwriter.domain.model.Snapshot
 import com.quillora.novelwriter.ui.bookdetail.labelRes

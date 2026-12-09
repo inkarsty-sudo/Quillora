@@ -61,8 +61,8 @@ class MainActivity : ComponentActivity() {
                 val selectionColor = accent?.let { androidx.compose.ui.graphics.Color(it) }
                     ?: MaterialTheme.colorScheme.primary
                 androidx.compose.runtime.CompositionLocalProvider(
-                    androidx.compose.foundation.text.LocalTextSelectionColors provides
-                        androidx.compose.foundation.text.TextSelectionColors(
+                    androidx.compose.foundation.text.selection.LocalTextSelectionColors provides
+                        androidx.compose.foundation.text.selection.TextSelectionColors(
                             handleColor = selectionColor,
                             backgroundColor = selectionColor.copy(alpha = 0.20f),
                         ),
