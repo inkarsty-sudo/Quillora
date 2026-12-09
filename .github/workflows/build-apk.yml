@@ -34,7 +34,7 @@ jobs:
             echo "## Gradle failure tail"
             echo '```'
             for f in build.log test.log androidtest.log; do
-              [ -f "$f" ] && { echo "== $f =="; tail -n 150 "$f"; }
+              [ -f "$f" ] && { echo "== $f =="; tail -n 300 "$f"; }
             done
             echo "== junit xml failures =="
             grep -h -o 'message="[^"]*"' app/build/test-results/*/*.xml 2>/dev/null | head -20
@@ -52,7 +52,7 @@ jobs:
             echo ""
             echo '```'
             for f in build.log test.log androidtest.log; do
-              [ -f "$f" ] && { echo "== $f =="; tail -n 120 "$f"; }
+              [ -f "$f" ] && { echo "== $f =="; tail -n 300 "$f"; }
             done
             echo '```'
             echo "</details>"
