@@ -58,6 +58,10 @@ All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
 
 ## Releases
 
+- **v0.0.2-alpha** (pre-release): full feature set (Batches 1–3) + multi-language spell
+  check + design systems + **installable APK** (CI-built, release-keystore signed) —
+  https://github.com/inkarsty-sudo/Quillora/releases/tag/v0.0.2-alpha
+
 - **v0.0.1-alpha** — first alpha: the complete feature set above. Build the APK with
   `./gradlew :app:assembleRelease` (ProGuard rules included for POI/OkHttp/serialization).
 
