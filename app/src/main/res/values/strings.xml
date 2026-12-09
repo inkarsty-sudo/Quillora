@@ -624,6 +624,4 @@
     <string name="sprint_resume">Resume</string>
     <string name="sprint_reset">Reset</string>
     <string name="sprint_done">Sprint complete. Stand up, stretch, and admire the words.</string>
-    <string name="editor_saved">Saved</string>
-    <string name="editor_unsaved">Unsaved changes…</string>
 </resources>
