@@ -104,7 +104,7 @@ class EditorViewModel @Inject constructor(
     private val unsavedChanges = MutableStateFlow(false)
     private val characters = MutableStateFlow<List<Character>>(emptyList())
     private val locations = MutableStateFlow<List<Location>>(emptyList())
-    private val bookSceneIds = MutableStateFlow<List<String>>(emptyList())
+    val bookScenes = MutableStateFlow<List<Scene>>(emptyList())
     private val chapterTitleState = MutableStateFlow("")
     private val bookIdState = MutableStateFlow("")
 
@@ -153,7 +153,7 @@ class EditorViewModel @Inject constructor(
                 }
                 launch {
                     observeBookScenesUseCase(chapter.bookId).collect { scenes ->
-                        bookSceneIds.value = scenes.map { it.id }
+                        bookScenes.value = scenes
                     }
                 }
             }
@@ -471,13 +471,13 @@ class EditorViewModel @Inject constructor(
     }
 
     fun nextSceneId(): String? {
-        val ids = bookSceneIds.value
+        val ids = bookScenes.value.map { it.id }
         val index = ids.indexOf(sceneId)
         return if (index >= 0 && index < ids.lastIndex) ids[index + 1] else null
     }
 
     fun previousSceneId(): String? {
-        val ids = bookSceneIds.value
+        val ids = bookScenes.value.map { it.id }
         val index = ids.indexOf(sceneId)
         return if (index > 0) ids[index - 1] else null
     }

@@ -54,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.datastore.preferences.core.edit
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -85,6 +86,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.core.utils.MarkdownRenderer
 import com.quillora.novelwriter.core.utils.WordCounter
 
@@ -388,6 +391,11 @@ fun EditorScreen(
                         .padding(paddingValues)
                         .imePadding(),
                 ) {
+                    LaunchedEffect(state.scene.id) {
+                        context.userDataStore.edit { prefs ->
+                            prefs[UserPreferenceKeys.LAST_SCENE_ID] = state.scene.id
+                        }
+                    }
                     if (!focusMode) {
                         StatsBar(
                             words = WordCounter.countWords(state.text.text),
@@ -396,6 +404,11 @@ fun EditorScreen(
                             unsavedChanges = state.unsavedChanges,
                             onPreviousScene = { viewModel.previousSceneId()?.let(onOpenScene) },
                             onNextScene = { viewModel.nextSceneId()?.let(onOpenScene) },
+                        )
+                        SceneStrip(
+                            scenes = viewModel.bookScenes.collectAsStateWithLifecycle().value,
+                            currentSceneId = state.scene.id,
+                            onSceneClick = onOpenScene,
                         )
                     }
                     androidx.compose.foundation.layout.BoxWithConstraints(
@@ -782,6 +795,22 @@ private fun WritingSurface(
                         else -> false
                     }
                 },
+            decorationBox = { innerTextField ->
+                androidx.compose.foundation.layout.Box {
+                    if (state.text.text.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.editor_placeholder),
+                            style = TextStyle(
+                                fontSize = prefs.fontSizeSp.sp,
+                                lineHeight = prefs.lineHeightSp.sp,
+                                color = baseColor.copy(alpha = 0.38f),
+                                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                            ),
+                        )
+                    }
+                    innerTextField()
+                }
+            },
         )
         AccessoryToolbar(
             onUndo = { viewModel.undo() },

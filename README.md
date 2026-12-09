@@ -124,6 +124,8 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 |---|---|
 | Editor & formatting, focus/typewriter modes | ✅ Built |
 | Focus sprint timer (15/25/45/60 min) | ✅ Built |
+| Bottom navigation with one-tap "continue writing" | ✅ Built |
+| Editor scene strip + accent selection handles | ✅ Built |
 | Eight app-icon colorways — pick your mark in Appearance | ✅ Built |
 | Books, parts, chapters, scenes, corkboard, templates | ✅ Built |
 | Characters, relationship map, world bible, locations, research | ✅ Built |

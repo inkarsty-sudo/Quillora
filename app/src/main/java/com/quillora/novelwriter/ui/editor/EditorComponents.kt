@@ -744,3 +744,35 @@ fun EditorSettingsSheet(
         }
     }
 }
+
+/** Horizontal scene navigator — where the writer is in the book. */
+@Composable
+fun SceneStrip(
+    scenes: List<Scene>,
+    currentSceneId: String,
+    onSceneClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (scenes.size <= 1) return
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        scenes.forEach { scene ->
+            FilterChip(
+                selected = scene.id == currentSceneId,
+                onClick = { onSceneClick(scene.id) },
+                label = {
+                    Text(
+                        text = scene.title.ifBlank { "…" },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
+        }
+    }
+}

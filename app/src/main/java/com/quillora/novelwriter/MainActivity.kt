@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +58,15 @@ class MainActivity : ComponentActivity() {
             val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
             val accent = successState?.accentColor
             QuilloraTheme(theme = theme, design = design, accentColor = accent) {
+                val selectionColor = accent?.let { androidx.compose.ui.graphics.Color(it) }
+                    ?: MaterialTheme.colorScheme.primary
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.text.LocalTextSelectionColors provides
+                        androidx.compose.foundation.text.TextSelectionColors(
+                            handleColor = selectionColor,
+                            backgroundColor = selectionColor.copy(alpha = 0.20f),
+                        ),
+                ) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LockGate(content = { QuilloraNavHost() })
                     SnackbarHost(
@@ -65,6 +75,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 com.quillora.novelwriter.ui.components.AutoUpdateCheck()
+                }
             }
         }
     }

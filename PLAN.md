@@ -145,3 +145,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   mark in the splash wordmark, splash entrance animation, tactile book cards (spine + page
   edges + press micro-interaction), library empty-state with faded mark, ornament in the
   manuscript header.
+
+- Batch 10 — navigation + editor (DONE): persistent editorial bottom bar (Library, Focus,
+  pen-mark Write quick-resume to the last scene, Names, Settings) on top-level destinations;
+  editor scene strip (titled chips, prev/next in book order); accent text-selection colors
+  app-wide; manuscript placeholder; last-scene memory.

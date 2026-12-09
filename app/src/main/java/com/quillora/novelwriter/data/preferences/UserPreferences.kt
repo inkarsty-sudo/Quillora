@@ -31,4 +31,5 @@ object UserPreferenceKeys {
     val APP_DESIGN = stringPreferencesKey("app_design")
     val ACCENT_COLOR = intPreferencesKey("accent_color")
     val APP_ICON = stringPreferencesKey("app_icon")
+    val LAST_SCENE_ID = stringPreferencesKey("last_scene_id")
 }
