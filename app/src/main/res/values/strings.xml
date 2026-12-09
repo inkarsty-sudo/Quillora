@@ -633,5 +633,5 @@
     <string name="editor_placeholder">Begin this scene…</string>
     <string name="material_you_section">Material you</string>
     <string name="material_you_title">Material You</string>
-    <string name="material_you_body">Quillora is pure Material 3. On Android 12 and newer it takes the colors of your wallpaper; elsewhere it uses Google's Material 3 palette. Light and dark follow your system.</string>
+    <string name="material_you_body">Quillora is pure Material 3. On Android 12 and newer it takes the colors of your wallpaper; elsewhere it uses Google’s Material 3 palette. Light and dark follow your system.</string>
 </resources>
