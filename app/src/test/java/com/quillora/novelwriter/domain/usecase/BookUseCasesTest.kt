@@ -37,7 +37,8 @@ class BookUseCasesTest {
     }
 
     @Test
-    fun `create book assigns uuid and timestamps`() = runBlocking {
+    fun `create book assigns uuid and timestamps`() {
+        runBlocking {
         val repository = FakeBookRepository()
         val createBook = CreateBookUseCase(repository)
 
@@ -56,10 +57,13 @@ class BookUseCasesTest {
         assertEquals(book.createdAt, book.updatedAt)
         assertEquals(BookStatus.PLANNING, book.status)
         assertNotNull(repository.getBook(book.id))
+    
+        }
     }
 
     @Test
-    fun `update book touches updatedAt and persists`() = runBlocking {
+    fun `update book touches updatedAt and persists`() {
+        runBlocking {
         val repository = FakeBookRepository()
         val createBook = CreateBookUseCase(repository)
         val updateBook = UpdateBookUseCase(repository)
@@ -72,10 +76,13 @@ class BookUseCasesTest {
         assertNotNull(stored)
         assertEquals("Final title", stored.title)
         assertTrue(stored.updatedAt >= book.updatedAt)
+    
+        }
     }
 
     @Test
-    fun `delete book removes it`() = runBlocking {
+    fun `delete book removes it`() {
+        runBlocking {
         val repository = FakeBookRepository()
         val createBook = CreateBookUseCase(repository)
         val deleteBook = DeleteBookUseCase(repository)
@@ -84,5 +91,7 @@ class BookUseCasesTest {
         deleteBook(book.id)
 
         assertNull(repository.getBook(book.id))
+    
+        }
     }
 }

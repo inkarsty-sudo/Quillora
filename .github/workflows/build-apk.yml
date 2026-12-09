@@ -36,6 +36,8 @@ jobs:
             for f in build.log test.log androidtest.log; do
               [ -f "$f" ] && { echo "== $f =="; tail -n 150 "$f"; }
             done
+            echo "== junit xml failures =="
+            grep -h -o 'message="[^"]*"' app/build/test-results/*/*.xml 2>/dev/null | head -20
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
