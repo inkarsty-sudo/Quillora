@@ -27,6 +27,7 @@ import com.quillora.novelwriter.core.navigation.ResearchRoute
 import com.quillora.novelwriter.core.navigation.ReviewRoute
 import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
+import com.quillora.novelwriter.core.navigation.SprintRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.core.navigation.TimelineRoute
@@ -47,6 +48,7 @@ import com.quillora.novelwriter.ui.relationships.RelationshipsScreen
 import com.quillora.novelwriter.ui.search.SearchScreen
 import com.quillora.novelwriter.ui.tools.NameGeneratorScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
+import com.quillora.novelwriter.ui.sprint.SprintScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
@@ -88,6 +90,9 @@ fun QuilloraNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoute) },
             )
         }
+        composable<SprintRoute> {
+            SprintScreen(onBack = { navController.popBackStack() })
+        }
         composable<SettingsRoute> {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
@@ -127,6 +132,7 @@ fun QuilloraNavHost(
                 onOpenOutline = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId)) },
                 onOpenCharacters = { bookId -> navController.navigate(BibleRoute(bookId = bookId)) },
                 onOpenWorld = { bookId -> navController.navigate(ResearchRoute(bookId = bookId)) },
+                onOpenSprint = { navController.navigate(SprintRoute) },
             )
         }
         composable<AiAssistantRoute> {

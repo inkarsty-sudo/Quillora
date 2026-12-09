@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -98,6 +99,7 @@ fun EditorScreen(
     onOpenOutline: (String) -> Unit = {},
     onOpenCharacters: (String) -> Unit = {},
     onOpenWorld: (String) -> Unit = {},
+    onOpenSprint: () -> Unit = {},
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -281,6 +283,13 @@ fun EditorScreen(
                                 onClick = {
                                     menuOpen = false
                                     viewModel.mergeWithNext()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.sprint_title)) },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenSprint()
                                 },
                             )
                             DropdownMenuItem(
@@ -684,6 +693,22 @@ private fun WritingSurface(
                         fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(
+                        if (state.unsavedChanges) {
+                            R.string.editor_unsaved
+                        } else {
+                            R.string.editor_saved
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (state.unsavedChanges) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 com.quillora.novelwriter.ui.components.Hairline()

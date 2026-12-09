@@ -606,4 +606,24 @@
     <string name="update_install">Install</string>
     <string name="update_close">Close</string>
     <string name="update_failed">The download failed. Try again later.</string>
+    <string name="app_icon_section">App icon</string>
+    <string name="app_icon_applied">App icon updated</string>
+    <string name="icon_sapphire">Sapphire</string>
+    <string name="icon_violet">Violet</string>
+    <string name="icon_emerald">Emerald</string>
+    <string name="icon_ruby">Ruby</string>
+    <string name="icon_amber">Amber</string>
+    <string name="icon_teal">Teal</string>
+    <string name="icon_indigo">Indigo</string>
+    <string name="icon_graphite">Graphite</string>
+    <string name="sprint_title">Focus sprint</string>
+    <string name="sprint_pick">Pick a duration</string>
+    <string name="sprint_minutes">%1$d min</string>
+    <string name="sprint_start">Start</string>
+    <string name="sprint_pause">Pause</string>
+    <string name="sprint_resume">Resume</string>
+    <string name="sprint_reset">Reset</string>
+    <string name="sprint_done">Sprint complete. Stand up, stretch, and admire the words.</string>
+    <string name="editor_saved">Saved</string>
+    <string name="editor_unsaved">Unsaved changes…</string>
 </resources>

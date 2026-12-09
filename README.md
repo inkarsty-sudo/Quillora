@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo_src.jpg" width="112" alt="Quillora — quill and ink mark">
+<img src="assets/logo_src.jpg" width="112" alt="Quillora — fountain pen and Q mark">
 
 # Quillora
 
@@ -26,6 +26,19 @@ keeps changing, the character whose surname you fixed in chapter two and broke i
 eleven. Ten craft tables, one shelf.
 
 ---
+
+## Your mark, your colors
+
+The pencil is gone — Quillora's Q now carries a fountain pen. Eight hand-tuned colorways ship
+with the app; pick yours in **Settings → Appearance → App icon** (or grab the files from
+[`assets/logos/`](assets/logos/)):
+
+| | | | |
+|---|---|---|---|
+| ![Sapphire](assets/logos/quillora-logo-sapphire.png) | ![Violet](assets/logos/quillora-logo-violet.png) | ![Emerald](assets/logos/quillora-logo-emerald.png) | ![Ruby](assets/logos/quillora-logo-ruby.png) |
+| **Sapphire** | **Violet** | **Emerald** | **Ruby** |
+| ![Amber](assets/logos/quillora-logo-amber.png) | ![Teal](assets/logos/quillora-logo-teal.png) | ![Indigo](assets/logos/quillora-logo-indigo.png) | ![Graphite](assets/logos/quillora-logo-graphite.png) |
+| **Amber** | **Teal** | **Indigo** | **Graphite** |
 
 ## What's inside
 
@@ -110,6 +123,8 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 | Catalogue area | Status |
 |---|---|
 | Editor & formatting, focus/typewriter modes | ✅ Built |
+| Focus sprint timer (15/25/45/60 min) | ✅ Built |
+| Eight app-icon colorways — pick your mark in Appearance | ✅ Built |
 | Books, parts, chapters, scenes, corkboard, templates | ✅ Built |
 | Characters, relationship map, world bible, locations, research | ✅ Built |
 | Plot grid, timeline, structure templates, name generator | ✅ Built |

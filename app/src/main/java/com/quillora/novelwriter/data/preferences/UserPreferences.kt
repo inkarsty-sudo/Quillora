@@ -30,4 +30,5 @@ object UserPreferenceKeys {
     val PIN_HASH = stringPreferencesKey("pin_hash")
     val APP_DESIGN = stringPreferencesKey("app_design")
     val ACCENT_COLOR = intPreferencesKey("accent_color")
+    val APP_ICON = stringPreferencesKey("app_icon")
 }

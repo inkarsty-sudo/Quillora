@@ -135,3 +135,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   version compare, APK download + system installer, auto-check on launch + Settings row);
   AiProvider extended to OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter, Ollama and
   custom endpoints (OpenAI-compatible + Gemini + Anthropic wire formats).
+
+- Batch 8 — identity + polish (DONE): fountain-pen logo redesign (pencil tail replaced by an
+  ink pen, same bold flat style) with 8 colorways (sapphire, violet, emerald, ruby, amber,
+  teal, indigo, graphite); runtime launcher-icon switching via activity-aliases
+  (Settings → Appearance → App icon); editor save-state indicator; focus sprint timer.

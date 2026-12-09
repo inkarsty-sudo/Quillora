@@ -60,6 +60,9 @@ data class ReviewRoute(val bookId: String)
 data class ExportRoute(val bookId: String)
 
 @Serializable
+data object SprintRoute
+
+@Serializable
 data object SettingsRoute
 
 @Serializable
