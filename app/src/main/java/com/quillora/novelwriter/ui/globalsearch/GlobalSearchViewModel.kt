@@ -18,30 +18,27 @@ import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 
 private const val SEARCH_DEBOUNCE_MS = 250L
 private const val SNIPPET_RADIUS = 48
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class GlobalSearchViewModel @Inject constructor(
-    observeBooksUseCase: ObserveBooksUseCase,
-    observeBookScenesUseCase: ObserveBookScenesUseCase,
-    observeChaptersUseCase: ObserveChaptersUseCase,
-    observeCharactersUseCase: ObserveCharactersUseCase,
-    observeLocationsUseCase: ObserveLocationsUseCase,
+    private val observeBooksUseCase: ObserveBooksUseCase,
+    private val observeBookScenesUseCase: ObserveBookScenesUseCase,
+    private val observeChaptersUseCase: ObserveChaptersUseCase,
+    private val observeCharactersUseCase: ObserveCharactersUseCase,
+    private val observeLocationsUseCase: ObserveLocationsUseCase,
 ) : ViewModel() {
 
     data class SceneHit(
@@ -85,37 +82,21 @@ class GlobalSearchViewModel @Inject constructor(
 
     val query = MutableStateFlow("")
 
-    private val library: Flow<LibraryData> = observeBooksUseCase().flatMapLatest { books ->
-        if (books.isEmpty()) {
-            flowOf(LibraryData(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()))
-        } else {
-            combine(
-                combine(books.map { observeBookScenesUseCase(it.id) }) {
-                    arrays: Array<List<Scene>> -> arrays.flatten()
-                },
-                combine(books.map { observeChaptersUseCase(it.id) }) {
-                    arrays: Array<List<Chapter>> -> arrays.flatten()
-                },
-                combine(books.map { observeCharactersUseCase(it.id) }) {
-                    arrays: Array<List<Character>> -> arrays.flatten()
-                },
-                combine(books.map { observeLocationsUseCase(it.id) }) {
-                    arrays: Array<List<Location>> -> arrays.flatten()
-                },
-            ) { scenes, chapters, characters, locations ->
-                LibraryData(books, scenes, chapters, characters, locations)
-            }
-        }
-    }
-
     val uiState: StateFlow<UiState> = combine(
         query.debounce(SEARCH_DEBOUNCE_MS),
-        library,
-    ) { rawQuery, data ->
+        observeBooksUseCase(),
+    ) { rawQuery, books ->
         val trimmed = rawQuery.trim()
         if (trimmed.isEmpty()) {
             UiState.Success(trimmed, emptyList(), emptyList(), emptyList()) as UiState
         } else {
+            val data = LibraryData(
+                books = books,
+                scenes = books.flatMap { observeBookScenesUseCase(it.id).first() },
+                chapters = books.flatMap { observeChaptersUseCase(it.id).first() },
+                characters = books.flatMap { observeCharactersUseCase(it.id).first() },
+                locations = books.flatMap { observeLocationsUseCase(it.id).first() },
+            )
             buildSuccess(trimmed, data)
         }
     }
@@ -132,10 +113,11 @@ class GlobalSearchViewModel @Inject constructor(
         val booksById = data.books.associateBy { it.id }
 
         val sceneHits = data.scenes.mapNotNull { scene ->
+            val chapter = chaptersById[scene.chapterId]
+            val bookId = chapter?.bookId ?: ""
             val titleHit = scene.title.lowercase().contains(needle)
             val contentIndex = scene.content.lowercase().indexOf(needle)
             if (!titleHit && contentIndex < 0) return@mapNotNull null
-            val book = booksById[scene.bookId]
             val snippet: String
             val highlightStart: Int
             val highlightEnd: Int
@@ -155,9 +137,9 @@ class GlobalSearchViewModel @Inject constructor(
             }
             SceneHit(
                 sceneId = scene.id,
-                bookId = scene.bookId,
-                bookTitle = book?.title ?: "",
-                chapterTitle = chaptersById[scene.chapterId]?.title ?: "",
+                bookId = bookId,
+                bookTitle = booksById[bookId]?.title ?: "",
+                chapterTitle = chapter?.title ?: "",
                 sceneTitle = scene.title,
                 snippet = snippet,
                 highlightStart = highlightStart,
