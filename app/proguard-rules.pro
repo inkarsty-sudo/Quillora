@@ -45,3 +45,19 @@
 # all such warnings and let R8 continue with best-effort shrinking. The classes
 # in question are annotation/SPI/AWT types never reflectively loaded at runtime.
 -ignorewarnings
+
+# --- Rules for a future minified build (isMinifyEnabled = true) ---
+# Type-safe navigation resolves @Serializable route serializers at startup
+# (SplashRoute etc. in core/navigation/Routes.kt); keep them intact.
+-keepattributes *Annotation*, InnerClasses, EnclosingMethod
+-keep class com.quillora.novelwriter.core.navigation.** { *; }
+-keepclassmembers @kotlinx.serialization.Serializable class ** {
+    *** Companion;
+    *** INSTANCE;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class kotlinx.serialization.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+# AutoBackupWorker is instantiated reflectively by WorkManager.
+-keep class com.quillora.novelwriter.data.work.** extends androidx.work.ListenableWorker { *; }
