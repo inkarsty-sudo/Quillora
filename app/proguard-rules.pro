@@ -26,6 +26,9 @@
 -dontwarn org.apache.commons.**
 -dontwarn javax.xml.**
 -dontwarn org.w3c.dom.**
+-dontwarn aQute.bnd.annotation.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.apache.logging.**
 
 # OkHttp and Okio ship consumer rules; silence optional servlet/conscrypt refs.
 -dontwarn okhttp3.**
