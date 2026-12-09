@@ -319,7 +319,11 @@ fun SceneCard(
 @Composable
 private fun StatusDot(status: SceneStatus) {
     val color = when (status) {
+        SceneStatus.IDEA -> MaterialTheme.colorScheme.surfaceVariant
+        SceneStatus.OUTLINED -> MaterialTheme.colorScheme.outline
+        SceneStatus.FIRST_DRAFT -> MaterialTheme.colorScheme.secondary
         SceneStatus.DRAFT -> MaterialTheme.colorScheme.outline
+        SceneStatus.REVISED -> MaterialTheme.colorScheme.secondary
         SceneStatus.POLISHED -> MaterialTheme.colorScheme.tertiary
         SceneStatus.FINAL -> MaterialTheme.colorScheme.primary
     }

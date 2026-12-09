@@ -58,7 +58,7 @@ class FocusModeTileService : TileService() {
     }
 
     private fun refreshTile(enabled: Boolean) {
-        val tile = tile ?: return
+        val tile = qsTile ?: return
         tile.label = getString(R.string.tile_focus_label)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = getString(

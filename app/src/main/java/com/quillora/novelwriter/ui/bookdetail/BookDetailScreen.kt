@@ -67,7 +67,7 @@ private sealed interface DialogState {
     data class DeleteScene(val id: String, val title: String) : DialogState
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun BookDetailScreen(
     onBack: () -> Unit,
@@ -370,7 +370,7 @@ fun BookDetailScreen(
         val success = state as? BookDetailViewModel.UiState.Success
         if (success != null) {
             com.quillora.novelwriter.ui.bookshelf.BookEditDialog(
-                initial = success.book,
+                existing = success.book,
                 onDismiss = { editBookOpen = false },
                 onConfirm = { draft ->
                     viewModel.updateBook(

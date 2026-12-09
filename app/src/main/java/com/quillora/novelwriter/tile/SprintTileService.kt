@@ -27,7 +27,7 @@ class SprintTileService : TileService() {
     }
 
     private fun refreshTile() {
-        val tile = tile ?: return
+        val tile = qsTile ?: return
         tile.label = getString(R.string.tile_sprint_label)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = getString(R.string.tile_sprint_subtitle)

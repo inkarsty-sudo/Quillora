@@ -58,6 +58,7 @@ class AppearanceViewModel @Inject constructor(
 
     fun selectTheme(theme: AppTheme) {
         viewModelScope.launch { setThemeUseCase(theme) }
+    }
 
     fun setDesign(design: com.quillora.novelwriter.core.theme.AppDesign) {
         viewModelScope.launch { setAppDesignUseCase(design) }
@@ -65,6 +66,5 @@ class AppearanceViewModel @Inject constructor(
 
     fun setAccentColor(color: Int?) {
         viewModelScope.launch { setAccentColorUseCase(color) }
-    }
     }
 }

@@ -161,7 +161,7 @@ fun AiAssistantScreen(
                                 selected = false,
                                 enabled = !streaming,
                                 onClick = { viewModel.runPreset(preset) },
-                                label = { Text(preset.labelRes()) },
+                                label = { Text(stringResource(preset.labelRes())) },
                             )
                         }
                     }

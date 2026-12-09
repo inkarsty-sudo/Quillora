@@ -87,7 +87,9 @@ object MarkdownRenderer {
                                 linkInteractionListener = LinkAnnotationListener(id, onLocationClick),
                             ),
                         ) {
-                            append("[[").append(label).append("]]")
+                            append("[[")
+                            append(label)
+                            append("]]")
                         }
                         index = end + 2
                     } else {
@@ -130,7 +132,8 @@ object MarkdownRenderer {
                                 linkInteractionListener = LinkAnnotationListener(id, onMentionClick),
                             ),
                         ) {
-                            append("@").append(name)
+                            append("@")
+                            append(name)
                         }
                         index += 1 + name.length
                     } else {

@@ -54,7 +54,7 @@ internal object PdfExporter {
                 return
             }
             val layout = StaticLayout.Builder
-                .obtain(text, 0, text.length, paint, contentWidth)
+                .obtain(text, 0, text.length, android.text.TextPaint(paint), contentWidth)
                 .build()
             for (lineIndex in 0 until layout.lineCount) {
                 if (y > PAGE_HEIGHT - MARGIN) {
