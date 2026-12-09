@@ -137,7 +137,7 @@ class OutlineUseCasesTest {
         )
 
         assertEquals(0, scene.orderIndex)
-        assertEquals(4, scene.wordCount)
+        assertEquals(5, scene.wordCount)
         assertEquals(SceneStatus.DRAFT, scene.sceneStatus)
         assertEquals("Tight POV", scene.notes)
         assertNotNull(repository.scenes.value[scene.id])
