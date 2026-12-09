@@ -35,7 +35,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
+            // Minification is off for the alpha: POI/log4j/tink reference non-Android
+            // classes (bnd, osgi, java.awt, errorprone) that R8 rejects even with
+            // -dontwarn. ProGuard rules are kept in proguard-rules.pro for a future
+            // minified build.
+            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

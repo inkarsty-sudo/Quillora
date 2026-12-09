@@ -29,6 +29,10 @@
 -dontwarn aQute.bnd.annotation.**
 -dontwarn org.apache.logging.log4j.**
 -dontwarn org.apache.logging.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn java.awt.**
+-dontwarn org.osgi.**
+-dontwarn com.graphbuilder.**
 
 # OkHttp and Okio ship consumer rules; silence optional servlet/conscrypt refs.
 -dontwarn okhttp3.**
