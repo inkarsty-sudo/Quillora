@@ -90,10 +90,18 @@ class GlobalSearchViewModel @Inject constructor(
             flowOf(LibraryData(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()))
         } else {
             combine(
-                combine(books.map { observeBookScenesUseCase(it.id) }) { it.flatten() },
-                combine(books.map { observeChaptersUseCase(it.id) }) { it.flatten() },
-                combine(books.map { observeCharactersUseCase(it.id) }) { it.flatten() },
-                combine(books.map { observeLocationsUseCase(it.id) }) { it.flatten() },
+                combine(books.map { observeBookScenesUseCase(it.id) }) {
+                    arrays: Array<List<Scene>> -> arrays.flatten()
+                },
+                combine(books.map { observeChaptersUseCase(it.id) }) {
+                    arrays: Array<List<Chapter>> -> arrays.flatten()
+                },
+                combine(books.map { observeCharactersUseCase(it.id) }) {
+                    arrays: Array<List<Character>> -> arrays.flatten()
+                },
+                combine(books.map { observeLocationsUseCase(it.id) }) {
+                    arrays: Array<List<Location>> -> arrays.flatten()
+                },
             ) { scenes, chapters, characters, locations ->
                 LibraryData(books, scenes, chapters, characters, locations)
             }
