@@ -57,6 +57,7 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val state = uiState
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         topBar = {
@@ -185,6 +186,23 @@ fun SettingsScreen(
                 title = stringResource(R.string.ai_keys_title),
                 subtitle = stringResource(R.string.settings_keys_hint),
                 onClick = onOpenAiKeys,
+            )
+            com.quillora.novelwriter.ui.components.SectionLabel(
+                text = stringResource(R.string.update_section),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+            )
+            val updateController = com.quillora.novelwriter.ui.components.rememberUpdateController()
+            SettingsRow(
+                title = stringResource(R.string.update_check_row),
+                subtitle = stringResource(
+                    R.string.update_current,
+                    (state as? SettingsViewModel.UiState.Success)?.versionName ?: "",
+                ),
+                onClick = { updateController.check(context, silentUnlessUpdate = false) },
+            )
+            com.quillora.novelwriter.ui.components.UpdateDialog(
+                controller = updateController,
+                onDismiss = { updateController.dismiss() },
             )
             com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_about),

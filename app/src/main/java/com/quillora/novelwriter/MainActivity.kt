@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
+                com.quillora.novelwriter.ui.components.AutoUpdateCheck()
             }
         }
     }

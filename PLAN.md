@@ -130,3 +130,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   (Editor/Outline/Characters/World/Notes), chapter+scene manuscript header, floating
   pill toolbar with Markdown bold/italic, settings & appearance pages restyled with
   editorial section labels.
+
+- Batch 7 — updates + AI providers (DONE): in-app update engine (GitHub releases check,
+  version compare, APK download + system installer, auto-check on launch + Settings row);
+  AiProvider extended to OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter, Ollama and
+  custom endpoints (OpenAI-compatible + Gemini + Anthropic wire formats).

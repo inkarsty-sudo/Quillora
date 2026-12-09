@@ -592,4 +592,18 @@
     <string name="workspace_tab_world">World</string>
     <string name="workspace_tab_notes">Notes</string>
     <string name="appearance_theme_title">Theme</string>
+    <string name="update_section">Updates</string>
+    <string name="update_check_row">Check for updates</string>
+    <string name="update_current">Installed version %1$s</string>
+    <string name="update_title">App update</string>
+    <string name="update_checking">Checking for a new version…</string>
+    <string name="update_up_to_date">You are running the latest version.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_install_prompt">The download is ready. Install it now?</string>
+    <string name="update_install">Install</string>
+    <string name="update_close">Close</string>
+    <string name="update_failed">The download failed. Try again later.</string>
 </resources>

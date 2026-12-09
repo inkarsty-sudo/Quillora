@@ -120,6 +120,8 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 | Scene-level character presence tracking | ✅ Built |
 | Multi-language spell check + custom dictionary | ✅ Built |
 | AI assistant (bring-your-own-key, never edits without confirmation) | ✅ Built |
+| Connect any AI: OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter, Ollama, custom | ✅ Built |
+| In-app update engine (check GitHub releases, download, install) | ✅ Built |
 | Readability & echo-word analytics | ✅ Built |
 | Import of foreign formats, series management, cover designer | 🔶 Partial |
 | Cloud sync, real-time collaboration, beta-reader workflows | ⏭ Skipped — local-first by design |
