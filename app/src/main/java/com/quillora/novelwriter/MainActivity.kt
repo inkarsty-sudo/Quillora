@@ -35,9 +35,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (com.quillora.novelwriter.core.crash.CrashReporter.showIfPresent(this)) {
+            return
+        }
         enableEdgeToEdge()
-        addOnNewIntentListener { intent -> handleShareIntent(intent) }
-        handleShareIntent(intent)
+        addOnNewIntentListener { intent -> runCatching { handleShareIntent(intent) } }
+        runCatching { handleShareIntent(intent) }
 
         setContent {
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()

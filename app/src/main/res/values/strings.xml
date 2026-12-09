@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Quillora</string>
+    <string name="crash_title">Quillora crashed</string>
+    <string name="crash_message">The app crashed during the last launch. Please copy the report below and share it with the developer.</string>
+    <string name="crash_copy">Copy report</string>
+    <string name="crash_restart">Restart app</string>
+    <string name="crash_copied">Crash report copied to clipboard</string>
     <string name="tagline">Write Your Novel. Distraction-Free.</string>
 
     <!-- Themes -->
