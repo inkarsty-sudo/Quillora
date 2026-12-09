@@ -42,8 +42,17 @@ class ExportRepositoryImpl @Inject constructor(
                 when (format) {
                     ExportFormat.TXT -> output.writer(Charsets.UTF_8).use { TextExporters.writeTxt(content, it) }
                     ExportFormat.MARKDOWN -> output.writer(Charsets.UTF_8).use { TextExporters.writeMarkdown(content, it) }
+                    ExportFormat.HTML -> output.writer(Charsets.UTF_8).use { TextExporters.writeHtml(content, it) }
+                    ExportFormat.RTF -> output.writer(Charsets.UTF_8).use { TextExporters.writeRtf(content, it) }
                     ExportFormat.DOCX -> DocxExporter.write(content, output)
-                    ExportFormat.EPUB -> EpubExporter.write(content, output)
+                    ExportFormat.EPUB -> {
+                        val coverBytes = runCatching {
+                            context.resources
+                                .openRawResource(com.quillora.novelwriter.R.drawable.ic_launcher_foreground)
+                                .use { it.readBytes() }
+                        }.getOrNull()
+                        EpubExporter.write(content, output, coverBytes)
+                    }
                     ExportFormat.PDF -> PdfExporter.write(content, output)
                 }
             }

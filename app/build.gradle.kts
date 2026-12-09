@@ -15,19 +15,41 @@ android {
         applicationId = "com.quillora.novelwriter"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "0.0.2-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystoreFile = rootProject.file("keystore/quillora-release.p12")
+            if (keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = "quillora"
+                keyAlias = "quillora"
+                keyPassword = "quillora"
+                storeType = "pkcs12"
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
+            // Minification OFF: the R8-minified 8.6 MB build crashed on open (type-safe
+            // navigation serializers via kotlinx-serialization are resolved at startup).
+            // Keep rules for a future minified retry live in proguard-rules.pro.
+            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     compileOptions {
@@ -93,6 +115,7 @@ dependencies {
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

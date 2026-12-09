@@ -11,6 +11,7 @@ import com.quillora.novelwriter.domain.model.BookStatus
 import com.quillora.novelwriter.domain.usecase.CreateBookUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteBookUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveBooksUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveWritingLogsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreBookUseCase
 import com.quillora.novelwriter.domain.usecase.UpdateBookUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,11 +27,13 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
 class BookshelfViewModel @Inject constructor(
     observeBooksUseCase: ObserveBooksUseCase,
+    observeWritingLogsUseCase: ObserveWritingLogsUseCase,
     private val createBookUseCase: CreateBookUseCase,
     private val updateBookUseCase: UpdateBookUseCase,
     private val deleteBookUseCase: DeleteBookUseCase,
@@ -39,7 +42,13 @@ class BookshelfViewModel @Inject constructor(
 
     sealed interface UiState {
         data object Loading : UiState
-        data class Success(val books: List<Book>, val query: String) : UiState
+        data class Success(
+            val books: List<Book>,
+            val query: String,
+            val todayWords: Int = 0,
+            val goalWords: Int = 500,
+            val streakDays: Int = 0,
+        ) : UiState
         data class Error(val messageRes: Int) : UiState
     }
 
@@ -52,7 +61,7 @@ class BookshelfViewModel @Inject constructor(
     private var lastDeleted: Book? = null
 
     val uiState: StateFlow<UiState> =
-        combine(observeBooksUseCase(), debouncedQuery) { books, query ->
+        combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase()) { books, query, logs ->
             val filtered = if (query.isBlank()) {
                 books
             } else {
@@ -62,7 +71,14 @@ class BookshelfViewModel @Inject constructor(
                         book.genre.contains(query, ignoreCase = true)
                 }
             }
-            UiState.Success(books = filtered, query = query) as UiState
+            val today = LocalDate.now().toString()
+            UiState.Success(
+                books = filtered,
+                query = query,
+                todayWords = logs.filter { it.date == today }.sumOf { it.wordCount },
+                goalWords = books.map { it.dailyGoal }.filter { it > 0 }.maxOrNull() ?: 500,
+                streakDays = streakDays(logs),
+            ) as UiState
         }
             .catch { emit(UiState.Error(R.string.error_generic)) }
             .stateIn(
@@ -132,6 +148,21 @@ class BookshelfViewModel @Inject constructor(
 
     private val _events = MutableSharedFlow<Event>()
     val events: SharedFlow<Event> = _events.asSharedFlow()
+
+    private fun streakDays(logs: List<com.quillora.novelwriter.domain.model.WritingLog>): Int {
+        val dates = logs.map { it.date }.toSet()
+        if (dates.isEmpty()) return 0
+        var cursor = LocalDate.now()
+        if (!dates.contains(cursor.toString())) {
+            cursor = cursor.minusDays(1)
+        }
+        var streak = 0
+        while (dates.contains(cursor.toString())) {
+            streak += 1
+            cursor = cursor.minusDays(1)
+        }
+        return streak
+    }
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 300L

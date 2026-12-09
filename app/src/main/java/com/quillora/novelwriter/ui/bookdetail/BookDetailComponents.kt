@@ -224,7 +224,11 @@ fun SceneRowContent(
             )
             Text(
                 text = stringResource(R.string.bookdetail_words, scene.wordCount) + " · " +
-                    stringResource(scene.sceneStatus.labelRes()),
+                    stringResource(scene.sceneStatus.labelRes()) + " · " +
+                    stringResource(
+                        R.string.read_time_minutes,
+                        com.quillora.novelwriter.core.utils.ReadingTime.minutesFor(scene.wordCount),
+                    ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -319,7 +323,11 @@ fun SceneCard(
 @Composable
 private fun StatusDot(status: SceneStatus) {
     val color = when (status) {
+        SceneStatus.IDEA -> MaterialTheme.colorScheme.surfaceVariant
+        SceneStatus.OUTLINED -> MaterialTheme.colorScheme.outline
+        SceneStatus.FIRST_DRAFT -> MaterialTheme.colorScheme.secondary
         SceneStatus.DRAFT -> MaterialTheme.colorScheme.outline
+        SceneStatus.REVISED -> MaterialTheme.colorScheme.secondary
         SceneStatus.POLISHED -> MaterialTheme.colorScheme.tertiary
         SceneStatus.FINAL -> MaterialTheme.colorScheme.primary
     }
@@ -466,7 +474,11 @@ fun ChapterStatus.labelRes(): Int = when (this) {
 }
 
 fun SceneStatus.labelRes(): Int = when (this) {
+    SceneStatus.IDEA -> R.string.scene_status_idea
+    SceneStatus.OUTLINED -> R.string.scene_status_outlined
+    SceneStatus.FIRST_DRAFT -> R.string.scene_status_first_draft
     SceneStatus.DRAFT -> R.string.scene_status_draft
+    SceneStatus.REVISED -> R.string.scene_status_revised
     SceneStatus.POLISHED -> R.string.scene_status_polished
     SceneStatus.FINAL -> R.string.scene_status_final
 }

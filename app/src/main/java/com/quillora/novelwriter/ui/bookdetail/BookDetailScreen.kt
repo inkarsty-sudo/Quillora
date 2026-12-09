@@ -1,6 +1,8 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/bookdetail/BookDetailScreen.kt
 // Book structure screen: reorderable outline (Parts -> Chapters -> Scenes) and corkboard grid.
 
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.quillora.novelwriter.ui.bookdetail
 
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +69,7 @@ private sealed interface DialogState {
     data class DeleteScene(val id: String, val title: String) : DialogState
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun BookDetailScreen(
     onBack: () -> Unit,
@@ -76,7 +78,12 @@ fun BookDetailScreen(
     onOpenResearch: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenReview: () -> Unit,
     onOpenExport: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenPlotGrid: () -> Unit,
+    onOpenRelationships: () -> Unit,
+    onOpenNames: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -132,6 +139,13 @@ fun BookDetailScreen(
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         DropdownMenuItem(
+                            text = { Text(stringResource(R.string.search_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenSearch()
+                            },
+                        )
+                        DropdownMenuItem(
                             text = { Text(stringResource(R.string.settings_edit_book)) },
                             onClick = {
                                 menuExpanded = false
@@ -157,6 +171,34 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenTimeline()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.plot_grid_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenPlotGrid()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.relationships_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenRelationships()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.names_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenNames()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.review_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenReview()
                             },
                         )
                         DropdownMenuItem(
@@ -338,7 +380,7 @@ fun BookDetailScreen(
         val success = state as? BookDetailViewModel.UiState.Success
         if (success != null) {
             com.quillora.novelwriter.ui.bookshelf.BookEditDialog(
-                initial = success.book,
+                existing = success.book,
                 onDismiss = { editBookOpen = false },
                 onConfirm = { draft ->
                     viewModel.updateBook(

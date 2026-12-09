@@ -423,4 +423,5 @@ private fun ResearchType.labelRes(): Int = when (this) {
     ResearchType.PDF -> R.string.research_type_pdf
     ResearchType.VIDEO -> R.string.research_type_video
     ResearchType.FILE -> R.string.research_type_file
+    ResearchType.GLOSSARY -> R.string.research_type_glossary
 }

@@ -1,13 +1,17 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/splash/SplashScreen.kt
-// Branded splash with logo and tagline, then routes to Onboarding or Home.
+// Editorial title page: wordmark, rule, tagline — then onward.
 
 package com.quillora.novelwriter.ui.splash
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.QuilloraLogo
+import com.quillora.novelwriter.ui.components.SectionLabel
 import kotlinx.coroutines.delay
 
 private const val SPLASH_DELAY_MS = 700L
@@ -33,6 +38,7 @@ fun SplashScreen(
     viewModel: SplashViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val showErrorContinue = uiState is SplashViewModel.UiState.Error
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
@@ -52,24 +58,29 @@ fun SplashScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        QuilloraLogo(size = 120.dp)
-        Spacer(modifier = Modifier.height(24.dp))
+        QuilloraLogo(size = 84.dp)
+        Spacer(modifier = Modifier.height(22.dp))
         Text(
             text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displayLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+        Spacer(modifier = Modifier.height(14.dp))
+        Box(
+            modifier = Modifier
+                .width(72.dp)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.primary),
         )
-        if (uiState is SplashViewModel.UiState.Error) {
-            Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+        SectionLabel(text = stringResource(R.string.tagline))
+        if (showErrorContinue) {
+            Spacer(modifier = Modifier.height(24.dp))
             TextButton(onClick = { onFinished(false) }) {
-                Text(text = stringResource(R.string.splash_error_continue))
+                Text(
+                    text = stringResource(R.string.splash_error_continue),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
     }

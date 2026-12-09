@@ -20,4 +20,5 @@ data class BookEntity(
     val status: BookStatus,
     val createdAt: Long,
     val updatedAt: Long,
+    val deadlineAt: Long? = null,
 )

@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Quillora</string>
-    <string name="tagline">Write Your Novel. Distraction-Free.</string>
+    <string name="crash_title">Quillora crashed</string>
+    <string name="crash_message">The app crashed during the last launch. Please copy the report below and share it with the developer.</string>
+    <string name="crash_copy">Copy report</string>
+    <string name="crash_restart">Restart app</string>
+    <string name="crash_copied">Crash report copied to clipboard</string>
+    <string name="tagline">Write. Weave. Wow.</string>
 
     <!-- Themes -->
     <string name="theme_paper">Paper</string>
@@ -92,6 +97,8 @@
     <!-- Bookshelf -->
     <string name="bookshelf_search_hint">Search books</string>
     <string name="bookshelf_search_cd">Search books</string>
+    <string name="bookshelf_new_book_cd">New book</string>
+    <string name="bookshelf_settings_cd">Settings</string>
     <string name="bookshelf_files_cd">Files and backups</string>
     <string name="bookshelf_appearance_cd">Appearance</string>
     <string name="bookshelf_empty_title">Your shelf is empty</string>
@@ -380,4 +387,223 @@
     <string name="settings_open">Open</string>
     <string name="settings_key_saved">Key saved</string>
     <string name="settings_edit_book">Edit book</string>
+
+    <!-- Manuscript search -->
+    <string name="search_title">Search manuscript</string>
+    <string name="search_hint">Find in scenes</string>
+    <string name="search_empty_hint">Type to search scene titles and text</string>
+    <string name="search_no_results">No matches</string>
+
+    <!-- Goal + scene navigation -->
+    <string name="stats_daily_goal">Daily goal</string>
+    <string name="stats_goal_of">%1$d of %2$d words today</string>
+    <string name="stats_goal_met">Daily goal reached</string>
+    <string name="editor_next_scene">Next scene</string>
+    <string name="editor_prev_scene">Previous scene</string>
+
+    <!-- Batch 1: editor experience -->
+    <string name="theme_amoled">AMOLED</string>
+    <string name="scene_status_idea">Idea</string>
+    <string name="scene_status_outlined">Outlined</string>
+    <string name="scene_status_first_draft">First draft</string>
+    <string name="scene_status_revised">Revised</string>
+    <string name="editor_settings">Editor settings</string>
+    <string name="editor_settings_font">Font</string>
+    <string name="editor_settings_font_serif">Serif</string>
+    <string name="editor_settings_font_sans">Sans</string>
+    <string name="editor_settings_font_mono">Mono</string>
+    <string name="editor_settings_font_size">Font size — %1$d sp</string>
+    <string name="editor_settings_line_height">Line height — %1$d sp</string>
+    <string name="editor_settings_margin">Page margin — %1$d dp</string>
+    <string name="editor_settings_typewriter">Typewriter scrolling</string>
+    <string name="editor_settings_focus_highlight">Focus highlighting (dim other paragraphs)</string>
+    <string name="editor_settings_smart_punctuation">Smart punctuation (curly quotes, em-dashes, ellipses)</string>
+    <string name="editor_toolbar_undo">Undo</string>
+    <string name="editor_toolbar_redo">Redo</string>
+    <string name="editor_toolbar_em_dash">Em-dash</string>
+    <string name="editor_toolbar_en_dash">En-dash</string>
+    <string name="editor_toolbar_quotes">Quotation marks</string>
+    <string name="editor_toolbar_scene_break">Scene break</string>
+    <string name="editor_toolbar_tab">Indent</string>
+    <string name="location_card_title">Location</string>
+
+    <!-- Batch 2: editor tools -->
+    <string name="editor_more_actions">More actions</string>
+    <string name="editor_read_aloud">Read aloud</string>
+    <string name="editor_stop_reading">Stop reading</string>
+    <string name="editor_split_scene">Split scene at cursor</string>
+    <string name="editor_merge_next">Merge with next scene</string>
+    <string name="editor_boneyard">Move to boneyard</string>
+    <string name="editor_restore">Restore from boneyard</string>
+
+    <!-- Batch 2: plot grid -->
+    <string name="plot_grid_title">Plot grid</string>
+    <string name="plot_grid_template">Structure</string>
+    <string name="plot_template_pick">Story structure</string>
+    <string name="plot_apply_template">Add beats as scenes</string>
+    <string name="plot_template_hint">Beats are appended as scene skeletons in the last chapter.</string>
+    <string name="plot_col_chapter">Chapter</string>
+    <string name="plot_col_scene">Scene</string>
+
+    <!-- Batch 2: search -->
+    <string name="search_regex">Regex</string>
+    <string name="search_replace">Replace</string>
+    <string name="search_replace_all">Replace all</string>
+    <string name="search_replaced_count">%1$d replacements</string>
+
+    <!-- Batch 2: name generator -->
+    <string name="names_title">Name generator</string>
+    <string name="names_generate">Generate names</string>
+    <string name="names_style">Style</string>
+    <string name="names_any">Any</string>
+    <string name="names_feminine">Feminine</string>
+    <string name="names_masculine">Masculine</string>
+    <string name="copy">Copy</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="reset">Reset</string>
+    <string name="save">Save</string>
+    <string name="scene_status">Status</string>
+
+    <!-- Batch 2: stats insights -->
+    <string name="stats_heatmap_title">Writing heatmap (last 28 days)</string>
+    <string name="stats_analytics_title">Readability &amp; echoes</string>
+    <string name="stats_echoes">Repeated words</string>
+    <string name="stats_adverbs">%1$d adverbs</string>
+    <string name="stats_passive">%1$d passive-voice hints</string>
+    <string name="stats_avg_sentence">%1$s words per sentence</string>
+    <string name="stats_deadline_title">Deadline</string>
+    <string name="stats_deadline_days">%1$d days left</string>
+    <string name="stats_deadline_per_day">%1$d words/day needed</string>
+    <string name="stats_deadline_none">No deadline set</string>
+    <string name="stats_set_deadline">Set deadline</string>
+    <string name="stats_sprint_title">Writing sprint</string>
+    <string name="stats_sprint_minutes">%1$d min</string>
+    <string name="stats_sprint_start">Start</string>
+    <string name="stats_sprint_pause">Pause</string>
+
+    <!-- Batch 2: PIN lock -->
+    <string name="lock_title">Quillora is locked</string>
+    <string name="lock_enter_pin">Enter your PIN to continue</string>
+    <string name="lock_pin">PIN</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_set_pin">Set PIN</string>
+    <string name="lock_disable">Turn lock off</string>
+    <string name="lock_set_hint">Choose a 4–8 digit PIN.</string>
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_hint">Protect Quillora with a PIN</string>
+    <string name="settings_app_lock_on">PIN lock is on</string>
+
+    <!-- Batch 3: comments & relationships -->
+    <string name="editor_comment_add">Comment on selection</string>
+    <string name="editor_comment_hint">Your comment</string>
+    <string name="editor_comments">Comments</string>
+    <string name="editor_comments_empty">No comments in this scene yet.</string>
+    <string name="delete">Delete</string>
+    <string name="close">Close</string>
+    <string name="relationships_title">Relationships</string>
+    <string name="relationships_empty">No relationships defined yet.</string>
+    <string name="relationships_add">Add relationship</string>
+    <string name="relationships_label">Label (e.g. rival, sibling, mentor)</string>
+    <string name="relationships_pick_characters">Pick two characters</string>
+    <string name="research_type_glossary">Glossary</string>
+    <string name="editor_split_view">Split view</string>
+
+    <!-- Spell check -->
+    <string name="spellcheck_title">Spelling</string>
+    <string name="spellcheck_online">Online (LanguageTool)</string>
+    <string name="spellcheck_run">Check spelling</string>
+    <string name="spellcheck_clean">No issues found</string>
+
+    <!-- Design & accent -->
+    <string name="design_title">Design</string>
+    <string name="design_hint_material">Material You uses dynamic colors from your wallpaper (Android 12+).</string>
+    <string name="accent_title">Accent color</string>
+    <string name="accent_none">Default</string>
+    <string name="export_format_html">HTML</string>
+    <string name="export_format_rtf">RTF</string>
+    <string name="library_title">Library</string>
+    <string name="library_works_count">%1$d works</string>
+    <string name="library_works_one">1 work</string>
+    <string name="today_label">Today</string>
+    <string name="today_words_value">%1$s words</string>
+    <string name="today_of_goal">of %1$s goal</string>
+    <string name="streak_days">%1$d-day streak</string>
+    <string name="streak_none">Start a streak</string>
+    <string name="prompt_label">A prompt for today</string>
+    <string name="prompt_hint">Tap the quill and follow it for ten minutes.</string>
+    <string name="read_time_minutes">%1$d min read</string>
+    <string name="read_time_hours">%1$dh %2$dm read</string>
+    <string name="goal_progress_label">Progress to target</string>
+    <string name="goal_progress_value">%1$s of %2$s words</string>
+    <string name="prompt_01">A letter arrives for someone who died years ago. The handwriting is new.</string>
+    <string name="prompt_02">Write the last honest conversation between two people who will never meet again.</string>
+    <string name="prompt_03">The town wakes to find the river flowing in the wrong direction.</string>
+    <string name="prompt_04">Someone keeps a promise they made to a child version of themselves.</string>
+    <string name="prompt_05">A lighthouse keeper notices the sea is remembering things it should have forgotten.</string>
+    <string name="prompt_06">Tell the story of an object that changes hands three times, and what it carries with it.</string>
+    <string name="prompt_07">Two rivals are stranded in the same waiting room for an hour. Only one of them knows why.</string>
+    <string name="prompt_08">The map shows a village that no one has visited in forty years. Someone is living there.</string>
+    <string name="prompt_09">Write a scene where the weather is lying.</string>
+    <string name="prompt_10">A translator realizes the book they are working on is about their own family.</string>
+    <string name="prompt_11">The last train of the night stops at a station that is not on any line.</string>
+    <string name="prompt_12">A gardener grows something that refuses to be a plant.</string>
+    <string name="prompt_13">Write about a debt that can only be repaid in stories.</string>
+    <string name="prompt_14">The mirror in the hallway shows the house as it will be in ten years.</string>
+    <string name="prompt_15">Someone returns to their childhood home to find it full of strangers who know their name.</string>
+    <string name="prompt_16">A musician writes a song that only one person can hear.</string>
+    <string name="prompt_17">Two people describe the same day. Neither account is wrong.</string>
+    <string name="prompt_18">The museum acquires an artifact with a handwritten note attached: Do not lend this out.</string>
+    <string name="prompt_19">Write the quietest possible scene about a great victory.</string>
+    <string name="prompt_20">A storm leaves behind something that was lost centuries ago.</string>
+    <string name="prompt_21">The new librarian discovers the overdue-books ledger is a diary.</string>
+    <string name="prompt_22">Someone spends their whole life preparing for a journey that takes four minutes.</string>
+    <string name="prompt_23">A tailor is asked to mend a coat that keeps growing back its old tears.</string>
+    <string name="prompt_24">Write the first page of a novel that begins in the middle of an apology.</string>
+    <string name="review_title">Manuscript review</string>
+    <string name="review_scenes_analyzed">%1$d scenes analyzed</string>
+    <string name="review_words">Words</string>
+    <string name="review_dialogue_ratio">Dialogue</string>
+    <string name="review_avg_sentence">Avg sentence</string>
+    <string name="review_continuity">Continuity</string>
+    <string name="review_inconsistency">Possible inconsistency: %1$s / %2$s</string>
+    <string name="review_single_use">%1$s appears once — check the spelling</string>
+    <string name="review_names_in_use">Names in use</string>
+    <string name="review_none_flagged">Nothing flagged — looking sharp.</string>
+    <string name="review_style_section">Phrases &amp; style</string>
+    <string name="review_fillers_row">%1$s · %2$d</string>
+    <string name="review_repeated_phrases">Repeated phrases</string>
+    <string name="review_phrase_row">“%1$s” × %2$d</string>
+    <string name="review_long_sentences">%1$d%% of sentences run past 30 words</string>
+    <string name="review_pace">Pace</string>
+    <string name="review_pace_avg">%1$d words per active day</string>
+    <string name="review_projected">Projected finish: %1$s</string>
+    <string name="review_projected_none">Not enough writing history to project a finish date yet.</string>
+    <string name="editor_characters_label">Characters in this scene</string>
+    <string name="review_presence">%1$d characters tracked through scene presence</string>
+    <string name="review_forgotten">%1$s vanishes around %2$d%% of the book — forgotten?</string>
+    <string name="editor_toolbar_bold">Bold</string>
+    <string name="editor_toolbar_italic">Italic</string>
+    <string name="workspace_tab_editor">Editor</string>
+    <string name="workspace_tab_outline">Outline</string>
+    <string name="workspace_tab_characters">Characters</string>
+    <string name="workspace_tab_world">World</string>
+    <string name="workspace_tab_notes">Notes</string>
+    <string name="appearance_theme_title">Theme</string>
+    <string name="update_section">Updates</string>
+    <string name="update_check_row">Check for updates</string>
+    <string name="update_current">Installed version %1$s</string>
+    <string name="update_title">App update</string>
+    <string name="update_checking">Checking for a new version…</string>
+    <string name="update_up_to_date">You are running the latest version.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_install_prompt">The download is ready. Install it now?</string>
+    <string name="update_install">Install</string>
+    <string name="update_close">Close</string>
+    <string name="update_failed">The download failed. Try again later.</string>
 </resources>

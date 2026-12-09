@@ -99,7 +99,13 @@ class AiRepositoryImpl @Inject constructor(
     ): Request {
         val trimmedBase = baseUrl.trim().trimEnd('/')
         val bodyJson = when (provider) {
-            AiProvider.OPENAI -> """
+            AiProvider.OPENAI,
+            AiProvider.GROQ,
+            AiProvider.MISTRAL,
+            AiProvider.OPENROUTER,
+            AiProvider.OLLAMA,
+            AiProvider.CUSTOM,
+            -> """
                 {
                   "model": ${jsonString(model)},
                   "stream": true,
@@ -120,16 +126,43 @@ class AiRepositoryImpl @Inject constructor(
                   ]
                 }
             """.trimIndent()
+            AiProvider.GEMINI -> """
+                {
+                  "systemInstruction": {"parts": [{"text": ${jsonString(systemPrompt)}}]},
+                  "contents": [
+                    {"role": "user", "parts": [{"text": ${jsonString(userPrompt)}}]}
+                  ]
+                }
+            """.trimIndent()
+        }
+        val url = when (provider) {
+            AiProvider.OPENAI,
+            AiProvider.GROQ,
+            AiProvider.MISTRAL,
+            AiProvider.OPENROUTER,
+            AiProvider.OLLAMA,
+            AiProvider.CUSTOM,
+            -> "$trimmedBase/chat/completions"
+            AiProvider.ANTHROPIC -> "$trimmedBase/messages"
+            AiProvider.GEMINI ->
+                "$trimmedBase/models/${model.trim()}:streamGenerateContent?alt=sse"
         }
         val builder = Request.Builder()
-            .url("$trimmedBase/${if (provider == AiProvider.OPENAI) "chat/completions" else "messages"}")
+            .url(url)
             .post(bodyJson.toRequestBody("application/json".toMediaType()))
         when (provider) {
-            AiProvider.OPENAI -> builder.header("Authorization", "Bearer $apiKey")
+            AiProvider.OPENAI,
+            AiProvider.GROQ,
+            AiProvider.MISTRAL,
+            AiProvider.OPENROUTER,
+            AiProvider.OLLAMA,
+            AiProvider.CUSTOM,
+            -> builder.header("Authorization", "Bearer $apiKey")
             AiProvider.ANTHROPIC -> {
                 builder.header("x-api-key", apiKey)
                 builder.header("anthropic-version", "2023-06-01")
             }
+            AiProvider.GEMINI -> builder.header("x-goog-api-key", apiKey)
         }
         return builder.build()
     }
@@ -138,7 +171,13 @@ class AiRepositoryImpl @Inject constructor(
         return try {
             val root = json.parseToJsonElement(payload).jsonObject
             when (provider) {
-                AiProvider.OPENAI -> root["choices"]
+                AiProvider.OPENAI,
+                AiProvider.GROQ,
+                AiProvider.MISTRAL,
+                AiProvider.OPENROUTER,
+                AiProvider.OLLAMA,
+                AiProvider.CUSTOM,
+                -> root["choices"]
                     ?.jsonArray
                     ?.firstOrNull()
                     ?.jsonObject
@@ -148,6 +187,19 @@ class AiRepositoryImpl @Inject constructor(
                     ?.jsonPrimitive
                     ?.contentOrNull
                 AiProvider.ANTHROPIC -> root["delta"]
+                    ?.jsonObject
+                    ?.get("text")
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+                AiProvider.GEMINI -> root["candidates"]
+                    ?.jsonArray
+                    ?.firstOrNull()
+                    ?.jsonObject
+                    ?.get("content")
+                    ?.jsonObject
+                    ?.get("parts")
+                    ?.jsonArray
+                    ?.firstOrNull()
                     ?.jsonObject
                     ?.get("text")
                     ?.jsonPrimitive

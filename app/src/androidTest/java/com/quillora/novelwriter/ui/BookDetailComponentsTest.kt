@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.quillora.novelwriter.domain.model.ChapterStatus
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.SceneStatus

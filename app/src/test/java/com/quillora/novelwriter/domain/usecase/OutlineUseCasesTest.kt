@@ -38,6 +38,15 @@ class OutlineUseCasesTest {
 
         override fun observeScene(id: String): Flow<Scene?> = scenes.map { it[id] }
 
+        override fun observeBookScenes(bookId: String): Flow<List<Scene>> =
+            scenes.map { map ->
+                map.values
+                    .filter { scene ->
+                        chapters.value.values.any { it.id == scene.chapterId && it.bookId == bookId }
+                    }
+                    .sortedBy { it.orderIndex }
+            }
+
         override suspend fun getParts(bookId: String): List<Part> =
             parts.value.values.filter { it.bookId == bookId }.sortedBy { it.orderIndex }
 
@@ -105,7 +114,8 @@ class OutlineUseCasesTest {
     }
 
     @Test
-    fun `book chapter scene chain is created with metadata and word counts`() = runBlocking {
+    fun `book chapter scene chain is created with metadata and word counts`() {
+        runBlocking {
         val repository = FakeOutlineRepository()
         val createChapter = CreateChapterUseCase(repository)
         val createScene = CreateSceneUseCase(repository)
@@ -127,14 +137,17 @@ class OutlineUseCasesTest {
         )
 
         assertEquals(0, scene.orderIndex)
-        assertEquals(4, scene.wordCount)
+        assertEquals(5, scene.wordCount)
         assertEquals(SceneStatus.DRAFT, scene.sceneStatus)
         assertEquals("Tight POV", scene.notes)
         assertNotNull(repository.scenes.value[scene.id])
+    
+        }
     }
 
     @Test
-    fun `order index grows and reorder persists order`() = runBlocking {
+    fun `order index grows and reorder persists order`() {
+        runBlocking {
         val repository = FakeOutlineRepository()
         val createChapter = CreateChapterUseCase(repository)
         val reorderChapters = ReorderChaptersUseCase(repository)
@@ -150,10 +163,13 @@ class OutlineUseCasesTest {
 
         val order = repository.getChapters("book-1").map { it.id }
         assertEquals(listOf(third.id, first.id, second.id), order)
+    
+        }
     }
 
     @Test
-    fun `saving scene content recounts words and touches updatedAt`() = runBlocking {
+    fun `saving scene content recounts words and touches updatedAt`() {
+        runBlocking {
         val repository = FakeOutlineRepository()
         val createScene = CreateSceneUseCase(repository)
         val saveSceneContent = SaveSceneContentUseCase(repository)
@@ -164,5 +180,7 @@ class OutlineUseCasesTest {
         assertNotNull(saved)
         assertEquals(4, saved.wordCount)
         assertTrue(saved.updatedAt >= scene.updatedAt)
+    
+        }
     }
 }

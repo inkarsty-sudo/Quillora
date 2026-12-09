@@ -19,8 +19,13 @@ import com.quillora.novelwriter.core.navigation.BookshelfRoute
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.navigation.ExportRoute
 import com.quillora.novelwriter.core.navigation.FilesBrowserRoute
+import com.quillora.novelwriter.core.navigation.NameGeneratorRoute
 import com.quillora.novelwriter.core.navigation.OnboardingRoute
+import com.quillora.novelwriter.core.navigation.PlotGridRoute
+import com.quillora.novelwriter.core.navigation.RelationshipsRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
+import com.quillora.novelwriter.core.navigation.ReviewRoute
+import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
@@ -36,6 +41,11 @@ import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
+import com.quillora.novelwriter.ui.review.ReviewScreen
+import com.quillora.novelwriter.ui.plot.PlotGridScreen
+import com.quillora.novelwriter.ui.relationships.RelationshipsScreen
+import com.quillora.novelwriter.ui.search.SearchScreen
+import com.quillora.novelwriter.ui.tools.NameGeneratorScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
 import com.quillora.novelwriter.ui.splash.SplashScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
@@ -98,7 +108,14 @@ fun QuilloraNavHost(
                 onOpenResearch = { navController.navigate(ResearchRoute(bookId = detailBookId)) },
                 onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
                 onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
+                onOpenReview = { navController.navigate(ReviewRoute(bookId = detailBookId)) },
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
+                onOpenSearch = { navController.navigate(SearchRoute(bookId = detailBookId)) },
+                onOpenPlotGrid = { navController.navigate(PlotGridRoute(bookId = detailBookId)) },
+                onOpenRelationships = {
+                    navController.navigate(RelationshipsRoute(bookId = detailBookId))
+                },
+                onOpenNames = { navController.navigate(NameGeneratorRoute) },
             )
         }
         composable<EditorRoute> { backStackEntry ->
@@ -106,6 +123,10 @@ fun QuilloraNavHost(
             EditorScreen(
                 onBack = { navController.popBackStack() },
                 onOpenAi = { navController.navigate(AiAssistantRoute(sceneId = editorSceneId)) },
+                onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+                onOpenOutline = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId)) },
+                onOpenCharacters = { bookId -> navController.navigate(BibleRoute(bookId = bookId)) },
+                onOpenWorld = { bookId -> navController.navigate(ResearchRoute(bookId = bookId)) },
             )
         }
         composable<AiAssistantRoute> {
@@ -125,6 +146,27 @@ fun QuilloraNavHost(
         }
         composable<StatsRoute> {
             StatsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ReviewRoute> {
+            ReviewScreen(onBack = { navController.popBackStack() })
+        }
+        composable<SearchRoute> {
+            SearchScreen(
+                onBack = { navController.popBackStack() },
+                onSceneClick = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+            )
+        }
+        composable<PlotGridRoute> {
+            PlotGridScreen(
+                onBack = { navController.popBackStack() },
+                onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+            )
+        }
+        composable<NameGeneratorRoute> {
+            NameGeneratorScreen(onBack = { navController.popBackStack() })
+        }
+        composable<RelationshipsRoute> {
+            RelationshipsScreen(onBack = { navController.popBackStack() })
         }
         composable<ExportRoute> {
             ExportScreen(onBack = { navController.popBackStack() })

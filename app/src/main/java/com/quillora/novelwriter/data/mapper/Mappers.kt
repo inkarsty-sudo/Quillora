@@ -34,6 +34,7 @@ fun BookEntity.toDomain(): Book = Book(
     status = status,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    deadlineAt = deadlineAt,
 )
 
 fun Book.toEntity(): BookEntity = BookEntity(
@@ -48,6 +49,7 @@ fun Book.toEntity(): BookEntity = BookEntity(
     status = status,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    deadlineAt = deadlineAt,
 )
 
 fun PartEntity.toDomain(): Part = Part(
@@ -101,6 +103,11 @@ fun SceneEntity.toDomain(): Scene = Scene(
     goal = goal,
     conflict = conflict,
     outcome = outcome,
+    boneyard = boneyard,
+    participatingCharacterIds = participatingCharacterIds
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() },
 )
 
 fun Scene.toEntity(): SceneEntity = SceneEntity(
@@ -120,6 +127,8 @@ fun Scene.toEntity(): SceneEntity = SceneEntity(
     goal = goal,
     conflict = conflict,
     outcome = outcome,
+    boneyard = boneyard,
+    participatingCharacterIds = participatingCharacterIds.joinToString(","),
 )
 
 fun CharacterEntity.toDomain(): Character = Character(

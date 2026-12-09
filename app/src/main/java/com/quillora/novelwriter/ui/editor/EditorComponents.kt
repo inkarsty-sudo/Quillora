@@ -1,4 +1,5 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/editor/EditorComponents.kt
+// Editor building blocks: stats bar, dialogs, metadata sheet, workspace tabs, floating toolbar.
 // Editor Pro building blocks: stats bar, find & replace, metadata sheet, snapshot history, character card.
 
 package com.quillora.novelwriter.ui.editor
@@ -7,6 +8,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,9 +23,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,11 +40,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.domain.model.Character
+import com.quillora.novelwriter.domain.model.EditorFontFamily
+import com.quillora.novelwriter.domain.model.EditorPrefs
+import com.quillora.novelwriter.domain.model.Location
 import com.quillora.novelwriter.domain.model.SceneStatus
 import com.quillora.novelwriter.domain.model.Snapshot
 import com.quillora.novelwriter.ui.bookdetail.labelRes
@@ -50,6 +66,8 @@ fun StatsBar(
     chars: Int,
     readingMinutes: Int,
     unsavedChanges: Boolean,
+    onPreviousScene: (() -> Unit)? = null,
+    onNextScene: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -57,6 +75,22 @@ fun StatsBar(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onPreviousScene != null) {
+            IconButton(onClick = onPreviousScene) {
+                Icon(
+                    imageVector = Icons.Default.ChevronLeft,
+                    contentDescription = stringResource(R.string.editor_prev_scene),
+                )
+            }
+        }
+        if (onNextScene != null) {
+            IconButton(onClick = onNextScene) {
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = stringResource(R.string.editor_next_scene),
+                )
+            }
+        }
         Text(
             text = stringResource(R.string.editor_words, words),
             style = MaterialTheme.typography.labelMedium,
@@ -144,17 +178,21 @@ fun MetadataSheet(
     goal: String?,
     conflict: String?,
     outcome: String?,
+    notes: String,
     characters: List<Character>,
+    participatingCharacterIds: List<String>,
     locationNames: List<Pair<String, String>>,
     onDismiss: () -> Unit,
     onTitleChange: (String) -> Unit,
     onPovChange: (String?) -> Unit,
+    onParticipationChange: (List<String>) -> Unit,
     onLocationChange: (String?) -> Unit,
     onStoryDateChange: (String?) -> Unit,
     onStatusChange: (SceneStatus) -> Unit,
     onGoalChange: (String?) -> Unit,
     onConflictChange: (String?) -> Unit,
     onOutcomeChange: (String?) -> Unit,
+    onNotesChange: (String) -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -193,6 +231,31 @@ fun MetadataSheet(
                     FilterChip(
                         selected = povCharacterId == character.id,
                         onClick = { onPovChange(character.id) },
+                        label = { Text(character.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.editor_characters_label),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
+                characters.forEach { character ->
+                    val selected = character.id in participatingCharacterIds
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            onParticipationChange(
+                                if (selected) {
+                                    participatingCharacterIds - character.id
+                                } else {
+                                    participatingCharacterIds + character.id
+                                }
+                            )
+                        },
                         label = { Text(character.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
@@ -257,6 +320,12 @@ fun MetadataSheet(
                 value = outcome ?: "",
                 onValueChange = { onOutcomeChange(it.ifBlank { null }) },
                 label = { Text(stringResource(R.string.editor_outcome)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = notes,
+                onValueChange = onNotesChange,
+                label = { Text(stringResource(R.string.editor_notes)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -378,4 +447,300 @@ fun CharacterCardDialog(
             }
         },
     )
+}
+
+@Composable
+fun LocationCardDialog(
+    location: Location,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(location.name) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = listOfNotNull(location.type, location.climate).joinToString(" · "),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = location.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.dialog_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun AccessoryToolbar(
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onInsert: (String) -> Unit,
+    onTab: () -> Unit,
+    onBold: () -> Unit = {},
+    onItalic: () -> Unit = {},
+) {
+    androidx.compose.material3.Surface(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 8.dp,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        ToolbarButton(
+            label = "↶",
+            description = stringResource(R.string.editor_toolbar_undo),
+            onClick = onUndo,
+        )
+        ToolbarButton(
+            label = "↷",
+            description = stringResource(R.string.editor_toolbar_redo),
+            onClick = onRedo,
+        )
+        ToolbarButton(
+            label = "B",
+            description = stringResource(R.string.editor_toolbar_bold),
+            onClick = onBold,
+        )
+        ToolbarButton(
+            label = "I",
+            description = stringResource(R.string.editor_toolbar_italic),
+            onClick = onItalic,
+        )
+        ToolbarButton(
+            label = "—",
+            description = stringResource(R.string.editor_toolbar_em_dash),
+            onClick = { onInsert("—") },
+        )
+        ToolbarButton(
+            label = "–",
+            description = stringResource(R.string.editor_toolbar_en_dash),
+            onClick = { onInsert("–") },
+        )
+        ToolbarButton(
+            label = "“ ”",
+            description = stringResource(R.string.editor_toolbar_quotes),
+            onClick = { onInsert("“”") },
+        )
+        ToolbarButton(
+            label = "*",
+            description = stringResource(R.string.editor_toolbar_scene_break),
+            onClick = { onInsert("\n\n*\n\n") },
+        )
+        ToolbarButton(
+            label = "***",
+            description = stringResource(R.string.editor_toolbar_scene_break),
+            onClick = { onInsert("\n\n***\n\n") },
+        )
+        ToolbarButton(
+            label = "@",
+            description = stringResource(R.string.editor_mention_title),
+            onClick = { onInsert("@") },
+        )
+        ToolbarButton(
+            label = "⇥",
+            description = stringResource(R.string.editor_toolbar_tab),
+            onClick = onTab,
+        )
+    }
+    }
+}
+
+/** Workspace tab strip: jump between editor, outline, characters, world and notes. */
+@Composable
+fun WorkspaceTabs(
+    bookId: String,
+    onOutline: (String) -> Unit,
+    onCharacters: (String) -> Unit,
+    onWorld: (String) -> Unit,
+    onNotes: () -> Unit,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 12.dp),
+    ) {
+        WorkspaceTab(stringResource(R.string.workspace_tab_editor), selected = true, color = primary) {}
+        WorkspaceTab(stringResource(R.string.workspace_tab_outline), selected = false, color = muted) {
+            onOutline(bookId)
+        }
+        WorkspaceTab(stringResource(R.string.workspace_tab_characters), selected = false, color = muted) {
+            onCharacters(bookId)
+        }
+        WorkspaceTab(stringResource(R.string.workspace_tab_world), selected = false, color = muted) {
+            onWorld(bookId)
+        }
+        WorkspaceTab(stringResource(R.string.workspace_tab_notes), selected = false, color = muted) {
+            onNotes()
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceTab(
+    label: String,
+    selected: Boolean,
+    color: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+        )
+        Spacer(modifier = Modifier.height(5.dp))
+        Box(
+            modifier = Modifier
+                .width(22.dp)
+                .height(2.dp)
+                .background(
+                    color = if (selected) color else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(1.dp),
+                ),
+        )
+    }
+}
+
+@Composable
+private fun ToolbarButton(
+    label: String,
+    description: String,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Text(label, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditorSettingsSheet(
+    prefs: EditorPrefs,
+    onPrefsChange: (EditorPrefs) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.editor_settings),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = stringResource(R.string.editor_settings_font),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                EditorFontFamily.entries.forEach { family ->
+                    FilterChip(
+                        selected = prefs.fontFamily == family,
+                        onClick = { onPrefsChange(prefs.copy(fontFamily = family)) },
+                        label = {
+                            Text(
+                                stringResource(
+                                    when (family) {
+                                        EditorFontFamily.SERIF -> R.string.editor_settings_font_serif
+                                        EditorFontFamily.SANS -> R.string.editor_settings_font_sans
+                                        EditorFontFamily.MONO -> R.string.editor_settings_font_mono
+                                    },
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.editor_settings_font_size, prefs.fontSizeSp.toInt()),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Slider(
+                value = prefs.fontSizeSp,
+                onValueChange = { onPrefsChange(prefs.copy(fontSizeSp = it)) },
+                valueRange = 14f..28f,
+            )
+            Text(
+                text = stringResource(R.string.editor_settings_line_height, prefs.lineHeightSp.toInt()),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Slider(
+                value = prefs.lineHeightSp,
+                onValueChange = { onPrefsChange(prefs.copy(lineHeightSp = it)) },
+                valueRange = 22f..48f,
+            )
+            Text(
+                text = stringResource(R.string.editor_settings_margin, prefs.marginDp),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Slider(
+                value = prefs.marginDp.toFloat(),
+                onValueChange = { onPrefsChange(prefs.copy(marginDp = it.toInt())) },
+                valueRange = 8f..40f,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.editor_settings_typewriter),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = prefs.typewriterScrolling,
+                    onCheckedChange = { onPrefsChange(prefs.copy(typewriterScrolling = it)) },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.editor_settings_focus_highlight),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = prefs.focusHighlight,
+                    onCheckedChange = { onPrefsChange(prefs.copy(focusHighlight = it)) },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.editor_settings_smart_punctuation),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = prefs.smartPunctuation,
+                    onCheckedChange = { onPrefsChange(prefs.copy(smartPunctuation = it)) },
+                )
+            }
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
 }

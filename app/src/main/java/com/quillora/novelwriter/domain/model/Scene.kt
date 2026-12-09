@@ -4,7 +4,11 @@
 package com.quillora.novelwriter.domain.model
 
 enum class SceneStatus {
+    IDEA,
+    OUTLINED,
+    FIRST_DRAFT,
     DRAFT,
+    REVISED,
     POLISHED,
     FINAL,
 }
@@ -26,4 +30,6 @@ data class Scene(
     val goal: String?,
     val conflict: String?,
     val outcome: String?,
+    val boneyard: Boolean = false,
+    val participatingCharacterIds: List<String> = emptyList(),
 )

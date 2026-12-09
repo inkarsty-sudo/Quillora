@@ -7,6 +7,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
@@ -17,4 +19,15 @@ object UserPreferenceKeys {
     val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     val FOCUS_MODE_ENABLED = booleanPreferencesKey("focus_mode_enabled")
     val LAST_WRITING_DATE = stringPreferencesKey("last_writing_date")
+    val EDITOR_FONT_FAMILY = stringPreferencesKey("editor_font_family")
+    val EDITOR_FONT_SIZE = floatPreferencesKey("editor_font_size")
+    val EDITOR_LINE_HEIGHT = floatPreferencesKey("editor_line_height")
+    val EDITOR_MARGIN = intPreferencesKey("editor_margin")
+    val EDITOR_TYPEWRITER = booleanPreferencesKey("editor_typewriter")
+    val EDITOR_FOCUS_HIGHLIGHT = booleanPreferencesKey("editor_focus_highlight")
+    val EDITOR_SMART_PUNCTUATION = booleanPreferencesKey("editor_smart_punctuation")
+    val PIN_LOCK_ENABLED = booleanPreferencesKey("pin_lock_enabled")
+    val PIN_HASH = stringPreferencesKey("pin_hash")
+    val APP_DESIGN = stringPreferencesKey("app_design")
+    val ACCENT_COLOR = intPreferencesKey("accent_color")
 }

@@ -127,7 +127,7 @@ fun AiAssistantScreen(
                             FilterChip(
                                 selected = provider == option,
                                 onClick = { viewModel.setProvider(option) },
-                                label = { Text(option.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                                label = { Text(option.label) },
                             )
                         }
                     }
@@ -161,7 +161,7 @@ fun AiAssistantScreen(
                                 selected = false,
                                 enabled = !streaming,
                                 onClick = { viewModel.runPreset(preset) },
-                                label = { Text(preset.labelRes()) },
+                                label = { Text(stringResource(preset.labelRes())) },
                             )
                         }
                     }
@@ -250,7 +250,7 @@ private fun AiKeysDialog(
                 Text(
                     text = stringResource(
                         R.string.ai_keys_body,
-                        provider.name.lowercase().replaceFirstChar { it.uppercase() },
+                        provider.label,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )

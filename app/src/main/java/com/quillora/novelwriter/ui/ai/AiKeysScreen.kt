@@ -87,14 +87,14 @@ fun AiKeysScreen(
                             keyInput = ""
                             savedFlash = false
                         },
-                        label = { Text(option.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                        label = { Text(option.label) },
                     )
                 }
             }
             Text(
                 text = stringResource(
                     R.string.ai_keys_body,
-                    provider.name.lowercase().replaceFirstChar { it.uppercase() },
+                    provider.label,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )

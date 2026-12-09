@@ -2,4 +2,5 @@
 <paths>
     <files-path name="quillora_files" path="quillora/" />
     <cache-path name="quillora_cache" path="quillora_cache/" />
+    <external-files-path name="quillora_updates" path="updates/" />
 </paths>

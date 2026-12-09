@@ -10,6 +10,7 @@ enum class ResearchType {
     PDF,
     VIDEO,
     FILE,
+    GLOSSARY,
 }
 
 data class ResearchItem(

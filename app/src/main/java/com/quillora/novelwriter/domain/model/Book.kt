@@ -22,4 +22,5 @@ data class Book(
     val status: BookStatus,
     val createdAt: Long,
     val updatedAt: Long,
+    val deadlineAt: Long? = null,
 )

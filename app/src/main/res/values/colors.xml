@@ -4,7 +4,7 @@
     <color name="dark_background">#121212</color>
     <color name="ink">#1A1A1A</color>
     <color name="accent_amber">#C19A5B</color>
-    <color name="ic_launcher_background">#F7F3EB</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <color name="illustration_gray">#C9BFA9</color>
     <color name="illustration_parchment">#EDE5D4</color>
 </resources>

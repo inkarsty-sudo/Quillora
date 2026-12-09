@@ -21,12 +21,13 @@ class MappersTest {
         updatedAt = 123456789L,
         povCharacterId = "char-1",
         locationId = "loc-1",
-        storyDate = 1650000000000L,
+        storyDate = "2022-04-15",
         storyTime = "dusk",
         sceneStatus = SceneStatus.POLISHED,
         goal = "Reach the boat",
         conflict = "The pier collapses",
         outcome = "She barely escapes",
+        participatingCharacterIds = "char-1,char-2",
     )
 
     @Test
@@ -41,6 +42,7 @@ class MappersTest {
         assertEquals(SceneStatus.POLISHED, domain.sceneStatus)
         assertEquals("char-1", domain.povCharacterId)
         assertEquals("dusk", domain.storyTime)
-        assertEquals(1650000000000L, domain.storyDate)
+        assertEquals("2022-04-15", domain.storyDate)
+        assertEquals(listOf("char-1", "char-2"), domain.participatingCharacterIds)
     }
 }

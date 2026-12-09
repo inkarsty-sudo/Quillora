@@ -6,8 +6,8 @@ package com.quillora.novelwriter.core.shortcuts
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.core.app.ShortcutInfoCompat
-import androidx.core.app.ShortcutManagerCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.quillora.novelwriter.R
 

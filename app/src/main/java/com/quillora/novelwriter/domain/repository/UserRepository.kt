@@ -4,6 +4,7 @@
 package com.quillora.novelwriter.domain.repository
 
 import com.quillora.novelwriter.core.theme.AppTheme
+import com.quillora.novelwriter.domain.model.EditorPrefs
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
@@ -15,4 +16,13 @@ interface UserRepository {
     suspend fun setFocusModeEnabled(enabled: Boolean)
     val lastWritingDate: Flow<String?>
     suspend fun setLastWritingDate(date: String)
+    val editorPrefs: Flow<EditorPrefs>
+    suspend fun setEditorPrefs(prefs: EditorPrefs)
+    val pinLockEnabled: Flow<Boolean>
+    val pinHash: Flow<String?>
+    suspend fun setPin(enabled: Boolean, hash: String?)
+    val design: Flow<com.quillora.novelwriter.core.theme.AppDesign>
+    suspend fun setDesign(design: com.quillora.novelwriter.core.theme.AppDesign)
+    val accentColor: Flow<Int?>
+    suspend fun setAccentColor(color: Int?)
 }

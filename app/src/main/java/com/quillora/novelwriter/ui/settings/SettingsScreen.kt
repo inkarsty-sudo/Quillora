@@ -15,25 +15,35 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.lock.LockViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,9 +53,11 @@ fun SettingsScreen(
     onOpenFiles: () -> Unit,
     onOpenAiKeys: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
+    lockViewModel: LockViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val state = uiState
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Scaffold(
         topBar = {
@@ -70,20 +82,18 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_appearance),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.settings_appearance),
                 subtitle = stringResource(R.string.settings_appearance_hint),
                 onClick = onOpenAppearance,
             )
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_data),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.settings_files),
@@ -95,20 +105,108 @@ fun SettingsScreen(
                 subtitle = stringResource(R.string.settings_backup_hint),
                 onClick = onOpenFiles,
             )
-            Text(
+            var pinDialogOpen by remember { mutableStateOf(false) }
+            val lockEnabled by lockViewModel.pinLockEnabled.collectAsStateWithLifecycle()
+            com.quillora.novelwriter.ui.components.SectionLabel(
+                text = stringResource(R.string.settings_section_privacy),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+            )
+            SettingsRow(
+                title = stringResource(R.string.settings_app_lock),
+                subtitle = stringResource(
+                    if (lockEnabled) {
+                        R.string.settings_app_lock_on
+                    } else {
+                        R.string.settings_app_lock_hint
+                    },
+                ),
+                onClick = { pinDialogOpen = true },
+            )
+            if (pinDialogOpen) {
+                var newPin by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { pinDialogOpen = false },
+                    title = { Text(stringResource(R.string.lock_set_pin)) },
+                    text = {
+                        Column {
+                            Text(stringResource(R.string.lock_set_hint))
+                            OutlinedTextField(
+                                value = newPin,
+                                onValueChange = { value ->
+                                    newPin = value.filter { it.isDigit() }.take(8)
+                                },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.NumberPassword,
+                                ),
+                                label = { Text(stringResource(R.string.lock_pin)) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                            )
+                            if (lockEnabled) {
+                                TextButton(
+                                    onClick = {
+                                        lockViewModel.disablePin()
+                                        pinDialogOpen = false
+                                    },
+                                    modifier = Modifier.padding(top = 8.dp),
+                                ) {
+                                    Text(stringResource(R.string.lock_disable))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                if (newPin.length >= 4) {
+                                    lockViewModel.setPin(newPin)
+                                    pinDialogOpen = false
+                                }
+                            },
+                            enabled = newPin.length >= 4,
+                        ) {
+                            Text(stringResource(R.string.save))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { pinDialogOpen = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
+            }
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_ai),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.ai_keys_title),
                 subtitle = stringResource(R.string.settings_keys_hint),
                 onClick = onOpenAiKeys,
             )
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
+                text = stringResource(R.string.update_section),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+            )
+            val updateController = com.quillora.novelwriter.ui.components.rememberUpdateController()
+            SettingsRow(
+                title = stringResource(R.string.update_check_row),
+                subtitle = stringResource(
+                    R.string.update_current,
+                    (state as? SettingsViewModel.UiState.Success)?.versionName ?: "",
+                ),
+                onClick = { updateController.check(context, silentUnlessUpdate = false) },
+            )
+            com.quillora.novelwriter.ui.components.UpdateDialog(
+                controller = updateController,
+                onDismiss = { updateController.dismiss() },
+            )
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_about),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,6 +218,11 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.tagline),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = when (state) {

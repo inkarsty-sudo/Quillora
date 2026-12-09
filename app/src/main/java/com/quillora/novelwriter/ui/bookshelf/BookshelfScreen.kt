@@ -1,5 +1,6 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/bookshelf/BookshelfScreen.kt
-// Main bookshelf: live search, swipe-to-delete with undo, create/edit dialogs, empty states.
+// The library: editorial header, today strip, book cards with cover blocks,
+// swipe-to-delete with undo, live search, create/edit dialogs, empty states.
 
 package com.quillora.novelwriter.ui.bookshelf
 
@@ -8,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +17,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -45,7 +47,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,20 +56,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.EditorialDisplay
+import com.quillora.novelwriter.core.utils.WritingPrompts
 import com.quillora.novelwriter.domain.model.Book
+import com.quillora.novelwriter.ui.components.Hairline
+import com.quillora.novelwriter.ui.components.ProgressRule
+import com.quillora.novelwriter.ui.components.SectionLabel
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookshelfScreen(
     onBookClick: (String) -> Unit,
@@ -84,6 +93,7 @@ fun BookshelfScreen(
     var creatingBook by remember { mutableStateOf(false) }
     val deletedMessage = stringResource(R.string.bookshelf_deleted)
     val undoLabel = stringResource(R.string.bookshelf_undo)
+    val query = (uiState as? BookshelfViewModel.UiState.Success)?.query ?: ""
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -103,57 +113,41 @@ fun BookshelfScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.app_name)) },
-                actions = {
-                    IconButton(onClick = { searchVisible = !searchVisible }) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(R.string.bookshelf_search_cd),
-                        )
-                    }
-                    IconButton(onClick = onOpenAppearance) {
-                        Icon(
-                            imageVector = Icons.Default.Palette,
-                            contentDescription = stringResource(R.string.bookshelf_appearance_cd),
-                        )
-                    }
-                    IconButton(onClick = onOpenFiles) {
-                        Icon(
-                            imageVector = Icons.Outlined.Folder,
-                            contentDescription = stringResource(R.string.bookshelf_files_cd),
-                        )
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.settings_title),
-                        )
-                    }
-                },
+            EditorialHeader(
+                onToggleSearch = { searchVisible = !searchVisible },
+                onOpenAppearance = onOpenAppearance,
+                onOpenFiles = onOpenFiles,
+                onOpenSettings = onOpenSettings,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { creatingBook = true }) {
+            FloatingActionButton(
+                onClick = { creatingBook = true },
+                shape = RoundedCornerShape(14.dp),
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.bookshelf_create_book),
+                    contentDescription = stringResource(R.string.bookshelf_new_book_cd),
                 )
             }
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
-        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+        ) {
             if (searchVisible) {
-                val query = (uiState as? BookshelfViewModel.UiState.Success)?.query ?: ""
                 OutlinedTextField(
                     value = query,
                     onValueChange = viewModel::onQueryChange,
                     label = { Text(stringResource(R.string.bookshelf_search_hint)) },
                     singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
             when (val state = uiState) {
@@ -173,17 +167,23 @@ fun BookshelfScreen(
                     }
                 }
                 is BookshelfViewModel.UiState.Success -> {
+                    TodayStrip(
+                        todayWords = state.todayWords,
+                        goalWords = state.goalWords,
+                        streakDays = state.streakDays,
+                        worksCount = state.books.size,
+                    )
                     if (state.books.isEmpty()) {
                         EmptyState(hasQuery = state.query.isNotBlank())
                     } else {
                         LazyColumn(
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = 8.dp,
+                            contentPadding = PaddingValues(
+                                start = 20.dp,
+                                end = 20.dp,
+                                top = 4.dp,
                                 bottom = 96.dp,
                             ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             items(items = state.books, key = { it.id }) { book ->
@@ -244,7 +244,109 @@ fun BookshelfScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorialHeader(
+    onToggleSearch: () -> Unit,
+    onOpenAppearance: () -> Unit,
+    onOpenFiles: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 10.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.library_title),
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(onClick = onToggleSearch) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.bookshelf_search_cd),
+                )
+            }
+            IconButton(onClick = onOpenAppearance) {
+                Icon(
+                    imageVector = Icons.Default.Palette,
+                    contentDescription = stringResource(R.string.bookshelf_appearance_cd),
+                )
+            }
+            IconButton(onClick = onOpenFiles) {
+                Icon(
+                    imageVector = Icons.Outlined.Folder,
+                    contentDescription = stringResource(R.string.bookshelf_files_cd),
+                )
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.bookshelf_settings_cd),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayStrip(
+    todayWords: Int,
+    goalWords: Int,
+    streakDays: Int,
+    worksCount: Int,
+) {
+    val numberFormat = remember { NumberFormat.getIntegerInstance() }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(text = stringResource(R.string.today_label))
+            Spacer(modifier = Modifier.weight(1f))
+            SectionLabel(
+                text = if (worksCount == 1) {
+                    stringResource(R.string.library_works_one)
+                } else {
+                    stringResource(R.string.library_works_count, worksCount)
+                },
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = numberFormat.format(todayWords),
+                style = EditorialDisplay,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.today_of_goal, numberFormat.format(goalWords)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = if (streakDays > 0) {
+                    stringResource(R.string.streak_days, streakDays)
+                } else {
+                    stringResource(R.string.streak_none)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        ProgressRule(progress = if (goalWords > 0) todayWords.toFloat() / goalWords else 0f)
+    }
+}
+
 @Composable
 private fun SwipeToDeleteBookCard(
     book: Book,
@@ -271,7 +373,7 @@ private fun SwipeToDeleteBookCard(
                     .fillMaxSize()
                     .background(
                         color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(10.dp),
                     )
                     .padding(horizontal = 24.dp),
                 contentAlignment = Alignment.CenterEnd,
@@ -295,64 +397,74 @@ private fun BookCard(
     onEdit: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val dateFormat = remember { SimpleDateFormat("MMM d, yyyy", Locale.getDefault()) }
+    val dateFormat = remember { SimpleDateFormat("MMM d", Locale.getDefault()) }
+    val coverColor = Color(book.coverColor)
+    val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
+    val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(modifier = Modifier.padding(14.dp)) {
             Box(
                 modifier = Modifier
-                    .size(width = 12.dp, height = 56.dp)
-                    .background(Color(book.coverColor), RoundedCornerShape(6.dp)),
-            )
-            Spacer(modifier = Modifier.size(16.dp))
+                    .size(width = 68.dp, height = 96.dp)
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(coverColor, coverColor.copy(alpha = 0.78f)),
+                        ),
+                        shape = RoundedCornerShape(6.dp),
+                    ),
+            ) {
+                Text(
+                    text = initial,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = onCover,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 10.dp, top = 6.dp),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 10.dp, bottom = 10.dp)
+                        .width(28.dp)
+                        .height(2.dp)
+                        .background(onCover.copy(alpha = 0.7f)),
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = book.title,
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (book.author.isNotBlank()) {
                     Text(
                         text = book.author,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall.copy(fontStyle = FontStyle.Italic),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(book.status.labelRes()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    if (book.genre.isNotBlank()) {
-                        Text(
-                            text = book.genre,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        text = stringResource(
+                Spacer(modifier = Modifier.height(10.dp))
+                SectionLabel(
+                    text = listOf(
+                        stringResource(book.status.labelRes()),
+                        book.genre,
+                        stringResource(
                             R.string.bookshelf_updated_at,
                             dateFormat.format(Date(book.updatedAt)),
                         ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    ).filter { it.isNotBlank() }.joinToString("  ·  "),
+                )
             }
             Box {
                 IconButton(onClick = { menuExpanded = true }) {
@@ -383,25 +495,39 @@ private fun EmptyState(hasQuery: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(horizontal = 32.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = stringResource(
-                if (hasQuery) R.string.bookshelf_no_results else R.string.bookshelf_empty_title
-            ),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        if (!hasQuery) {
-            Spacer(modifier = Modifier.height(8.dp))
+        if (hasQuery) {
             Text(
-                text = stringResource(R.string.bookshelf_empty_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(R.string.bookshelf_no_results),
+                style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
+            return
         }
+        SectionLabel(text = stringResource(R.string.prompt_label))
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(WritingPrompts.promptOfTheDay()),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Box(
+            modifier = Modifier
+                .width(56.dp)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.primary),
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Text(
+            text = stringResource(R.string.bookshelf_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }

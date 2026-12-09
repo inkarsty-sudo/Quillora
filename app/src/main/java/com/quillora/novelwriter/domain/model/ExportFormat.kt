@@ -6,6 +6,8 @@ package com.quillora.novelwriter.domain.model
 enum class ExportFormat(val fileExtension: String) {
     TXT("txt"),
     MARKDOWN("md"),
+    HTML("html"),
+    RTF("rtf"),
     DOCX("docx"),
     EPUB("epub"),
     PDF("pdf"),

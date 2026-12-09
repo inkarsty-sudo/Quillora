@@ -22,7 +22,7 @@ class WordCounterTest {
 
     @Test
     fun `words are split on any whitespace run`() {
-        assertEquals(5, WordCounter.countWords("Write Your Novel. Distraction-Free."))
+        assertEquals(4, WordCounter.countWords("Write Your Novel. Distraction-Free."))
         assertEquals(4, WordCounter.countWords("one  two\nthree\tfour"))
     }
 

@@ -1,0 +1,82 @@
+name: Build APK
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build release APK
+        run: set -o pipefail; ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Unit tests
+        run: set -o pipefail; ./gradlew :app:testReleaseUnitTest --no-daemon --console=plain 2>&1 | tee test.log
+
+      - name: Compile instrumented tests
+        run: set -o pipefail; ./gradlew :app:assembleDebugAndroidTest --no-daemon --console=plain 2>&1 | tee androidtest.log
+
+      - name: Show failure log
+        if: failure()
+        run: |
+          {
+            echo "## Gradle failure tail"
+            echo '```'
+            for f in build.log test.log androidtest.log; do
+              [ -f "$f" ] && { echo "== $f =="; tail -n 300 "$f"; }
+            done
+            echo "== junit xml failures =="
+            grep -h -o 'message="[^"]*"' app/build/test-results/*/*.xml 2>/dev/null | head -20
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish failure log to release notes
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo ""
+            echo "<details><summary>CI failure log</summary>"
+            echo ""
+            echo '```'
+            for f in build.log test.log androidtest.log; do
+              [ -f "$f" ] && { echo "== $f =="; tail -n 300 "$f"; }
+            done
+            echo '```'
+            echo "</details>"
+          } > /tmp/tail.txt
+          gh release view v0.0.2-alpha --json body -q .body > /tmp/notes.md
+          cat /tmp/tail.txt >> /tmp/notes.md
+          gh release edit v0.0.2-alpha --notes-file /tmp/notes.md
+
+      - name: Prepare APK name
+        run: |
+          TAG="${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/release/app-release.apk "Quillora-${TAG}.apk"
+
+      - name: Upload APK to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME//\//-}"
+          gh release upload "${GITHUB_REF_NAME}" "Quillora-${TAG}.apk" --clobber
+
+      - name: Upload APK artifact
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: quillora-apk
+          path: Quillora-*.apk

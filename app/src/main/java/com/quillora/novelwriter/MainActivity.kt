@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.core.theme.AppTheme
 import com.quillora.novelwriter.core.theme.QuilloraTheme
 import com.quillora.novelwriter.ui.main.MainViewModel
+import com.quillora.novelwriter.ui.lock.LockGate
 import com.quillora.novelwriter.ui.navigation.QuilloraNavHost
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -34,9 +35,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (com.quillora.novelwriter.core.crash.CrashReporter.showIfPresent(this)) {
+            return
+        }
         enableEdgeToEdge()
-        addOnNewIntentListener { intent -> handleShareIntent(intent) }
-        handleShareIntent(intent)
+        addOnNewIntentListener { intent -> runCatching { handleShareIntent(intent) } }
+        runCatching { handleShareIntent(intent) }
 
         setContent {
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
@@ -48,15 +52,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            val theme = (uiState as? MainViewModel.UiState.Success)?.theme ?: AppTheme.PAPER
-            QuilloraTheme(theme = theme) {
+            val successState = uiState as? MainViewModel.UiState.Success
+            val theme = successState?.theme ?: AppTheme.MIDNIGHT
+            val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
+            val accent = successState?.accentColor
+            QuilloraTheme(theme = theme, design = design, accentColor = accent) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    QuilloraNavHost()
+                    LockGate(content = { QuilloraNavHost() })
                     SnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
+                com.quillora.novelwriter.ui.components.AutoUpdateCheck()
             }
         }
     }
