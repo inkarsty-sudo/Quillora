@@ -19,6 +19,6 @@ enum class AppTheme(
 
     companion object {
         fun fromKey(key: String?): AppTheme =
-            entries.firstOrNull { it.storageKey == key } ?: PAPER
+            entries.firstOrNull { it.storageKey == key } ?: MIDNIGHT
     }
 }

@@ -84,7 +84,7 @@ fun AppearanceScreen(
         }
     }
 
-    val theme = (uiState as? AppearanceViewModel.UiState.Success)?.theme ?: AppTheme.PAPER
+    val theme = (uiState as? AppearanceViewModel.UiState.Success)?.theme ?: AppTheme.MIDNIGHT
     val design = (uiState as? AppearanceViewModel.UiState.Success)?.design
         ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
     val accent = (uiState as? AppearanceViewModel.UiState.Success)?.accentColor
@@ -122,10 +122,9 @@ fun AppearanceScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.design_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             DesignSelector(
                 design = design,
@@ -138,14 +137,17 @@ fun AppearanceScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.accent_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             AccentSelector(
                 accent = accent,
                 onAccentChange = { viewModel.setAccentColor(it) },
+            )
+            com.quillora.novelwriter.ui.components.SectionLabel(
+                text = stringResource(R.string.appearance_theme_title),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             ThemeSelector(
                 selected = theme,
@@ -207,6 +209,7 @@ private fun AccentSelector(
     onAccentChange: (Int?) -> Unit,
 ) {
     val swatches = listOf(
+        0xFF8B5CF6.toInt(),
         0xFF14607F.toInt(),
         0xFF3F51B5.toInt(),
         0xFF7E57C2.toInt(),

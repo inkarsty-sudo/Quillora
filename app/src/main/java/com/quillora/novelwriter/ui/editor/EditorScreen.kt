@@ -93,6 +93,9 @@ fun EditorScreen(
     onBack: () -> Unit,
     onOpenAi: () -> Unit = {},
     onOpenScene: (String) -> Unit = {},
+    onOpenOutline: (String) -> Unit = {},
+    onOpenCharacters: (String) -> Unit = {},
+    onOpenWorld: (String) -> Unit = {},
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -137,6 +140,7 @@ fun EditorScreen(
     Scaffold(
         topBar = {
             if (!focusMode) {
+                androidx.compose.foundation.layout.Column {
                 TopAppBar(
                     title = {
                         val scene = (state as? EditorViewModel.UiState.Success)?.scene
@@ -334,6 +338,14 @@ fun EditorScreen(
                         }
                     },
                 )
+                com.quillora.novelwriter.ui.editor.WorkspaceTabs(
+                    bookId = (state as? EditorViewModel.UiState.Success)?.bookId ?: "",
+                    onOutline = onOpenOutline,
+                    onCharacters = onOpenCharacters,
+                    onWorld = onOpenWorld,
+                    onNotes = { showMetadata = true },
+                )
+                }
             }
         },
     ) { paddingValues ->
@@ -652,6 +664,29 @@ private fun WritingSurface(
     }
 
     Column(modifier = modifier) {
+        if (state.chapterTitle.isNotBlank() || state.scene.title.isNotBlank()) {
+            androidx.compose.foundation.layout.Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+            ) {
+                Text(
+                    text = state.chapterTitle,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = state.scene.title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                com.quillora.novelwriter.ui.components.Hairline()
+            }
+        }
         if (suggestions.isNotEmpty()) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -726,6 +761,8 @@ private fun WritingSurface(
             onRedo = { viewModel.redo() },
             onInsert = { viewModel.insertAtCaret(it) },
             onTab = { viewModel.insertAtCaret("    ") },
+            onBold = { viewModel.wrapSelection("**", "**") },
+            onItalic = { viewModel.wrapSelection("*", "*") },
         )
     }
 }

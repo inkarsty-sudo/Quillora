@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
             }
 
             val successState = uiState as? MainViewModel.UiState.Success
-            val theme = successState?.theme ?: AppTheme.PAPER
+            val theme = successState?.theme ?: AppTheme.MIDNIGHT
             val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
             val accent = successState?.accentColor
             QuilloraTheme(theme = theme, design = design, accentColor = accent) {

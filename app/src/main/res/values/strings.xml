@@ -6,7 +6,7 @@
     <string name="crash_copy">Copy report</string>
     <string name="crash_restart">Restart app</string>
     <string name="crash_copied">Crash report copied to clipboard</string>
-    <string name="tagline">Write Your Novel. Distraction-Free.</string>
+    <string name="tagline">Write. Weave. Wow.</string>
 
     <!-- Themes -->
     <string name="theme_paper">Paper</string>
@@ -584,4 +584,12 @@
     <string name="editor_characters_label">Characters in this scene</string>
     <string name="review_presence">%1$d characters tracked through scene presence</string>
     <string name="review_forgotten">%1$s vanishes around %2$d%% of the book — forgotten?</string>
+    <string name="editor_toolbar_bold">Bold</string>
+    <string name="editor_toolbar_italic">Italic</string>
+    <string name="workspace_tab_editor">Editor</string>
+    <string name="workspace_tab_outline">Outline</string>
+    <string name="workspace_tab_characters">Characters</string>
+    <string name="workspace_tab_world">World</string>
+    <string name="workspace_tab_notes">Notes</string>
+    <string name="appearance_theme_title">Theme</string>
 </resources>

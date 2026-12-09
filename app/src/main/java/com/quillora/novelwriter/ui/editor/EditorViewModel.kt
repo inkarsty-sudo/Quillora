@@ -83,6 +83,8 @@ class EditorViewModel @Inject constructor(
         data object Loading : UiState
         data class Success(
             val scene: Scene,
+            val chapterTitle: String,
+            val bookId: String,
             val text: TextFieldValue,
             val focusMode: Boolean,
             val previewMode: Boolean,
@@ -103,6 +105,8 @@ class EditorViewModel @Inject constructor(
     private val characters = MutableStateFlow<List<Character>>(emptyList())
     private val locations = MutableStateFlow<List<Location>>(emptyList())
     private val bookSceneIds = MutableStateFlow<List<String>>(emptyList())
+    private val chapterTitleState = MutableStateFlow("")
+    private val bookIdState = MutableStateFlow("")
 
     private val sceneFlow = observeSceneUseCase(sceneId)
 
@@ -139,6 +143,8 @@ class EditorViewModel @Inject constructor(
             lastLogTimeMs = System.currentTimeMillis()
             val chapter = observeChapterUseCase(scene.chapterId).first()
             if (chapter != null) {
+                chapterTitleState.value = chapter.title
+                bookIdState.value = chapter.bookId
                 launch {
                     observeCharactersUseCase(chapter.bookId).collect { characters.value = it }
                 }
@@ -161,13 +167,16 @@ class EditorViewModel @Inject constructor(
         combine(characters, locations, observeSnapshotsUseCase(sceneId)) { chars, locs, snaps ->
             Triple(chars, locs, snaps)
         },
-    ) { scene, textInfo, modes, meta ->
+        combine(chapterTitleState, bookIdState) { title, book -> title to book },
+    ) { scene, textInfo, modes, meta, titleInfo ->
         if (scene == null || !textInfo.second) {
             if (scene == null) UiState.Error(R.string.error_generic) as UiState
             else UiState.Loading as UiState
         } else {
             UiState.Success(
                 scene = scene,
+                chapterTitle = titleInfo.first,
+                bookId = titleInfo.second,
                 text = textInfo.first,
                 focusMode = modes.first,
                 previewMode = modes.second,

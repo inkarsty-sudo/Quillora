@@ -124,3 +124,9 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
 - Batch 6 — scene presence (DONE): Scene.participatingCharacterIds (DB v6 migration),
   character chips in the editor metadata sheet, review engine gains presence tracking
   and forgotten-character detection (vanishes before 60% of the book).
+
+- Modern redesign (DONE): Nebula violet-dark theme (MIDNIGHT recolored, now default),
+  violet accent added, "Write. Weave. Wow." tagline, editor workspace tab strip
+  (Editor/Outline/Characters/World/Notes), chapter+scene manuscript header, floating
+  pill toolbar with Markdown bold/italic, settings & appearance pages restyled with
+  editorial section labels.

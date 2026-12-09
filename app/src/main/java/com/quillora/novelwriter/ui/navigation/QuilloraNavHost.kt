@@ -124,6 +124,9 @@ fun QuilloraNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenAi = { navController.navigate(AiAssistantRoute(sceneId = editorSceneId)) },
                 onOpenScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+                onOpenOutline = { bookId -> navController.navigate(BookDetailRoute(bookId = bookId)) },
+                onOpenCharacters = { bookId -> navController.navigate(BibleRoute(bookId = bookId)) },
+                onOpenWorld = { bookId -> navController.navigate(ResearchRoute(bookId = bookId)) },
             )
         }
         composable<AiAssistantRoute> {

@@ -81,20 +81,18 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_appearance),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.settings_appearance),
                 subtitle = stringResource(R.string.settings_appearance_hint),
                 onClick = onOpenAppearance,
             )
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_data),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.settings_files),
@@ -108,10 +106,9 @@ fun SettingsScreen(
             )
             var pinDialogOpen by remember { mutableStateOf(false) }
             val lockEnabled by lockViewModel.pinLockEnabled.collectAsStateWithLifecycle()
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_privacy),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.settings_app_lock),
@@ -180,20 +177,18 @@ fun SettingsScreen(
                     },
                 )
             }
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_ai),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             SettingsRow(
                 title = stringResource(R.string.ai_keys_title),
                 subtitle = stringResource(R.string.settings_keys_hint),
                 onClick = onOpenAiKeys,
             )
-            Text(
+            com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.settings_section_about),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -205,6 +200,11 @@ fun SettingsScreen(
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.tagline),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
                         text = when (state) {
