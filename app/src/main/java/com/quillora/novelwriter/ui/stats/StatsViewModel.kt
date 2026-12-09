@@ -32,7 +32,7 @@ class StatsViewModel @Inject constructor(
     observeBookWordsUseCase: ObserveBookWordsUseCase,
     observeWritingLogsUseCase: ObserveWritingLogsUseCase,
     observeBookScenesUseCase: ObserveBookScenesUseCase,
-    observeBookUseCase: ObserveBookUseCase,
+    private val observeBookUseCase: ObserveBookUseCase,
     private val updateBookUseCase: UpdateBookUseCase,
 ) : ViewModel() {
 

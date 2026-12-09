@@ -515,4 +515,6 @@
     <string name="design_hint_material">Material You uses dynamic colors from your wallpaper (Android 12+).</string>
     <string name="accent_title">Accent color</string>
     <string name="accent_none">Default</string>
+    <string name="export_format_html">HTML</string>
+    <string name="export_format_rtf">RTF</string>
 </resources>

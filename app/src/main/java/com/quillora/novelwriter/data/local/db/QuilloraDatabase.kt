@@ -45,7 +45,7 @@ import com.quillora.novelwriter.data.local.entity.WritingLogEntity
         SceneCommentEntity::class,
         CharacterRelationshipEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)
@@ -106,6 +106,13 @@ abstract class QuilloraDatabase : RoomDatabase() {
                     "CREATE INDEX IF NOT EXISTS `index_character_relationships_toCharacterId` " +
                         "ON `character_relationships` (`toCharacterId`)",
                 )
+            }
+        }
+
+        /** V5 adds the book deadline column. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE books ADD COLUMN deadlineAt INTEGER")
             }
         }
     }

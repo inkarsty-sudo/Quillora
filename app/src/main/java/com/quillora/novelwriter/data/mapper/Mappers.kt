@@ -34,6 +34,7 @@ fun BookEntity.toDomain(): Book = Book(
     status = status,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    deadlineAt = deadlineAt,
 )
 
 fun Book.toEntity(): BookEntity = BookEntity(
@@ -48,6 +49,7 @@ fun Book.toEntity(): BookEntity = BookEntity(
     status = status,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    deadlineAt = deadlineAt,
 )
 
 fun PartEntity.toDomain(): Part = Part(

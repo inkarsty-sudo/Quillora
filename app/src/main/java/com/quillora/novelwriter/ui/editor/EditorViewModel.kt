@@ -4,7 +4,7 @@
 package com.quillora.novelwriter.ui.editor
 
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.TextFieldValue
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -329,7 +329,7 @@ class EditorViewModel @Inject constructor(
      * new scene in the same chapter with the remaining text, ordered right after.
      */
     fun splitSceneAtCursor(onCreated: (String) -> Unit = {}) {
-        val state = _uiState.value as? UiState.Success ?: return
+        val state = uiState.value as? UiState.Success ?: return
         val current = state.scene
         val caret = editorText.value.selection.end.coerceIn(0, editorText.value.text.length)
         val before = editorText.value.text.substring(0, caret)
@@ -355,7 +355,7 @@ class EditorViewModel @Inject constructor(
 
     /** Merges the next scene of the chapter into this one and deletes it. */
     fun mergeWithNext(onDone: () -> Unit = {}) {
-        val state = _uiState.value as? UiState.Success ?: return
+        val state = uiState.value as? UiState.Success ?: return
         val current = state.scene
         viewModelScope.launch {
             saveJob?.cancel()
