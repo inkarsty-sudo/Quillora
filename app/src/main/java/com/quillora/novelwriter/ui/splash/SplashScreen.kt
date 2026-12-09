@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,10 +51,6 @@ fun SplashScreen(
         targetValue = if (entered) 1f else 0f,
         animationSpec = tween(durationMillis = 550),
     )
-    val enterRise by animateFloatAsState(
-        targetValue = if (entered) 0f else 22f,
-        animationSpec = tween(durationMillis = 550),
-    )
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
@@ -71,19 +66,16 @@ fun SplashScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().graphicsLayer {
-            alpha = enterAlpha
-            translationY = enterRise
-        },
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        QuilloraLogo(size = 112.dp)
+        QuilloraLogo(size = 112.dp, alpha = enterAlpha)
         Spacer(modifier = Modifier.height(22.dp))
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = enterAlpha),
         )
         Spacer(modifier = Modifier.height(14.dp))
         OrnamentDivider(modifier = Modifier.width(240.dp))

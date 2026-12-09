@@ -20,10 +20,12 @@ import com.quillora.novelwriter.R
 fun QuilloraLogo(
     size: Dp,
     modifier: Modifier = Modifier,
+    alpha: Float = 1f,
 ) {
     Image(
         painter = painterResource(R.drawable.ic_launcher_fg_sapphire),
         contentDescription = stringResource(R.string.content_description_logo),
+        alpha = alpha,
         modifier = modifier.size(size),
     )
 }
