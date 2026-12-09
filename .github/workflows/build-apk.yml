@@ -29,6 +29,24 @@ jobs:
           tail -n 300 build.log >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish failure log to release notes
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -n 250 build.log > /tmp/tail.txt
+          gh release view v0.0.2-alpha --json body -q .body > /tmp/notes.md
+          {
+            echo ""
+            echo "<details><summary>CI failure log</summary>"
+            echo ""
+            echo '```'
+            cat /tmp/tail.txt
+            echo '```'
+            echo "</details>"
+          } >> /tmp/notes.md
+          gh release edit v0.0.2-alpha --notes-file /tmp/notes.md
+
       - name: Prepare APK name
         run: |
           TAG="${GITHUB_REF_NAME//\//-}"
