@@ -115,3 +115,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   labels, hairline rules, cover-block book cards, today strip (words/goal/streak),
   daily writing prompts, reading-time estimates on scenes, redesigned splash wordmark,
   attractive visitor-facing README.
+
+- Batch 5 — manuscript review (DONE): ContinuityChecker (name extraction, near-duplicate
+  detection via edit distance, single-use flags), ProseAnalyzer (dialogue ratio, filler
+  words, repeated phrases, sentence shape), ReviewScreen + ReviewRoute, pace projection
+  with projected finish date. Catalogue coverage table added to README.

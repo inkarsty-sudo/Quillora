@@ -54,6 +54,9 @@ data object NameGeneratorRoute
 data class StatsRoute(val bookId: String)
 
 @Serializable
+data class ReviewRoute(val bookId: String)
+
+@Serializable
 data class ExportRoute(val bookId: String)
 
 @Serializable

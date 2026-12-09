@@ -24,6 +24,7 @@ import com.quillora.novelwriter.core.navigation.OnboardingRoute
 import com.quillora.novelwriter.core.navigation.PlotGridRoute
 import com.quillora.novelwriter.core.navigation.RelationshipsRoute
 import com.quillora.novelwriter.core.navigation.ResearchRoute
+import com.quillora.novelwriter.core.navigation.ReviewRoute
 import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
 import com.quillora.novelwriter.core.navigation.SplashRoute
@@ -40,6 +41,7 @@ import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
+import com.quillora.novelwriter.ui.review.ReviewScreen
 import com.quillora.novelwriter.ui.plot.PlotGridScreen
 import com.quillora.novelwriter.ui.relationships.RelationshipsScreen
 import com.quillora.novelwriter.ui.search.SearchScreen
@@ -106,6 +108,7 @@ fun QuilloraNavHost(
                 onOpenResearch = { navController.navigate(ResearchRoute(bookId = detailBookId)) },
                 onOpenTimeline = { navController.navigate(TimelineRoute(bookId = detailBookId)) },
                 onOpenStats = { navController.navigate(StatsRoute(bookId = detailBookId)) },
+                onOpenReview = { navController.navigate(ReviewRoute(bookId = detailBookId)) },
                 onOpenExport = { navController.navigate(ExportRoute(bookId = detailBookId)) },
                 onOpenSearch = { navController.navigate(SearchRoute(bookId = detailBookId)) },
                 onOpenPlotGrid = { navController.navigate(PlotGridRoute(bookId = detailBookId)) },
@@ -140,6 +143,9 @@ fun QuilloraNavHost(
         }
         composable<StatsRoute> {
             StatsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<ReviewRoute> {
+            ReviewScreen(onBack = { navController.popBackStack() })
         }
         composable<SearchRoute> {
             SearchScreen(

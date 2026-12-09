@@ -103,6 +103,30 @@ Four unit-test suites (word counting, mappers, book & outline use cases) run in 
 push, alongside a compile check of the instrumented Compose tests. The release APK is signed
 with the repository's alpha keystore (`keystore/quillora-release.p12`).
 
+## Where Quillora stands on the ultimate feature catalogue
+
+Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue. Honest status:
+
+| Catalogue area | Status |
+|---|---|
+| Editor & formatting, focus/typewriter modes | ✅ Built |
+| Books, parts, chapters, scenes, corkboard, templates | ✅ Built |
+| Characters, relationship map, world bible, locations, research | ✅ Built |
+| Plot grid, timeline, structure templates, name generator | ✅ Built |
+| Stats, streaks, heatmap, goals, sprints, daily prompts, reading time | ✅ Built |
+| Compile to TXT/MD/HTML/RTF/DOCX/EPUB/PDF + covers | ✅ Built |
+| Offline-first, PIN lock, backups, share inbox, widgets & tiles | ✅ Built |
+| **Manuscript review: continuity engine, style report, pace projection** | ✅ Built |
+| Multi-language spell check + custom dictionary | ✅ Built |
+| AI assistant (bring-your-own-key, never edits without confirmation) | ✅ Built |
+| Readability & echo-word analytics | ✅ Built |
+| Import of foreign formats, series management, cover designer | 🔶 Partial |
+| Cloud sync, real-time collaboration, beta-reader workflows | ⏭ Skipped — local-first by design |
+| Plugin marketplace, local LLMs, AR maps | ⏭ Skipped — out of scope |
+
+The continuity engine is the quiet superpower: it extracts every name in your manuscript and
+flags near-duplicates (Kael vs. Kaeld) and one-off spellings before your readers do.
+
 ## Not yet on the table
 
 Cloud sync, collaboration, publishing integrations, iOS/desktop ports and a store release are

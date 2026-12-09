@@ -78,6 +78,7 @@ fun BookDetailScreen(
     onOpenResearch: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenReview: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenPlotGrid: () -> Unit,
@@ -191,6 +192,13 @@ fun BookDetailScreen(
                             onClick = {
                                 menuExpanded = false
                                 onOpenNames()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.review_title)) },
+                            onClick = {
+                                menuExpanded = false
+                                onOpenReview()
                             },
                         )
                         DropdownMenuItem(

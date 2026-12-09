@@ -562,4 +562,23 @@
     <string name="prompt_22">Someone spends their whole life preparing for a journey that takes four minutes.</string>
     <string name="prompt_23">A tailor is asked to mend a coat that keeps growing back its old tears.</string>
     <string name="prompt_24">Write the first page of a novel that begins in the middle of an apology.</string>
+    <string name="review_title">Manuscript review</string>
+    <string name="review_scenes_analyzed">%1$d scenes analyzed</string>
+    <string name="review_words">Words</string>
+    <string name="review_dialogue_ratio">Dialogue</string>
+    <string name="review_avg_sentence">Avg sentence</string>
+    <string name="review_continuity">Continuity</string>
+    <string name="review_inconsistency">Possible inconsistency: %1$s / %2$s</string>
+    <string name="review_single_use">%1$s appears once — check the spelling</string>
+    <string name="review_names_in_use">Names in use</string>
+    <string name="review_none_flagged">Nothing flagged — looking sharp.</string>
+    <string name="review_style_section">Phrases &amp; style</string>
+    <string name="review_fillers_row">%1$s · %2$d</string>
+    <string name="review_repeated_phrases">Repeated phrases</string>
+    <string name="review_phrase_row">“%1$s” × %2$d</string>
+    <string name="review_long_sentences">%1$d%% of sentences run past 30 words</string>
+    <string name="review_pace">Pace</string>
+    <string name="review_pace_avg">%1$d words per active day</string>
+    <string name="review_projected">Projected finish: %1$s</string>
+    <string name="review_projected_none">Not enough writing history to project a finish date yet.</string>
 </resources>
