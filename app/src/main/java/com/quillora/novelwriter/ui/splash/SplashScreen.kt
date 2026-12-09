@@ -78,7 +78,12 @@ fun SplashScreen(
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = enterAlpha),
         )
         Spacer(modifier = Modifier.height(14.dp))
-        OrnamentDivider(modifier = Modifier.width(240.dp))
+        Box(
+            modifier = Modifier
+                .width(72.dp)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.primary),
+        )
         Spacer(modifier = Modifier.height(14.dp))
         SectionLabel(text = stringResource(R.string.tagline))
         if (showErrorContinue) {

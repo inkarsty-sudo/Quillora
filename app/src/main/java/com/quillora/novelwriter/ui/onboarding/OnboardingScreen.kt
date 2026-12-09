@@ -129,10 +129,7 @@ fun OnboardingScreen(
                         titleRes = R.string.onboarding_page2_title,
                         bodyRes = R.string.onboarding_page2_body,
                     )
-                    else -> OnboardingThemePage(
-                        theme = theme,
-                        onSelectTheme = viewModel::selectTheme,
-                    )
+                    else -> OnboardingThemePage()
                 }
             }
 
@@ -230,10 +227,7 @@ private fun OnboardingPage(
 }
 
 @Composable
-private fun OnboardingThemePage(
-    theme: AppTheme,
-    onSelectTheme: (AppTheme) -> Unit,
-) {
+private fun OnboardingThemePage() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -262,11 +256,6 @@ private fun OnboardingThemePage(
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(24.dp))
-        ThemeSelector(
-            selected = theme,
-            onSelect = onSelectTheme,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

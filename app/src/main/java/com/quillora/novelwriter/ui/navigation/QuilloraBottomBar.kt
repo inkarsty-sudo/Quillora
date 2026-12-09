@@ -4,10 +4,12 @@
 package com.quillora.novelwriter.ui.navigation
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
@@ -56,8 +58,16 @@ fun QuilloraBottomBar(
         lastSceneId = context.userDataStore.data.first()[UserPreferenceKeys.LAST_SCENE_ID]
     }
 
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 2.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+    ) {
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         tonalElevation = 0.dp,
     ) {
         NavigationBarItem(
@@ -116,5 +126,6 @@ fun QuilloraBottomBar(
             },
             label = { Text(stringResource(R.string.nav_settings)) },
         )
+    }
     }
 }

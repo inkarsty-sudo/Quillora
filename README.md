@@ -55,16 +55,15 @@ with the app; pick yours in **Settings → Appearance → App icon** (or grab th
 | **Focus** | Sprint timer, daily goals, focus mode, quick-settings tiles, home-screen widget, launcher shortcuts |
 | **Keep it safe** | PIN app lock, encrypted-key storage, automatic local backups, share-anything inbox |
 
-Plus: 5 hand-tuned themes, 4 interface designs (Classic · Material You · Liquid Glass · Modern),
-8 accent colors, 2 editorial typefaces (Lora & Inter), multi-pane tablet layout, and an AI writing
-assistant that only exists if you bring your own key.
+Plus: multi-pane tablet layout, 8 switchable app icons, and an AI writing assistant
+that only exists if you bring your own key.
 
-## Designed like a book, not a dashboard
+## Pure Material You
 
-Quillora borrows from the page: serif headlines, brass rules, small-caps kickers, cover blocks in
-your chosen color, and a quiet paper palette that stays out of the way at 2 a.m. Dark ink,
-sepia, midnight and OLED themes are tuned for long sessions — and the whole look re-themes
-instantly, from the editor to the statistics.
+Quillora is dressed head to toe in **Material 3 / Material You** — the same design language as
+Google's own apps. On Android 12+ the whole app takes the colors of your wallpaper, dynamically,
+and follows your system's light and dark style. Expressive shapes, bold type, floating pill
+navigation: it looks like 2026, not like a template.
 
 ## Get it
 
@@ -125,7 +124,8 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 | Editor & formatting, focus/typewriter modes | ✅ Built |
 | Focus sprint timer (15/25/45/60 min) | ✅ Built |
 | Bottom navigation with one-tap "continue writing" | ✅ Built |
-| Editor scene strip + accent selection handles | ✅ Built |
+| Editor scene strip + dynamic-color selection handles | ✅ Built |
+| Material 3 / Material You throughout (dynamic color, expressive shapes) | ✅ Built |
 | Eight app-icon colorways — pick your mark in Appearance | ✅ Built |
 | Books, parts, chapters, scenes, corkboard, templates | ✅ Built |
 | Characters, relationship map, world bible, locations, research | ✅ Built |

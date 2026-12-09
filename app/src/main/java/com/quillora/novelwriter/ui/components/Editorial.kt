@@ -29,8 +29,8 @@ fun SectionLabel(
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

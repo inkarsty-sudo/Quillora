@@ -135,37 +135,28 @@ fun AppearanceScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.design_title),
+                text = stringResource(R.string.material_you_section),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
-            DesignSelector(
-                design = design,
-                onDesignChange = { viewModel.setDesign(it) },
-            )
-            if (design == com.quillora.novelwriter.core.theme.AppDesign.MATERIAL) {
-                Text(
-                    text = stringResource(R.string.design_hint_material),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.accent_title),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
-            )
-            AccentSelector(
-                accent = accent,
-                onAccentChange = { viewModel.setAccentColor(it) },
-            )
-            com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.appearance_theme_title),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
-            )
-            ThemeSelector(
-                selected = theme,
-                onSelect = viewModel::selectTheme,
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-            )
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(R.string.material_you_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.material_you_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             com.quillora.novelwriter.ui.components.SectionLabel(
                 text = stringResource(R.string.app_icon_section),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),

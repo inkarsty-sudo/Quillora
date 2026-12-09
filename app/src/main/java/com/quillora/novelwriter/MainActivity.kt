@@ -57,9 +57,8 @@ class MainActivity : ComponentActivity() {
             val theme = successState?.theme ?: AppTheme.MIDNIGHT
             val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
             val accent = successState?.accentColor
-            QuilloraTheme(theme = theme, design = design, accentColor = accent) {
-                val selectionColor = accent?.let { androidx.compose.ui.graphics.Color(it) }
-                    ?: MaterialTheme.colorScheme.primary
+            QuilloraTheme {
+                val selectionColor = MaterialTheme.colorScheme.primary
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.foundation.text.selection.LocalTextSelectionColors provides
                         androidx.compose.foundation.text.selection.TextSelectionColors(

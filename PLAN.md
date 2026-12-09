@@ -150,3 +150,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   pen-mark Write quick-resume to the last scene, Names, Settings) on top-level destinations;
   editor scene strip (titled chips, prev/next in book order); accent text-selection colors
   app-wide; manuscript placeholder; last-scene memory.
+
+- Batch 11 — Material You everywhere (DONE): exclusive Material 3 / Material You design —
+  dynamic wallpaper colors (Android 12+), Google baseline M3 schemes elsewhere, system
+  light/dark; expressive type scale + shapes; floating pill bottom bar; theme/design/accent
+  pickers removed (onboarding + appearance) in favor of pure Material You.

@@ -27,14 +27,14 @@
     <string name="onboarding_page2_title">Everything in its place</string>
     <string name="onboarding_page2_body">Shape books into parts, chapters and scenes. Keep characters, locations and research in your Story Bible.</string>
     <string name="onboarding_page3_title">Make it yours</string>
-    <string name="onboarding_page3_body">Pick a theme now — you can change it at any time.</string>
+    <string name="onboarding_page3_body">Quillora is pure Material You — it takes the colors of your wallpaper and follows your system style, automatically.</string>
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
 
     <!-- Home -->
     <string name="home_title">Quillora</string>
     <string name="home_hero_title">Your writing studio</string>
     <string name="home_appearance_title">Appearance</string>
-    <string name="home_appearance_body">Choose how Quillora looks while you write. Your choice is applied everywhere instantly.</string>
+    <string name="home_appearance_body">Quillora dresses itself in Material You — dynamic wallpaper colors, light and dark from your system.</string>
     <string name="home_notifications_info">Allow notifications to get daily writing reminders and streak nudges. Everything stays on your device.</string>
     <string name="home_permission_denied">Notifications are off. You can enable them later in system settings.</string>
 
@@ -631,4 +631,7 @@
     <string name="nav_settings">Settings</string>
     <string name="write_cd">Continue writing</string>
     <string name="editor_placeholder">Begin this scene…</string>
+    <string name="material_you_section">Material you</string>
+    <string name="material_you_title">Material You</string>
+    <string name="material_you_body">Quillora is pure Material 3. On Android 12 and newer it takes the colors of your wallpaper; elsewhere it uses Google's Material 3 palette. Light and dark follow your system.</string>
 </resources>
