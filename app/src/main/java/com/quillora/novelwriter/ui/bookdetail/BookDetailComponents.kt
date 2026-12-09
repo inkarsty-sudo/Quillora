@@ -224,7 +224,11 @@ fun SceneRowContent(
             )
             Text(
                 text = stringResource(R.string.bookdetail_words, scene.wordCount) + " · " +
-                    stringResource(scene.sceneStatus.labelRes()),
+                    stringResource(scene.sceneStatus.labelRes()) + " · " +
+                    stringResource(
+                        R.string.read_time_minutes,
+                        com.quillora.novelwriter.core.utils.ReadingTime.minutesFor(scene.wordCount),
+                    ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

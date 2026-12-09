@@ -110,3 +110,8 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
 - Crash-on-open fix: the R8-minified APK crashed at startup (type-safe navigation
   @Serializable route serializers). Minification disabled again; keep rules for
   serialization/navigation/workers staged in proguard-rules.pro for a future retry.
+
+- Editorial redesign (DONE): Lora/Inter editorial type scale, small-caps section
+  labels, hairline rules, cover-block book cards, today strip (words/goal/streak),
+  daily writing prompts, reading-time estimates on scenes, redesigned splash wordmark,
+  attractive visitor-facing README.
