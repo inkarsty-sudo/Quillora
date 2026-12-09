@@ -21,32 +21,42 @@ jobs:
       - name: Build release APK
         run: set -o pipefail; ./gradlew :app:assembleRelease --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
 
+      - name: Unit tests
+        run: set -o pipefail; ./gradlew :app:testReleaseUnitTest --no-daemon --console=plain 2>&1 | tee test.log
+
+      - name: Compile instrumented tests
+        run: set -o pipefail; ./gradlew :app:assembleDebugAndroidTest --no-daemon --console=plain 2>&1 | tee androidtest.log
+
       - name: Show failure log
         if: failure()
         run: |
-          echo "## Gradle failure tail" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          for f in build.log test.log androidtest.log; do
-            [ -f "$f" ] && { echo "== $f =="; tail -n 150 "$f"; }
-          done >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Gradle failure tail"
+            echo '```'
+            for f in build.log test.log androidtest.log; do
+              [ -f "$f" ] && { echo "== $f =="; tail -n 150 "$f"; }
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish failure log to release notes
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tail -n 250 build.log > /tmp/tail.txt
-          gh release view v0.0.2-alpha --json body -q .body > /tmp/notes.md
           {
             echo ""
             echo "<details><summary>CI failure log</summary>"
             echo ""
             echo '```'
-            cat /tmp/tail.txt
+            for f in build.log test.log androidtest.log; do
+              [ -f "$f" ] && { echo "== $f =="; tail -n 120 "$f"; }
+            done
             echo '```'
             echo "</details>"
-          } >> /tmp/notes.md
+          } > /tmp/tail.txt
+          gh release view v0.0.2-alpha --json body -q .body > /tmp/notes.md
+          cat /tmp/tail.txt >> /tmp/notes.md
           gh release edit v0.0.2-alpha --notes-file /tmp/notes.md
 
       - name: Prepare APK name
