@@ -38,6 +38,15 @@ class OutlineUseCasesTest {
 
         override fun observeScene(id: String): Flow<Scene?> = scenes.map { it[id] }
 
+        override fun observeBookScenes(bookId: String): Flow<List<Scene>> =
+            scenes.map { map ->
+                map.values
+                    .filter { scene ->
+                        chapters.value.values.any { it.id == scene.chapterId && it.bookId == bookId }
+                    }
+                    .sortedBy { it.orderIndex }
+            }
+
         override suspend fun getParts(bookId: String): List<Part> =
             parts.value.values.filter { it.bookId == bookId }.sortedBy { it.orderIndex }
 
