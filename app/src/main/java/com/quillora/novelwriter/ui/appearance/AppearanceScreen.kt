@@ -8,19 +8,27 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -75,6 +85,9 @@ fun AppearanceScreen(
     }
 
     val theme = (uiState as? AppearanceViewModel.UiState.Success)?.theme ?: AppTheme.PAPER
+    val design = (uiState as? AppearanceViewModel.UiState.Success)?.design
+        ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
+    val accent = (uiState as? AppearanceViewModel.UiState.Success)?.accentColor
 
     Scaffold(
         topBar = {
@@ -109,6 +122,31 @@ fun AppearanceScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.design_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            DesignSelector(
+                design = design,
+                onDesignChange = { viewModel.setDesign(it) },
+            )
+            if (design == com.quillora.novelwriter.core.theme.AppDesign.MATERIAL) {
+                Text(
+                    text = stringResource(R.string.design_hint_material),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.accent_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            AccentSelector(
+                accent = accent,
+                onAccentChange = { viewModel.setAccentColor(it) },
+            )
             ThemeSelector(
                 selected = theme,
                 onSelect = viewModel::selectTheme,
@@ -144,5 +182,63 @@ private fun NotificationInfoCard(permissionDenied: Boolean) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DesignSelector(
+    design: com.quillora.novelwriter.core.theme.AppDesign,
+    onDesignChange: (com.quillora.novelwriter.core.theme.AppDesign) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        com.quillora.novelwriter.core.theme.AppDesign.entries.forEach { option ->
+            FilterChip(
+                selected = design == option,
+                onClick = { onDesignChange(option) },
+                label = { Text(option.label) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccentSelector(
+    accent: Int?,
+    onAccentChange: (Int?) -> Unit,
+) {
+    val swatches = listOf(
+        0xFF14607F.toInt(),
+        0xFF3F51B5.toInt(),
+        0xFF7E57C2.toInt(),
+        0xFFC2185B.toInt(),
+        0xFFD32F2F.toInt(),
+        0xFFEF6C00.toInt(),
+        0xFFF9A825.toInt(),
+        0xFF2E7D32.toInt(),
+        0xFF00897B.toInt(),
+        0xFF00ACC1.toInt(),
+        0xFF455A64.toInt(),
+        0xFF6D4C41.toInt(),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(vertical = 4.dp),
+        ) {
+            swatches.forEach { color ->
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(color = Color(color))
+                        .clickable { onAccentChange(color) },
+                )
+            }
+        }
+        FilterChip(
+            selected = accent == null,
+            onClick = { onAccentChange(null) },
+            label = { Text(stringResource(R.string.accent_none)) },
+        )
     }
 }

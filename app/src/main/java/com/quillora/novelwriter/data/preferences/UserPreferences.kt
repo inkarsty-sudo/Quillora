@@ -28,4 +28,6 @@ object UserPreferenceKeys {
     val EDITOR_SMART_PUNCTUATION = booleanPreferencesKey("editor_smart_punctuation")
     val PIN_LOCK_ENABLED = booleanPreferencesKey("pin_lock_enabled")
     val PIN_HASH = stringPreferencesKey("pin_hash")
+    val APP_DESIGN = stringPreferencesKey("app_design")
+    val ACCENT_COLOR = intPreferencesKey("accent_color")
 }

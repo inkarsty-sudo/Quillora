@@ -108,6 +108,7 @@ fun EditorScreen(
     var commentAnchor by remember { mutableStateOf<String?>(null) }
     var commentDraft by remember { mutableStateOf("") }
     var showComments by remember { mutableStateOf(false) }
+    var showSpellCheck by remember { mutableStateOf(false) }
 
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { tts.value?.shutdown() }
@@ -321,6 +322,13 @@ fun EditorScreen(
                                 onClick = {
                                     menuOpen = false
                                     showComments = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.spellcheck_title)) },
+                                onClick = {
+                                    menuOpen = false
+                                    showSpellCheck = true
                                 },
                             )
                         }
@@ -592,6 +600,18 @@ fun EditorScreen(
             onPrefsChange = { newPrefs -> viewModel.updateEditorPrefs { newPrefs } },
             onDismiss = { showEditorSettings = false },
         )
+    }
+    if (showSpellCheck) {
+        val spellState = uiState as? EditorViewModel.UiState.Success
+        if (spellState != null) {
+            SpellCheckDialog(
+                text = spellState.text.text,
+                onReplace = { start, end, replacement ->
+                    viewModel.replaceRange(start, end, replacement)
+                },
+                onDismiss = { showSpellCheck = false },
+            )
+        }
     }
 }
 

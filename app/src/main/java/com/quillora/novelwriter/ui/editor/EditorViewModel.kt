@@ -438,6 +438,20 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch { deleteSnapshotUseCase(snapshotId) }
     }
 
+    /** Replaces the [start, end) range of the editor text with [replacement]. */
+    fun replaceRange(start: Int, end: Int, replacement: String) {
+        val current = editorText.value
+        val safeStart = start.coerceIn(0, current.text.length)
+        val safeEnd = end.coerceIn(safeStart, current.text.length)
+        val newText = current.text.replaceRange(safeStart, safeEnd, replacement)
+        onTextChange(
+            TextFieldValue(
+                text = newText,
+                selection = TextRange(safeStart + replacement.length),
+            ),
+        )
+    }
+
     fun replaceAll(find: String, replace: String) {
         if (find.isEmpty()) return
         val current = editorText.value

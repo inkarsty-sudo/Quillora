@@ -49,8 +49,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            val theme = (uiState as? MainViewModel.UiState.Success)?.theme ?: AppTheme.PAPER
-            QuilloraTheme(theme = theme) {
+            val successState = uiState as? MainViewModel.UiState.Success
+            val theme = successState?.theme ?: AppTheme.PAPER
+            val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
+            val accent = successState?.accentColor
+            QuilloraTheme(theme = theme, design = design, accentColor = accent) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LockGate(content = { QuilloraNavHost() })
                     SnackbarHost(

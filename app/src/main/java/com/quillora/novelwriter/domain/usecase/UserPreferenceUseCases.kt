@@ -63,3 +63,29 @@ class SetPinUseCase @Inject constructor(
     suspend operator fun invoke(enabled: Boolean, hash: String?) =
         userRepository.setPin(enabled, hash)
 }
+
+class ObserveAppDesignUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<com.quillora.novelwriter.core.theme.AppDesign> =
+        userRepository.design
+}
+
+class SetAppDesignUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke(design: com.quillora.novelwriter.core.theme.AppDesign) =
+        userRepository.setDesign(design)
+}
+
+class ObserveAccentColorUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    operator fun invoke(): Flow<Int?> = userRepository.accentColor
+}
+
+class SetAccentColorUseCase @Inject constructor(
+    private val userRepository: UserRepository,
+) {
+    suspend operator fun invoke(color: Int?) = userRepository.setAccentColor(color)
+}

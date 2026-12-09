@@ -503,4 +503,16 @@
     <string name="relationships_pick_characters">Pick two characters</string>
     <string name="research_type_glossary">Glossary</string>
     <string name="editor_split_view">Split view</string>
+
+    <!-- Spell check -->
+    <string name="spellcheck_title">Spelling</string>
+    <string name="spellcheck_online">Online (LanguageTool)</string>
+    <string name="spellcheck_run">Check spelling</string>
+    <string name="spellcheck_clean">No issues found</string>
+
+    <!-- Design & accent -->
+    <string name="design_title">Design</string>
+    <string name="design_hint_material">Material You uses dynamic colors from your wallpaper (Android 12+).</string>
+    <string name="accent_title">Accent color</string>
+    <string name="accent_none">Default</string>
 </resources>

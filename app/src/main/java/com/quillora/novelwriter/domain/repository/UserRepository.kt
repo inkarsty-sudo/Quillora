@@ -21,4 +21,8 @@ interface UserRepository {
     val pinLockEnabled: Flow<Boolean>
     val pinHash: Flow<String?>
     suspend fun setPin(enabled: Boolean, hash: String?)
+    val design: Flow<com.quillora.novelwriter.core.theme.AppDesign>
+    suspend fun setDesign(design: com.quillora.novelwriter.core.theme.AppDesign)
+    val accentColor: Flow<Int?>
+    suspend fun setAccentColor(color: Int?)
 }

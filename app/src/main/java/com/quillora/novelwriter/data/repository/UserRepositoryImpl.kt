@@ -127,4 +127,39 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override val design: Flow<com.quillora.novelwriter.core.theme.AppDesign> =
+        context.userDataStore.data.map { preferences ->
+            preferences[UserPreferenceKeys.APP_DESIGN]
+                ?.let { name ->
+                    com.quillora.novelwriter.core.theme.AppDesign.entries
+                        .firstOrNull { it.name == name }
+                }
+                ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
+        }
+
+    override suspend fun setDesign(design: com.quillora.novelwriter.core.theme.AppDesign) {
+        withContext(Dispatchers.IO) {
+            context.userDataStore.edit { preferences ->
+                preferences[UserPreferenceKeys.APP_DESIGN] = design.name
+            }
+        }
+    }
+
+    override val accentColor: Flow<Int?> =
+        context.userDataStore.data.map { preferences ->
+            preferences[UserPreferenceKeys.ACCENT_COLOR]
+        }
+
+    override suspend fun setAccentColor(color: Int?) {
+        withContext(Dispatchers.IO) {
+            context.userDataStore.edit { preferences ->
+                if (color == null) {
+                    preferences.remove(UserPreferenceKeys.ACCENT_COLOR)
+                } else {
+                    preferences[UserPreferenceKeys.ACCENT_COLOR] = color
+                }
+            }
+        }
+    }
 }
