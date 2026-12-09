@@ -106,3 +106,7 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   BookUseCases, OutlineUseCases — 12 tests), instrumented tests compile-checked in
   CI (3 files), CI failure logs auto-published to release notes, and the release
   APK is R8-minified (8.6 MB, `-ignorewarnings` for POI's optional classes).
+
+- Crash-on-open fix: the R8-minified APK crashed at startup (type-safe navigation
+  @Serializable route serializers). Minification disabled again; keep rules for
+  serialization/navigation/workers staged in proguard-rules.pro for a future retry.

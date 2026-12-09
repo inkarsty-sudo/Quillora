@@ -60,7 +60,8 @@ All ten phases are complete. Current release: **v0.0.1-alpha** (pre-release).
 
 - **v0.0.2-alpha** (pre-release): full feature set (Batches 1–3) + multi-language spell
   check + design systems + **installable APK** (CI-built, release-keystore signed,
-  R8-minified 8.6 MB) — CI runs the unit tests and compiles the instrumented tests
+  unminified ~25 MB — minification deferred after the R8 build crashed on open) —
+  CI runs the unit tests and compiles the instrumented tests
   on every push — https://github.com/inkarsty-sudo/Quillora/releases/tag/v0.0.2-alpha
 
 - **v0.0.1-alpha** — first alpha: the complete feature set above. Build the APK with
