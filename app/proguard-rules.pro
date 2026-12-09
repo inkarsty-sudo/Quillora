@@ -40,3 +40,8 @@
 -dontwarn org.conscrypt.**
 
 # EncryptedSharedPreferences (Security-Crypto) keeps its own consumer rules.
+
+# R8 reports the missing optional classes above even under -dontwarn, so silence
+# all such warnings and let R8 continue with best-effort shrinking. The classes
+# in question are annotation/SPI/AWT types never reflectively loaded at runtime.
+-ignorewarnings

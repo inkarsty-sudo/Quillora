@@ -35,11 +35,12 @@ android {
 
     buildTypes {
         release {
-            // Minification is off for the alpha: POI/log4j/tink reference non-Android
-            // classes (bnd, osgi, java.awt, errorprone) that R8 rejects even with
-            // -dontwarn. ProGuard rules are kept in proguard-rules.pro for a future
-            // minified build.
-            isMinifyEnabled = false
+            // R8 minification with -ignorewarnings in proguard-rules.pro: POI/log4j/
+            // tink reference non-Android optional classes (bnd, osgi, java.awt,
+            // errorprone) that R8 reports even under -dontwarn; the warnings are
+            // silenced and R8 shrinks on a best-effort basis.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
