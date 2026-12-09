@@ -104,6 +104,10 @@ fun SceneEntity.toDomain(): Scene = Scene(
     conflict = conflict,
     outcome = outcome,
     boneyard = boneyard,
+    participatingCharacterIds = participatingCharacterIds
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() },
 )
 
 fun Scene.toEntity(): SceneEntity = SceneEntity(
@@ -124,6 +128,7 @@ fun Scene.toEntity(): SceneEntity = SceneEntity(
     conflict = conflict,
     outcome = outcome,
     boneyard = boneyard,
+    participatingCharacterIds = participatingCharacterIds.joinToString(","),
 )
 
 fun CharacterEntity.toDomain(): Character = Character(

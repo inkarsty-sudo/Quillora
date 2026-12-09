@@ -581,4 +581,7 @@
     <string name="review_pace_avg">%1$d words per active day</string>
     <string name="review_projected">Projected finish: %1$s</string>
     <string name="review_projected_none">Not enough writing history to project a finish date yet.</string>
+    <string name="editor_characters_label">Characters in this scene</string>
+    <string name="review_presence">%1$d characters tracked through scene presence</string>
+    <string name="review_forgotten">%1$s vanishes around %2$d%% of the book — forgotten?</string>
 </resources>

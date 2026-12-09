@@ -45,7 +45,7 @@ import com.quillora.novelwriter.data.local.entity.WritingLogEntity
         SceneCommentEntity::class,
         CharacterRelationshipEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)
@@ -113,6 +113,15 @@ abstract class QuilloraDatabase : RoomDatabase() {
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE books ADD COLUMN deadlineAt INTEGER")
+            }
+        }
+
+        /** V6 adds the scene character-participation list. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE scenes ADD COLUMN participatingCharacterIds TEXT NOT NULL DEFAULT ''",
+                )
             }
         }
     }

@@ -36,6 +36,7 @@ object DatabaseModule {
                 QuilloraDatabase.MIGRATION_2_3,
                 QuilloraDatabase.MIGRATION_3_4,
                 QuilloraDatabase.MIGRATION_4_5,
+                QuilloraDatabase.MIGRATION_5_6,
             )
             .build()
 

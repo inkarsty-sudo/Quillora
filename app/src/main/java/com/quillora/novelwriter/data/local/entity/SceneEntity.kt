@@ -52,4 +52,5 @@ data class SceneEntity(
     val conflict: String?,
     val outcome: String?,
     val boneyard: Boolean = false,
+    val participatingCharacterIds: String = "",
 )

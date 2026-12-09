@@ -120,3 +120,7 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   detection via edit distance, single-use flags), ProseAnalyzer (dialogue ratio, filler
   words, repeated phrases, sentence shape), ReviewScreen + ReviewRoute, pace projection
   with projected finish date. Catalogue coverage table added to README.
+
+- Batch 6 — scene presence (DONE): Scene.participatingCharacterIds (DB v6 migration),
+  character chips in the editor metadata sheet, review engine gains presence tracking
+  and forgotten-character detection (vanishes before 60% of the book).

@@ -12,6 +12,7 @@ import com.quillora.novelwriter.core.utils.ContinuityChecker
 import com.quillora.novelwriter.core.utils.ProseAnalyzer
 import com.quillora.novelwriter.domain.usecase.ObserveBookScenesUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveBookUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveWritingLogsUseCase
 import com.quillora.novelwriter.core.navigation.ReviewRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +31,7 @@ class ReviewViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeBookUseCase: ObserveBookUseCase,
     observeBookScenesUseCase: ObserveBookScenesUseCase,
+    observeCharactersUseCase: ObserveCharactersUseCase,
     observeWritingLogsUseCase: ObserveWritingLogsUseCase,
 ) : ViewModel() {
 
@@ -43,6 +45,8 @@ class ReviewViewModel @Inject constructor(
             val continuity: ContinuityChecker.Report,
             val avgPerActiveDay: Int,
             val projectedFinish: String?,
+            val presenceCount: Int,
+            val forgotten: List<Pair<String, Int>>,
         ) : UiState
         data class Error(val messageRes: Int) : UiState
     }
@@ -51,7 +55,8 @@ class ReviewViewModel @Inject constructor(
         observeBookUseCase(bookId),
         observeBookScenesUseCase(bookId),
         observeWritingLogsUseCase(),
-    ) { book, scenes, logs ->
+        observeCharactersUseCase(bookId),
+    ) { book, scenes, logs, characters ->
         val fullText = scenes.joinToString("\n") { it.title + "\n" + it.content }
         val sceneIds = scenes.map { it.id }.toSet()
         val wordsByDate = logs.filter { it.sceneId in sceneIds }
@@ -73,12 +78,34 @@ class ReviewViewModel @Inject constructor(
         } else {
             null
         }
+        val appearances = HashMap<String, MutableList<Int>>()
+        scenes.forEachIndexed { index, scene ->
+            scene.participatingCharacterIds.forEach { characterId ->
+                appearances.getOrPut(characterId) { mutableListOf() }.add(index)
+            }
+        }
+        val lastIndex = maxOf(1, scenes.size - 1)
+        val forgotten = appearances.entries
+            .filter { it.value.size >= 2 }
+            .mapNotNull { (characterId, indexes) ->
+                val name = characters.firstOrNull { it.id == characterId }?.name
+                    ?: return@mapNotNull null
+                val lastPercent = (indexes.last() * 100) / lastIndex
+                if (scenes.size >= 8 && lastPercent < 60) {
+                    name to lastPercent
+                } else {
+                    null
+                }
+            }
+            .sortedBy { it.second }
         UiState.Success(
             sceneCount = scenes.size,
             prose = ProseAnalyzer.analyze(fullText),
             continuity = ContinuityChecker.analyze(fullText),
             avgPerActiveDay = avgPerActiveDay,
             projectedFinish = projectedFinish,
+            presenceCount = appearances.keys.size,
+            forgotten = forgotten,
         ) as UiState
     }
         .catch { emit(UiState.Error(R.string.error_generic)) }

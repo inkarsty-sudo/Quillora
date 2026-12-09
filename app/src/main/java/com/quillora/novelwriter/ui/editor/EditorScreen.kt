@@ -458,10 +458,14 @@ fun EditorScreen(
                 conflict = success.scene.conflict,
                 outcome = success.scene.outcome,
                 characters = success.characters,
+                participatingCharacterIds = success.scene.participatingCharacterIds,
                 locationNames = success.locations.map { it.id to it.name },
                 onDismiss = { showMetadata = false },
                 onTitleChange = { title -> viewModel.updateMetadata { it.copy(title = title) } },
                 onPovChange = { id -> viewModel.updateMetadata { it.copy(povCharacterId = id) } },
+                onParticipationChange = { ids ->
+                    viewModel.updateMetadata { it.copy(participatingCharacterIds = ids) }
+                },
                 onLocationChange = { id -> viewModel.updateMetadata { it.copy(locationId = id) } },
                 onStoryDateChange = { date -> viewModel.updateMetadata { it.copy(storyDate = date) } },
                 onStatusChange = { status -> viewModel.updateMetadata { it.copy(sceneStatus = status) } },

@@ -176,10 +176,12 @@ fun MetadataSheet(
     outcome: String?,
     notes: String,
     characters: List<Character>,
+    participatingCharacterIds: List<String>,
     locationNames: List<Pair<String, String>>,
     onDismiss: () -> Unit,
     onTitleChange: (String) -> Unit,
     onPovChange: (String?) -> Unit,
+    onParticipationChange: (List<String>) -> Unit,
     onLocationChange: (String?) -> Unit,
     onStoryDateChange: (String?) -> Unit,
     onStatusChange: (SceneStatus) -> Unit,
@@ -225,6 +227,31 @@ fun MetadataSheet(
                     FilterChip(
                         selected = povCharacterId == character.id,
                         onClick = { onPovChange(character.id) },
+                        label = { Text(character.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.editor_characters_label),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            ) {
+                characters.forEach { character ->
+                    val selected = character.id in participatingCharacterIds
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            onParticipationChange(
+                                if (selected) {
+                                    participatingCharacterIds - character.id
+                                } else {
+                                    participatingCharacterIds + character.id
+                                }
+                            )
+                        },
                         label = { Text(character.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }

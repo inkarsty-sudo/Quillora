@@ -27,6 +27,7 @@ class MappersTest {
         goal = "Reach the boat",
         conflict = "The pier collapses",
         outcome = "She barely escapes",
+        participatingCharacterIds = "char-1,char-2",
     )
 
     @Test
@@ -42,5 +43,6 @@ class MappersTest {
         assertEquals("char-1", domain.povCharacterId)
         assertEquals("dusk", domain.storyTime)
         assertEquals("2022-04-15", domain.storyDate)
+        assertEquals(listOf("char-1", "char-2"), domain.participatingCharacterIds)
     }
 }

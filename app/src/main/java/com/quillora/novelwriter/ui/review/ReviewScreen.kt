@@ -160,6 +160,22 @@ fun ReviewScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        if (state.presenceCount > 0) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = stringResource(R.string.review_presence, state.presenceCount),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        state.forgotten.forEach { (name, percent) ->
+                            Text(
+                                text = stringResource(R.string.review_forgotten, name, percent),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(vertical = 2.dp),
+                            )
+                        }
                     }
                     item { Spacer(modifier = Modifier.height(10.dp)) }
                     item { Hairline() }

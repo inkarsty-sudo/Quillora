@@ -116,7 +116,8 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 | Stats, streaks, heatmap, goals, sprints, daily prompts, reading time | ✅ Built |
 | Compile to TXT/MD/HTML/RTF/DOCX/EPUB/PDF + covers | ✅ Built |
 | Offline-first, PIN lock, backups, share inbox, widgets & tiles | ✅ Built |
-| **Manuscript review: continuity engine, style report, pace projection** | ✅ Built |
+| **Manuscript review: continuity engine, style report, pace projection, forgotten-character detection** | ✅ Built |
+| Scene-level character presence tracking | ✅ Built |
 | Multi-language spell check + custom dictionary | ✅ Built |
 | AI assistant (bring-your-own-key, never edits without confirmation) | ✅ Built |
 | Readability & echo-word analytics | ✅ Built |

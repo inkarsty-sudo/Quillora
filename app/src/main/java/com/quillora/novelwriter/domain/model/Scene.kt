@@ -31,4 +31,5 @@ data class Scene(
     val conflict: String?,
     val outcome: String?,
     val boneyard: Boolean = false,
+    val participatingCharacterIds: List<String> = emptyList(),
 )
