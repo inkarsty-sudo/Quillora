@@ -651,4 +651,14 @@
     <string name="binder_ai">Writing partner</string>
     <string name="binder_sprint">Focus sprint</string>
     <string name="resume_writing">Continue writing</string>
+    <string name="selection_enhance">Enhance</string>
+    <string name="selection_title">Selected text</string>
+    <string name="selection_polish">Polish the wording</string>
+    <string name="selection_shorten">Make it shorter</string>
+    <string name="selection_expand">Add detail</string>
+    <string name="selection_spell">Fix spelling &amp; grammar</string>
+    <string name="selection_replace">Replace selection</string>
+    <string name="selection_cancel">Keep original</string>
+    <string name="selection_ai_no_key">Add an AI key in the Writing partner first</string>
+    <string name="selection_ai_error">The AI request failed. Check your key and connection.</string>
 </resources>

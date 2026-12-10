@@ -86,7 +86,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.width
 import com.quillora.novelwriter.R
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Surface
+import com.quillora.novelwriter.core.theme.WaveLoader
+import com.quillora.novelwriter.core.theme.waveBarShape
 import kotlinx.coroutines.launch
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
@@ -151,6 +162,8 @@ fun EditorScreen(
     )
     val drawerScope = androidx.compose.runtime.rememberCoroutineScope()
     val successState = state as? EditorViewModel.UiState.Success
+    val hasSelection = successState?.text?.selection?.let { !it.collapsed } == true
+    var showSelectionSheet by remember { mutableStateOf(false) }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !focusMode,
@@ -190,8 +203,16 @@ fun EditorScreen(
     Scaffold(
         topBar = {
             if (!focusMode) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = waveBarShape(),
+                ) {
                 androidx.compose.foundation.layout.Column {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    ),
                     title = {
                         val scene = (state as? EditorViewModel.UiState.Success)?.scene
                         Text(text = scene?.title ?: "", maxLines = 1)
@@ -408,8 +429,27 @@ fun EditorScreen(
                     },
                 )
                 }
+                }
             }
         },
+            floatingActionButton = {
+                AnimatedVisibility(
+                    visible = hasSelection,
+                    enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                    exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                ) {
+                    ExtendedFloatingActionButton(
+                        onClick = { showSelectionSheet = true },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.AutoFixHigh,
+                                contentDescription = null,
+                            )
+                        },
+                        text = { Text(stringResource(R.string.selection_enhance)) },
+                    )
+                }
+            },
     ) { paddingValues ->
         when (state) {
             EditorViewModel.UiState.Loading -> {
@@ -417,7 +457,11 @@ fun EditorScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    WaveLoader(
+                        modifier = Modifier
+                            .width(96.dp)
+                            .height(32.dp),
+                    )
                 }
             }
             is EditorViewModel.UiState.Error -> {
@@ -684,6 +728,48 @@ fun EditorScreen(
             onDismiss = { showEditorSettings = false },
         )
     }
+    }
+    if (showSelectionSheet) {
+        val sheetState = state as? EditorViewModel.UiState.Success
+        val sheetSelection = sheetState?.text?.selection
+        val sheetText = if (
+            sheetState != null && sheetSelection != null && !sheetSelection.collapsed
+        ) {
+            sheetState.text.text.substring(sheetSelection.min, sheetSelection.max)
+        } else {
+            ""
+        }
+        SelectionSheet(
+            selectionText = sheetText,
+            aiState = viewModel.aiEditState.collectAsStateWithLifecycle().value,
+            onPolish = {
+                viewModel.aiModifySelection(
+                    "Polish the wording while preserving meaning, voice and tense.",
+                )
+            },
+            onShorten = {
+                viewModel.aiModifySelection(
+                    "Make the text shorter and tighter without losing key details.",
+                )
+            },
+            onExpand = {
+                viewModel.aiModifySelection(
+                    "Expand the text with concrete sensory detail, keeping the voice.",
+                )
+            },
+            onSpellFix = {
+                showSelectionSheet = false
+                showSpellCheck = true
+            },
+            onReplace = {
+                viewModel.applyAiEdit()
+                showSelectionSheet = false
+            },
+            onDismissRequest = {
+                viewModel.dismissAiEdit()
+                showSelectionSheet = false
+            },
+        )
     }
     if (showSpellCheck) {
         val spellState = uiState as? EditorViewModel.UiState.Success

@@ -63,6 +63,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.Location
 import java.io.File
@@ -131,7 +132,7 @@ fun BibleScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 }
                 is BibleViewModel.UiState.Error -> {

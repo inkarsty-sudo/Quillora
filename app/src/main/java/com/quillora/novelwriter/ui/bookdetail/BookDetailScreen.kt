@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.ChapterStatus
 import com.quillora.novelwriter.domain.model.Part
 import com.quillora.novelwriter.domain.model.Scene
@@ -226,7 +227,7 @@ fun BookDetailScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    WaveLoader()
                 }
             }
             is BookDetailViewModel.UiState.Error -> {

@@ -7,11 +7,13 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.utils.WordCounter
+import com.quillora.novelwriter.domain.model.AiProvider
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.Chapter
 import com.quillora.novelwriter.domain.model.EditorPrefs
@@ -26,6 +28,7 @@ import com.quillora.novelwriter.domain.usecase.DeleteSceneCommentUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneCommentsUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSceneUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.GetAiKeyUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChaptersUseCase
 import com.quillora.novelwriter.domain.usecase.ObservePartsUseCase
@@ -41,6 +44,7 @@ import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
 import com.quillora.novelwriter.domain.usecase.SetEditorPrefsUseCase
+import com.quillora.novelwriter.domain.usecase.StreamAiCompletionUseCase
 import com.quillora.novelwriter.domain.usecase.UpdateSceneUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -81,6 +85,8 @@ class EditorViewModel @Inject constructor(
     private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
     private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
     private val logWritingSessionUseCase: LogWritingSessionUseCase,
+    private val getAiKeyUseCase: GetAiKeyUseCase,
+    private val streamAiCompletionUseCase: StreamAiCompletionUseCase,
 ) : ViewModel() {
 
     val sceneId: String = savedStateHandle.toRoute<EditorRoute>().sceneId
@@ -538,7 +544,84 @@ class EditorViewModel @Inject constructor(
         return characters.value.filter { it.name.lowercase().startsWith(query) }
     }
 
+    // ============ Selection AI editing ============
+
+    sealed interface AiEditState {
+        data object Idle : AiEditState
+        data class Working(val text: String) : AiEditState
+        data class Done(val text: String) : AiEditState
+        data class Failed(@StringRes val messageRes: Int) : AiEditState
+    }
+
+    val aiEditState: MutableStateFlow<AiEditState> = MutableStateFlow(AiEditState.Idle)
+    private var aiJob: Job? = null
+
+    /** Runs an AI instruction over the current selection and streams the result. */
+    fun aiModifySelection(instruction: String) {
+        val success = uiState.value as? UiState.Success ?: return
+        val selection = success.text.selection
+        if (selection.collapsed) return
+        val selected = success.text.text.substring(selection.min, selection.max)
+        aiJob?.cancel()
+        aiJob = viewModelScope.launch {
+            aiEditState.value = AiEditState.Working("")
+            var provider: AiProvider? = null
+            var key: String? = null
+            for (candidate in AiProvider.entries) {
+                val found = getAiKeyUseCase(candidate)
+                if (!found.isNullOrBlank()) {
+                    provider = candidate
+                    key = found
+                    break
+                }
+            }
+            if (provider == null || key.isNullOrBlank()) {
+                aiEditState.value = AiEditState.Failed(R.string.selection_ai_no_key)
+                return@launch
+            }
+            try {
+                val buffer = StringBuilder()
+                streamAiCompletionUseCase(
+                    provider = provider,
+                    apiKey = key,
+                    baseUrl = provider.defaultBaseUrl,
+                    model = provider.defaultModel,
+                    systemPrompt = SELECTION_SYSTEM_PROMPT,
+                    userPrompt = instruction + "\n\nText:\n" + selected,
+                ).collect { delta ->
+                    buffer.append(delta)
+                    aiEditState.value = AiEditState.Working(buffer.toString())
+                }
+                aiEditState.value = AiEditState.Done(buffer.toString().trim())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aiEditState.value = AiEditState.Failed(R.string.selection_ai_error)
+            }
+        }
+    }
+
+    /** Swaps the selection for the finished AI result. */
+    fun applyAiEdit() {
+        val done = aiEditState.value as? AiEditState.Done ?: return
+        val success = uiState.value as? UiState.Success ?: return
+        val selection = success.text.selection
+        if (selection.collapsed) return
+        replaceRange(selection.min, selection.max, done.text)
+        aiEditState.value = AiEditState.Idle
+    }
+
+    fun dismissAiEdit() {
+        aiJob?.cancel()
+        aiJob = null
+        aiEditState.value = AiEditState.Idle
+    }
+
     companion object {
+        const val SELECTION_SYSTEM_PROMPT =
+            "You are a line editor for fiction. Rewrite or adapt the text exactly as " +
+                "instructed. Return ONLY the resulting text, with no quotes, notes or " +
+                "commentary."
         const val AUTOSAVE_DEBOUNCE_MS = 2_000L
         const val MAX_UNDO_STEPS = 100
     }

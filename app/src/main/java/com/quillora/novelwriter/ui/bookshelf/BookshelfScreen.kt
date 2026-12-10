@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
 import kotlinx.coroutines.flow.first
@@ -171,7 +172,7 @@ fun BookshelfScreen(
             when (val state = uiState) {
                 BookshelfViewModel.UiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 }
                 is BookshelfViewModel.UiState.Error -> {

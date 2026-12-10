@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.core.update.UpdateChecker
 import com.quillora.novelwriter.core.update.UpdateInstaller
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +121,7 @@ fun UpdateDialog(controller: UpdateController, onDismiss: () -> Unit) {
                     Column {
                         Text(stringResource(R.string.update_checking))
                         Spacer(modifier = Modifier.height(12.dp))
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 },
                 confirmButton = {},
@@ -175,7 +176,7 @@ fun UpdateDialog(controller: UpdateController, onDismiss: () -> Unit) {
                     Column {
                         Text(stringResource(R.string.update_downloading))
                         Spacer(modifier = Modifier.height(12.dp))
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 },
                 confirmButton = {},

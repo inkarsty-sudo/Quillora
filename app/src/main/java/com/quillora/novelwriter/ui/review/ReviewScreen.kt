@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.core.theme.EditorialDisplay
 import com.quillora.novelwriter.ui.components.Hairline
 import com.quillora.novelwriter.ui.components.SectionLabel
@@ -70,7 +71,7 @@ fun ReviewScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    WaveLoader()
                 }
             }
             is ReviewViewModel.UiState.Error -> {

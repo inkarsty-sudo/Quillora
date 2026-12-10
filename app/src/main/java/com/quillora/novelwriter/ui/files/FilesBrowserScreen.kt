@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.FileCategory
 import com.quillora.novelwriter.domain.model.FileEntry
 import java.text.SimpleDateFormat
@@ -125,7 +126,7 @@ fun FilesBrowserScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    WaveLoader()
                 }
             }
             is FilesBrowserViewModel.UiState.Error -> {
