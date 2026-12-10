@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -63,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -75,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.MaterialBackdrop
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
@@ -143,7 +146,7 @@ fun BookshelfScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { creatingBook = true },
-                shape = RoundedCornerShape(14.dp),
+                shape = CircleShape,
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
@@ -164,7 +167,7 @@ fun BookshelfScreen(
                     onValueChange = viewModel::onQueryChange,
                     label = { Text(stringResource(R.string.bookshelf_search_hint)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 8.dp),
@@ -207,11 +210,21 @@ fun BookshelfScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(14.dp),
                             ) {
-                                Image(
-                                    painter = painterResource(R.drawable.ic_launcher_fg_sapphire),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .background(
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            shape = com.quillora.novelwriter.core.theme.teardropShape(),
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_launcher_fg_sapphire),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
                                     text = stringResource(R.string.resume_writing),
@@ -319,7 +332,9 @@ private fun EditorialHeader(
     onOpenSettings: () -> Unit,
     onOpenSearchAll: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        MaterialBackdrop(modifier = Modifier.fillMaxWidth().height(168.dp))
+        Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -363,6 +378,7 @@ private fun EditorialHeader(
                 )
             }
         }
+    }
     }
 }
 
@@ -435,6 +451,7 @@ private fun CarouselBookCard(
     val pressed by interactionSource.collectIsPressedAsState()
     Surface(
         shape = MaterialTheme.shapes.large,
+        shadowElevation = 2.dp,
         color = if (pressed) {
             MaterialTheme.colorScheme.surfaceContainer
         } else {
@@ -452,7 +469,9 @@ private fun CarouselBookCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(156.dp)
+                    .height(168.dp)
+                    .padding(10.dp)
+                    .clip(com.quillora.novelwriter.core.theme.squircleShape())
                     .background(
                         brush = Brush.linearGradient(
                             colors = listOf(coverColor, coverColor.copy(alpha = 0.72f)),
@@ -528,7 +547,7 @@ private fun SwipeToDeleteBookCard(
                     .fillMaxSize()
                     .background(
                         color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                     )
                     .padding(horizontal = 24.dp),
                 contentAlignment = Alignment.CenterEnd,
@@ -560,7 +579,7 @@ private fun BookCard(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = CircleShape,
         color = if (pressed) {
             MaterialTheme.colorScheme.surfaceContainer
         } else {

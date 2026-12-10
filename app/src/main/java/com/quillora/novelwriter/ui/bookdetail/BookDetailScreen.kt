@@ -587,14 +587,18 @@ private fun BookEmptyState(
     onAddPart: () -> Unit,
     onAddChapter: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .padding(horizontal = 36.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        com.quillora.novelwriter.ui.components.MaterialBackdrop(
+            modifier = Modifier.fillMaxSize(),
+            intensity = 0.12f,
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
         com.quillora.novelwriter.ui.components.OrnamentDivider()
         Spacer(modifier = Modifier.height(18.dp))
         Text(
@@ -616,6 +620,7 @@ private fun BookEmptyState(
         Spacer(modifier = Modifier.height(6.dp))
         TextButton(onClick = onAddPart) {
             Text(stringResource(R.string.bookdetail_new_part))
+        }
         }
     }
 }

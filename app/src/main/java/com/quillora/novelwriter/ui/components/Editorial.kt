@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
@@ -67,14 +68,14 @@ fun ProgressRule(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(3.dp)
-            .background(trackColor, RoundedCornerShape(2.dp)),
+            .height(4.dp)
+            .background(trackColor, CircleShape),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(clamped)
-                .background(fillColor, RoundedCornerShape(2.dp)),
+                .background(fillColor, CircleShape),
         )
     }
 }

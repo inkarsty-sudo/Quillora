@@ -67,6 +67,8 @@ fun SplashScreen(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
+    com.quillora.novelwriter.ui.components.MaterialBackdrop(modifier = Modifier.fillMaxSize())
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -97,5 +99,6 @@ fun SplashScreen(
                 )
             }
         }
+    }
     }
 }
