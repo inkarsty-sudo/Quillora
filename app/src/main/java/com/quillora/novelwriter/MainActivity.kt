@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import kotlinx.coroutines.flow.first
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,9 @@ class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
 
+    @javax.inject.Inject
+    lateinit var observeOnboardingUseCase: com.quillora.novelwriter.domain.usecase.ObserveOnboardingUseCase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (com.quillora.novelwriter.core.crash.CrashReporter.showIfPresent(this)) {
@@ -42,6 +46,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         addOnNewIntentListener { intent -> runCatching { handleShareIntent(intent) } }
         runCatching { handleShareIntent(intent) }
+
+        // No splash screen: decide the first destination in microseconds and go.
+        val onboardingCompleted = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+            observeOnboardingUseCase().first()
+        }
 
         setContent {
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
@@ -67,7 +76,7 @@ class MainActivity : ComponentActivity() {
                         ),
                 ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    LockGate(content = { QuilloraNavHost() })
+                    LockGate(content = { QuilloraNavHost(onboardingCompleted = onboardingCompleted) })
                     SnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier.align(Alignment.BottomCenter),

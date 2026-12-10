@@ -121,6 +121,12 @@
     <string name="book_field_target_words">Target word count</string>
     <string name="book_field_daily_goal">Daily goal (words)</string>
     <string name="book_field_status">Status</string>
+    <string name="welcome_headline_top">Welcome&#10;to</string>
+    <string name="welcome_chip_beta">Beta</string>
+    <string name="welcome_chip_theme">System default</string>
+    <string name="welcome_subtitle">Let\u2019s turn your ideas into stories.</string>
+    <string name="welcome_cta">Let\u2019s Write!</string>
+    <string name="welcome_cd_continue">Continue</string>
     <string name="genre_fantasy">Fantasy</string>
     <string name="genre_scifi">Science fiction</string>
     <string name="genre_romance">Romance</string>

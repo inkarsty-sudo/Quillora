@@ -1,5 +1,5 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/navigation/QuilloraNavHost.kt
-// Type-safe Navigation Compose graph: Splash -> Onboarding -> Bookshelf -> Detail/Editor/Files/Appearance.
+// Type-safe Navigation Compose graph: Welcome -> Onboarding -> Bookshelf -> Detail/Editor/Files/Appearance.
 
 package com.quillora.novelwriter.ui.navigation
 
@@ -34,7 +34,7 @@ import com.quillora.novelwriter.core.navigation.ReviewRoute
 import com.quillora.novelwriter.core.navigation.SearchRoute
 import com.quillora.novelwriter.core.navigation.SettingsRoute
 import com.quillora.novelwriter.core.navigation.SprintRoute
-import com.quillora.novelwriter.core.navigation.SplashRoute
+import com.quillora.novelwriter.core.navigation.WelcomeRoute
 import com.quillora.novelwriter.core.navigation.StatsRoute
 import com.quillora.novelwriter.core.navigation.TimelineRoute
 import com.quillora.novelwriter.ui.ai.AiAssistantScreen
@@ -56,7 +56,7 @@ import com.quillora.novelwriter.ui.search.SearchScreen
 import com.quillora.novelwriter.ui.tools.NameGeneratorScreen
 import com.quillora.novelwriter.ui.settings.SettingsScreen
 import com.quillora.novelwriter.ui.sprint.SprintScreen
-import com.quillora.novelwriter.ui.splash.SplashScreen
+import com.quillora.novelwriter.ui.onboarding.WelcomeScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
 
@@ -64,11 +64,12 @@ import com.quillora.novelwriter.ui.timeline.TimelineScreen
 fun QuilloraNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    onboardingCompleted: Boolean = false,
 ) {
 
     NavHost(
         navController = navController,
-        startDestination = SplashRoute,
+        startDestination = if (onboardingCompleted) BookshelfRoute else WelcomeRoute,
         modifier = modifier,
         enterTransition = {
             fadeIn(animationSpec = tween(220)) +
@@ -95,12 +96,11 @@ fun QuilloraNavHost(
                 )
         },
     ) {
-        composable<SplashRoute> {
-            SplashScreen(
-                onFinished = { onboardingCompleted ->
-                    val target = if (onboardingCompleted) BookshelfRoute else OnboardingRoute
-                    navController.navigate(target) {
-                        popUpTo<SplashRoute> { inclusive = true }
+        composable<WelcomeRoute> {
+            WelcomeScreen(
+                onNext = {
+                    navController.navigate(OnboardingRoute) {
+                        popUpTo<WelcomeRoute> { inclusive = true }
                     }
                 },
             )
