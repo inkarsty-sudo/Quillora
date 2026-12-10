@@ -12,11 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Spellcheck
 import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import com.quillora.novelwriter.core.theme.WaveLoader
  * Bottom sheet shown by the Enhance floating button: act on the selected
  * text with the writing partner or the spelling engine.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectionSheet(
     selectionText: String,
@@ -78,7 +80,7 @@ fun SelectionSheet(
                     ActionRow(Icons.Default.UnfoldLess, R.string.selection_shorten, onShorten)
                     ActionRow(Icons.Default.UnfoldMore, R.string.selection_expand, onExpand)
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    ActionRow(Icons.AutoMirrored.Filled.Spellcheck, R.string.selection_spell, onSpellFix)
+                    ActionRow(Icons.Default.CheckCircle, R.string.selection_spell, onSpellFix)
                 }
                 is EditorViewModel.AiEditState.Working -> {
                     WaveLoader(
@@ -130,7 +132,7 @@ fun SelectionSheet(
                         color = MaterialTheme.colorScheme.error,
                     )
                     ActionRow(Icons.Default.AutoFixHigh, R.string.selection_polish, onPolish)
-                    ActionRow(Icons.AutoMirrored.Filled.Spellcheck, R.string.selection_spell, onSpellFix)
+                    ActionRow(Icons.Default.CheckCircle, R.string.selection_spell, onSpellFix)
                 }
             }
             Spacer(modifier = Modifier.height(32.dp))
@@ -138,6 +140,7 @@ fun SelectionSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ActionRow(
     icon: ImageVector,
