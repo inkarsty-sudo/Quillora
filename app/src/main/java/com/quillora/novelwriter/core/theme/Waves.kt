@@ -33,9 +33,9 @@ private fun wavePillPath(size: Size): Path {
     val wavelength = (size.width / 3f).coerceAtLeast(24f)
     val path = Path()
     path.moveTo(0f, amp)
-    path.appendWaves(size.width, amp, amp, wavelength, downward = true)
+    path.appendWavesRight(0f, amp, amp, wavelength, width = size.width, startUp = true)
     path.lineTo(size.width, size.height - amp)
-    path.appendWaves(size.width, size.height - amp, amp, wavelength, downward = false)
+    path.appendWavesLeft(size.width, size.height - amp, amp, wavelength, startUp = false)
     path.close()
     return path
 }
@@ -76,23 +76,51 @@ fun waveBarShape(): Shape = GenericShape { size, _ ->
     moveTo(0f, 0f)
     lineTo(size.width, 0f)
     lineTo(size.width, midBottom)
-    appendWaves(size.width, midBottom, amp, wavelength, downward = false)
+    appendWavesLeft(size.width, midBottom, amp, wavelength, startUp = true)
     close()
 }
 
-private fun Path.appendWaves(width: Float, baseY: Float, amp: Float, wavelength: Float, downward: Boolean) {
-    val sign = if (downward) -1f else 1f
-    var x = 0f
-    var up = true
+private fun Path.appendWavesRight(
+    startX: Float,
+    baseY: Float,
+    amp: Float,
+    wavelength: Float,
+    width: Float,
+    startUp: Boolean,
+) {
+    var x = startX
+    var up = startUp
     while (x < width) {
         val end = (x + wavelength / 2f).coerceAtMost(width)
-        val peak = if (up) sign * amp else -sign * amp
+        val peak = if (up) -amp else amp
         cubicTo(
             x + (end - x) * 0.36f, baseY + peak,
             x + (end - x) * 0.64f, baseY + peak,
             end, baseY,
         )
         x = end
+        up = !up
+    }
+}
+
+private fun Path.appendWavesLeft(
+    startX: Float,
+    baseY: Float,
+    amp: Float,
+    wavelength: Float,
+    startUp: Boolean,
+) {
+    var x = startX
+    var up = startUp
+    while (x > 0f) {
+        val start = (x - wavelength / 2f).coerceAtLeast(0f)
+        val peak = if (up) -amp else amp
+        cubicTo(
+            x - (x - start) * 0.36f, baseY + peak,
+            x - (x - start) * 0.64f, baseY + peak,
+            start, baseY,
+        )
+        x = start
         up = !up
     }
 }

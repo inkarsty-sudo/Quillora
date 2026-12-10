@@ -20,7 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -123,7 +123,6 @@ fun EditorScreen(
     val prefs by viewModel.editorPrefs.collectAsStateWithLifecycle()
     var showMetadata by remember { mutableStateOf(false) }
     var showEditorSettings by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val tts = remember { androidx.compose.runtime.mutableStateOf<TextToSpeech?>(null) }
     var locationTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Location?>(null) }
@@ -172,6 +171,8 @@ fun EditorScreen(
             EditorSidebar(
                 rows = viewModel.outline.collectAsStateWithLifecycle().value,
                 currentSceneId = successState?.scene?.id ?: "",
+                isBoneyard = isBoneyard,
+                commentsCount = comments.size,
                 onSceneClick = { sceneId ->
                     drawerScope.launch { drawerState.close() }
                     if (sceneId != successState?.scene?.id) {
@@ -197,6 +198,42 @@ fun EditorScreen(
                 onSprint = {
                     drawerScope.launch { drawerState.close() }
                     onOpenSprint()
+                },
+                onSceneDetails = {
+                    drawerScope.launch { drawerState.close() }
+                    showMetadata = true
+                },
+                onSnapshots = {
+                    drawerScope.launch { drawerState.close() }
+                    showSnapshots = true
+                },
+                onComments = {
+                    drawerScope.launch { drawerState.close() }
+                    showComments = true
+                },
+                onSplitScene = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.splitSceneAtCursor()
+                },
+                onMergeNext = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.mergeWithNext()
+                },
+                onBoneyard = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.setBoneyard(!isBoneyard)
+                },
+                onSpellCheck = {
+                    drawerScope.launch { drawerState.close() }
+                    showSpellCheck = true
+                },
+                onFocusMode = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.setFocusMode(true)
+                },
+                onEditorSettings = {
+                    drawerScope.launch { drawerState.close() }
+                    showEditorSettings = true
                 },
             )
         },
@@ -232,7 +269,7 @@ fun EditorScreen(
                                 onClick = { drawerScope.launch { drawerState.open() } },
                             ) {
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                    imageVector = Icons.Default.Menu,
                                     contentDescription = stringResource(R.string.binder_open),
                                 )
                             }
@@ -258,173 +295,6 @@ fun EditorScreen(
                             Icon(
                                 imageVector = Icons.Default.Search,
                                 contentDescription = stringResource(R.string.editor_find_replace),
-                            )
-                        }
-                        IconButton(onClick = onOpenAi) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = stringResource(R.string.ai_title),
-                            )
-                        }
-                        IconButton(onClick = { showSnapshots = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = stringResource(R.string.editor_snapshots),
-                            )
-                        }
-                        IconButton(onClick = { showMetadata = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.editor_metadata),
-                            )
-                        }
-                        IconButton(onClick = { showEditorSettings = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = stringResource(R.string.editor_settings),
-                            )
-                        }
-                        IconButton(onClick = { viewModel.setFocusMode(true) }) {
-                            Icon(
-                                imageVector = Icons.Default.Lock,
-                                contentDescription = stringResource(R.string.editor_focus_mode),
-                            )
-                        }
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.editor_more_actions),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuOpen,
-                            onDismissRequest = { menuOpen = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (speaking) {
-                                                R.string.editor_stop_reading
-                                            } else {
-                                                R.string.editor_read_aloud
-                                            },
-                                        ),
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    if (speaking) {
-                                        tts.value?.stop()
-                                        speaking = false
-                                    } else {
-                                        val state = uiState as? EditorViewModel.UiState.Success
-                                        if (state != null) {
-                                            val clean = state.text.text
-                                                .replace(Regex("[#*_>`]"), "")
-                                                .replace(
-                                                    Regex("\\[\\[([^\\]|]+)(\\|[^\\]]+)?\\]\\]"),
-                                                    "$1",
-                                                )
-                                                .replace(Regex("@\\[([^\\]]+)\\]\\([^)]*\\)"), "$1")
-                                            val speakNow: (TextToSpeech) -> Unit = { engine ->
-                                                engine.language = java.util.Locale.getDefault()
-                                                engine.speak(
-                                                    clean,
-                                                    TextToSpeech.QUEUE_FLUSH,
-                                                    null,
-                                                    "quillora_scene",
-                                                )
-                                                speaking = true
-                                            }
-                                            val engine = tts.value
-                                            if (engine != null) {
-                                                speakNow(engine)
-                                            } else {
-                                                tts.value = TextToSpeech(context) { status ->
-                                                    if (status == TextToSpeech.SUCCESS) {
-                                                        tts.value?.let(speakNow)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_split_scene)) },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.splitSceneAtCursor()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_merge_next)) },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.mergeWithNext()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.sprint_title)) },
-                                onClick = {
-                                    menuOpen = false
-                                    onOpenSprint()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (isBoneyard) {
-                                                R.string.editor_restore
-                                            } else {
-                                                R.string.editor_boneyard
-                                            },
-                                        ),
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.setBoneyard(!isBoneyard)
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_comment_add)) },
-                                onClick = {
-                                    menuOpen = false
-                                    val state = uiState as? EditorViewModel.UiState.Success
-                                    val selection = state?.text?.selection
-                                    val anchor = if (selection != null && !selection.collapsed) {
-                                        state.text.text.substring(selection.min, selection.max)
-                                            .trim()
-                                    } else {
-                                        ""
-                                    }
-                                    if (anchor.isNotBlank()) {
-                                        commentAnchor = anchor
-                                        commentDraft = ""
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.editor_comments) +
-                                            " (" + comments.size + ")",
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    showComments = true
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.spellcheck_title)) },
-                                onClick = {
-                                    menuOpen = false
-                                    showSpellCheck = true
-                                },
                             )
                         }
                     },

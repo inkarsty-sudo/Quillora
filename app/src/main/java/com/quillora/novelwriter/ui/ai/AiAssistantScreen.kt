@@ -48,7 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.WaveTopBar
-import com.quillora.novelwriter.core.theme.WaveLoader
+import com.quillora.novelwriter.ui.components.SparkleLoader
 import com.quillora.novelwriter.domain.model.AiProvider
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,7 +98,7 @@ fun AiAssistantScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    WaveLoader()
+                    SparkleLoader()
                 }
             }
             is AiAssistantViewModel.UiState.Error -> {

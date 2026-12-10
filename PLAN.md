@@ -162,3 +162,9 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
 - Batch 13 — editor binder (DONE): bottom tab bar removed; editor drawer sidebar with the
   full manuscript tree (parts/chapters/scenes, current scene highlighted) plus book tools
   (structure, characters, world, AI, sprint); Library gains a Continue-writing resume card.
+
+- Batch 14 — design rescue & Google-form identity (DONE): wave path direction bug fixed
+  (bottom edges now draw right-to-left, verified via PIL render), editor reduced to
+  back+sidebar+title+find with ALL tools in the binder drawer, bundled Roboto variable
+  (Material You type) with Lora display, Gemini-style sparkle AI loader + shimmer,
+  Library book carousel with page dots, new 3D gradient Q logo with pen nib in 8 colorways.

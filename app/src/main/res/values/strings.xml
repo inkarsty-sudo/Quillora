@@ -661,4 +661,8 @@
     <string name="selection_cancel">Keep original</string>
     <string name="selection_ai_no_key">Add an AI key in the Writing partner first</string>
     <string name="selection_ai_error">The AI request failed. Check your key and connection.</string>
+    <string name="binder_scene_tools">This scene</string>
+    <string name="binder_comments">Comments</string>
+    <string name="carousel_edit">Edit</string>
+    <string name="carousel_delete">Delete book</string>
 </resources>

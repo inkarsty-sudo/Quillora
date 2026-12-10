@@ -1,5 +1,6 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/editor/EditorSidebar.kt
-// The binder: every part, chapter and scene at a glance — plus the book's tools.
+// The binder: every part, chapter and scene at a glance — plus scene actions
+// and book tools. This is THE navigation of the editor.
 
 package com.quillora.novelwriter.ui.editor
 
@@ -16,10 +17,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.HorizontalDivider
@@ -33,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,18 +52,30 @@ import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.SectionLabel
 
 /**
- * Editor drawer: the manuscript binder on top, book tools below.
+ * Editor drawer: the manuscript binder on top, scene actions and book tools
+ * below. One place for everything — no menus.
  */
 @Composable
 fun EditorSidebar(
     rows: List<OutlineRow>,
     currentSceneId: String,
+    isBoneyard: Boolean,
+    commentsCount: Int,
     onSceneClick: (String) -> Unit,
+    onSceneDetails: () -> Unit,
+    onSnapshots: () -> Unit,
+    onComments: () -> Unit,
+    onSplitScene: () -> Unit,
+    onMergeNext: () -> Unit,
+    onBoneyard: () -> Unit,
     onOutline: () -> Unit,
     onCharacters: () -> Unit,
     onWorld: () -> Unit,
     onAi: () -> Unit,
     onSprint: () -> Unit,
+    onSpellCheck: () -> Unit,
+    onFocusMode: () -> Unit,
+    onEditorSettings: () -> Unit,
 ) {
     ModalDrawerSheet {
         Column(
@@ -81,6 +104,28 @@ fun EditorSidebar(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
             )
             SectionLabel(
+                text = stringResource(R.string.binder_scene_tools),
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+            )
+            ToolRow(Icons.Default.Info, R.string.editor_metadata, onSceneDetails)
+            ToolRow(Icons.Default.Refresh, R.string.editor_snapshots, onSnapshots)
+            ToolRow(
+                Icons.Default.List,
+                R.string.binder_comments,
+                onComments,
+                badge = if (commentsCount > 0) commentsCount.toString() else null,
+            )
+            ToolRow(Icons.Default.Create, R.string.editor_split_scene, onSplitScene)
+            ToolRow(Icons.Default.Add, R.string.editor_merge_next, onMergeNext)
+            ToolRow(
+                Icons.Default.Delete,
+                if (isBoneyard) R.string.editor_restore else R.string.editor_boneyard,
+                onBoneyard,
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+            )
+            SectionLabel(
                 text = stringResource(R.string.binder_tools),
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
             )
@@ -89,6 +134,9 @@ fun EditorSidebar(
             ToolRow(Icons.Default.Place, R.string.binder_world, onWorld)
             ToolRow(Icons.Default.Star, R.string.binder_ai, onAi)
             ToolRow(Icons.Default.Timer, R.string.binder_sprint, onSprint)
+            ToolRow(Icons.Default.CheckCircle, R.string.spellcheck_title, onSpellCheck)
+            ToolRow(Icons.Default.Lock, R.string.editor_focus_mode, onFocusMode)
+            ToolRow(Icons.Default.Settings, R.string.editor_settings, onEditorSettings)
         }
     }
 }
@@ -175,13 +223,25 @@ private fun BinderRow(
 
 @Composable
 private fun ToolRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     labelRes: Int,
     onClick: () -> Unit,
+    badge: String? = null,
 ) {
     NavigationDrawerItem(
         icon = { Icon(icon, contentDescription = null) },
-        label = { Text(stringResource(labelRes)) },
+        label = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(labelRes), modifier = Modifier.weight(1f))
+                if (badge != null) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        },
         selected = false,
         onClick = onClick,
         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),

@@ -34,7 +34,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quillora.novelwriter.R
-import com.quillora.novelwriter.core.theme.WaveLoader
+import com.quillora.novelwriter.ui.components.ShimmerBar
+import com.quillora.novelwriter.ui.components.SparkleLoader
 
 /**
  * Bottom sheet shown by the Enhance floating button: act on the selected
@@ -83,11 +84,16 @@ fun SelectionSheet(
                     ActionRow(Icons.Default.CheckCircle, R.string.selection_spell, onSpellFix)
                 }
                 is EditorViewModel.AiEditState.Working -> {
-                    WaveLoader(
+                    SparkleLoader(
                         modifier = Modifier
-                            .width(96.dp)
-                            .height(32.dp)
+                            .size(64.dp)
                             .align(Alignment.CenterHorizontally),
+                    )
+                    ShimmerBar(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(6.dp)
+                            .padding(top = 14.dp),
                     )
                     if (state.text.isNotBlank()) {
                         Text(

@@ -223,22 +223,41 @@ fun BookshelfScreen(
                     if (state.books.isEmpty()) {
                         EmptyState(hasQuery = state.query.isNotBlank())
                     } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(
-                                start = 20.dp,
-                                end = 20.dp,
-                                top = 4.dp,
-                                bottom = 96.dp,
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
-                            modifier = Modifier.fillMaxSize(),
+                        val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+                            pageCount = { state.books.size },
+                        )
+                        androidx.compose.foundation.pager.HorizontalPager(
+                            state = pagerState,
+                            pageSpacing = 14.dp,
+                            contentPadding = PaddingValues(horizontal = 34.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { page ->
+                            val book = state.books[page]
+                            CarouselBookCard(
+                                book = book,
+                                onClick = { onBookClick(book.id) },
+                                onEdit = { editingBook = book },
+                                onDelete = { viewModel.deleteBook(book) },
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                         ) {
-                            items(items = state.books, key = { it.id }) { book ->
-                                SwipeToDeleteBookCard(
-                                    book = book,
-                                    onBookClick = { onBookClick(book.id) },
-                                    onEdit = { editingBook = book },
-                                    onDelete = { viewModel.deleteBook(book) },
+                            repeat(state.books.size) { index ->
+                                val active = index == pagerState.currentPage
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 4.dp)
+                                        .size(if (active) 9.dp else 7.dp)
+                                        .background(
+                                            color = if (active) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHighest
+                                            },
+                                            shape = androidx.compose.foundation.shape.CircleShape,
+                                        ),
                                 )
                             }
                         }
@@ -402,6 +421,87 @@ private fun TodayStrip(
 }
 
 @Composable
+@Composable
+private fun CarouselBookCard(
+    book: Book,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val coverColor = Color(book.coverColor)
+    val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
+    val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = if (pressed) {
+            MaterialTheme.colorScheme.surfaceContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(156.dp)
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(coverColor, coverColor.copy(alpha = 0.72f)),
+                        ),
+                    ),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = initial,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = onCover,
+                    modifier = Modifier.padding(start = 24.dp),
+                )
+            }
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (book.author.isNotBlank()) {
+                    Text(
+                        text = book.author,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onEdit) {
+                        Text(stringResource(R.string.carousel_edit))
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(R.string.carousel_delete),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun SwipeToDeleteBookCard(
     book: Book,
     onBookClick: () -> Unit,

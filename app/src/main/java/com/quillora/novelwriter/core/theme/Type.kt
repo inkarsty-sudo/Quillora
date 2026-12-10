@@ -1,5 +1,6 @@
 // File: app/src/main/java/com/quillora/novelwriter/core/theme/Type.kt
-// Editorial type scale: Lora serif carries the voice, Inter handles the machinery.
+// Material You type: bundled Roboto variable carries the machinery,
+// Lora serif carries the editorial voice.
 
 package com.quillora.novelwriter.core.theme
 
@@ -7,6 +8,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
@@ -20,6 +22,30 @@ val InterFamily = FontFamily(
     Font(R.font.inter_bold, FontWeight.Bold, FontStyle.Normal),
 )
 
+/** Bundled Roboto variable — the true Material voice, on every device. */
+val RobotoFamily = FontFamily(
+    Font(
+        resId = R.font.roboto_var,
+        weight = FontWeight.Normal,
+        variationSettings = FontVariation.Settings(FontVariation.Setting("wght", 400f)),
+    ),
+    Font(
+        resId = R.font.roboto_var,
+        weight = FontWeight.Medium,
+        variationSettings = FontVariation.Settings(FontVariation.Setting("wght", 500f)),
+    ),
+    Font(
+        resId = R.font.roboto_var,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.Setting("wght", 600f)),
+    ),
+    Font(
+        resId = R.font.roboto_var,
+        weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(FontVariation.Setting("wght", 700f)),
+    ),
+)
+
 val LoraFamily = FontFamily(
     Font(R.font.lora_regular, FontWeight.Normal, FontStyle.Normal),
     Font(R.font.lora_medium, FontWeight.Medium, FontStyle.Normal),
@@ -31,7 +57,7 @@ val LoraFamily = FontFamily(
 
 /** Big bold display style used for hero numbers. */
 val EditorialDisplay = TextStyle(
-    fontFamily = FontFamily.Default,
+    fontFamily = LoraFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 40.sp,
     lineHeight = 44.sp,
@@ -43,99 +69,99 @@ val EditorialDisplay = TextStyle(
  */
 val QuilloraTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 57.sp,
         lineHeight = 64.sp,
         letterSpacing = (-0.25).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 45.sp,
         lineHeight = 52.sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         lineHeight = 44.sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         lineHeight = 36.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.25.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.4.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = RobotoFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
