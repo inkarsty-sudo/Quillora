@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -114,6 +115,7 @@ fun OrnamentDivider(
  * The standard Quillora top bar: Material 3 TopAppBar on a wavy base —
  * one wave language across every screen.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WaveTopBar(
     title: @Composable () -> Unit,
