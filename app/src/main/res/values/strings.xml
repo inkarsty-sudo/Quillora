@@ -665,4 +665,13 @@
     <string name="binder_comments">Comments</string>
     <string name="carousel_edit">Edit</string>
     <string name="carousel_delete">Delete book</string>
+    <string name="bookdetail_sidebar_title">This book</string>
+    <string name="bookdetail_sidebar_create">Create</string>
+    <string name="bookdetail_sidebar_view">View</string>
+    <string name="bookdetail_sidebar_tools">Book tools</string>
+    <string name="bookdetail_new_part">New part</string>
+    <string name="bookdetail_new_chapter">New chapter</string>
+    <string name="bookdetail_empty_title">The pages are blank</string>
+    <string name="bookdetail_empty_body">Parts hold chapters, chapters hold scenes. Start with one chapter and write.</string>
+    <string name="bookdetail_empty_cta">Add first chapter</string>
 </resources>

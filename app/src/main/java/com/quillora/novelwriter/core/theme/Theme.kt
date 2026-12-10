@@ -19,15 +19,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 /**
- * Material 3 Expressive shape family: the Quillora wave motif.
- * Buttons, cards, dialogs and bars flow; small UI (menus, fields) stays rounded.
+ * Material 3 shape family: soft, generous rounded corners — the friendly
+ * Material You feel. The wave lives only in accents (bar edges, loaders,
+ * the splash), never on every surface.
  */
 val QuilloraShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(16.dp),
-    medium = WavePillShape(),
-    large = WavePillShape(),
-    extraLarge = WavePillShape(),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp),
 )
 
 @Composable

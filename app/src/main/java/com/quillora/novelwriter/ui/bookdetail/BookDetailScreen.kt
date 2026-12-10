@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -32,8 +33,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import kotlinx.coroutines.launch
 import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.ChapterStatus
@@ -90,10 +94,78 @@ fun BookDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<DialogState>(DialogState.None) }
-    var menuExpanded by remember { mutableStateOf(false) }
     var editBookOpen by remember { mutableStateOf(false) }
     val state = uiState
 
+    val drawerState = androidx.compose.material3.rememberDrawerState(
+        androidx.compose.material3.DrawerValue.Closed,
+    )
+    val drawerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val successState = state as? BookDetailViewModel.UiState.Success
+    androidx.compose.material3.ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            BookDetailSidebar(
+                corkboardMode = successState?.corkboardMode == true,
+                onAddPart = {
+                    drawerScope.launch { drawerState.close() }
+                    dialog = DialogState.AddPart()
+                },
+                onAddChapter = {
+                    drawerScope.launch { drawerState.close() }
+                    dialog = DialogState.AddChapter(null)
+                },
+                onToggleView = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.setCorkboardMode(!(successState?.corkboardMode == true))
+                },
+                onSearch = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenSearch()
+                },
+                onEditBook = {
+                    drawerScope.launch { drawerState.close() }
+                    editBookOpen = true
+                },
+                onBible = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenBible()
+                },
+                onResearch = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenResearch()
+                },
+                onTimeline = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenTimeline()
+                },
+                onPlotGrid = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenPlotGrid()
+                },
+                onRelationships = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenRelationships()
+                },
+                onNames = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenNames()
+                },
+                onReview = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenReview()
+                },
+                onStats = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenStats()
+                },
+                onExport = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenExport()
+                },
+            )
+        },
+    ) {
     Scaffold(
         topBar = {
             WaveTopBar(
@@ -102,123 +174,26 @@ fun BookDetailScreen(
                     Text(text = title, maxLines = 1)
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.editor_back),
-                        )
-                    }
-                },
-                actions = {
-                    val success = state as? BookDetailViewModel.UiState.Success
-                    IconButton(
-                        onClick = {
-                            viewModel.setCorkboardMode(!(success?.corkboardMode ?: false))
-                        },
+                    androidx.compose.foundation.layout.Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = if (success?.corkboardMode == true) Icons.Default.Menu else Icons.Default.GridView,
-                            contentDescription = stringResource(
-                                if (success?.corkboardMode == true) {
-                                    R.string.bookdetail_view_outline
-                                } else {
-                                    R.string.bookdetail_view_corkboard
-                                }
-                            ),
-                        )
-                    }
-                    IconButton(onClick = { dialog = DialogState.AddPart() }) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.bookdetail_add_part),
-                        )
-                    }
-                    IconButton(onClick = { menuExpanded = true }) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.bookshelf_book_options),
-                        )
-                    }
-                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.search_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenSearch()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.settings_edit_book)) },
-                            onClick = {
-                                menuExpanded = false
-                                editBookOpen = true
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.bible_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenBible()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.research_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenResearch()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.timeline_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenTimeline()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.plot_grid_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenPlotGrid()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.relationships_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenRelationships()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.names_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenNames()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.review_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenReview()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.stats_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenStats()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.export_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                onOpenExport()
-                            },
-                        )
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.editor_back),
+                            )
+                        }
+                        IconButton(
+                            onClick = { drawerScope.launch { drawerState.open() } },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.binder_open),
+                            )
+                        }
                     }
                 },
+
             )
         },
     ) { paddingValues ->
@@ -244,7 +219,13 @@ fun BookDetailScreen(
                 }
             }
             is BookDetailViewModel.UiState.Success -> {
-                if (state.corkboardMode) {
+                if (state.rows.isEmpty()) {
+                    BookEmptyState(
+                        paddingValues = paddingValues,
+                        onAddPart = { dialog = DialogState.AddPart() },
+                        onAddChapter = { dialog = DialogState.AddChapter(null) },
+                    )
+                } else if (state.corkboardMode) {
                     CorkboardGrid(
                         state = state,
                         paddingValues = paddingValues,
@@ -272,6 +253,7 @@ fun BookDetailScreen(
         }
     }
 
+    }
     when (val d = dialog) {
         is DialogState.AddPart -> TitleDialog(
             titleRes = R.string.bookdetail_add_part,
@@ -595,4 +577,43 @@ private fun rowKey(row: OutlineRow): String = when (row) {
     is OutlineRow.PartRow -> "part/" + row.part.id
     is OutlineRow.ChapterRow -> "chapter/" + row.chapter.id
     is OutlineRow.SceneRow -> "scene/" + row.scene.id
+}
+
+@Composable
+private fun BookEmptyState(
+    paddingValues: PaddingValues,
+    onAddPart: () -> Unit,
+    onAddChapter: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+            .padding(horizontal = 36.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        com.quillora.novelwriter.ui.components.OrnamentDivider()
+        Spacer(modifier = Modifier.height(18.dp))
+        Text(
+            text = stringResource(R.string.bookdetail_empty_title),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.bookdetail_empty_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Button(onClick = onAddChapter) {
+            Text(stringResource(R.string.bookdetail_empty_cta))
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        TextButton(onClick = onAddPart) {
+            Text(stringResource(R.string.bookdetail_new_part))
+        }
+    }
 }
