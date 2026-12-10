@@ -153,7 +153,7 @@ fun EditorScreen(
     val successState = state as? EditorViewModel.UiState.Success
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
-        drawerGesturesEnabled = !focusMode,
+        gesturesEnabled = !focusMode,
         drawerContent = {
             EditorSidebar(
                 rows = viewModel.outline.collectAsStateWithLifecycle().value,
