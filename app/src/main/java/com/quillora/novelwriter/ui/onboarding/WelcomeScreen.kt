@@ -69,13 +69,15 @@ fun WelcomeScreen(onNext: () -> Unit) {
             Spacer(modifier = Modifier.height(28.dp))
 
             // The huge three-line headline: "Welcome / to / Quillora".
+            val headlineTop = stringResource(R.string.welcome_headline_top)
+            val headlineName = stringResource(R.string.app_name)
             Text(
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(color = inkWhite)) {
-                        append(stringResource(R.string.welcome_headline_top))
+                        append(headlineTop)
                     }
                     withStyle(SpanStyle(color = inkCyan)) {
-                        append(stringResource(R.string.app_name))
+                        append(headlineName)
                     }
                 },
                 fontFamily = BalooFamily,
