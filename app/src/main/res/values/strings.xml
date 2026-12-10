@@ -642,4 +642,13 @@
     <string name="search_all_scenes">Scenes</string>
     <string name="search_all_characters">Characters</string>
     <string name="search_all_locations">Places</string>
+    <string name="binder_open">Open manuscript binder</string>
+    <string name="binder_title">Manuscript</string>
+    <string name="binder_tools">Book tools</string>
+    <string name="binder_outline">Structure &amp; outline</string>
+    <string name="binder_characters">Characters</string>
+    <string name="binder_world">World &amp; research</string>
+    <string name="binder_ai">Writing partner</string>
+    <string name="binder_sprint">Focus sprint</string>
+    <string name="resume_writing">Continue writing</string>
 </resources>

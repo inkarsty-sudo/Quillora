@@ -72,6 +72,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
+import kotlinx.coroutines.flow.first
 import com.quillora.novelwriter.core.theme.EditorialDisplay
 import com.quillora.novelwriter.core.utils.WritingPrompts
 import com.quillora.novelwriter.domain.model.Book
@@ -90,10 +93,16 @@ fun BookshelfScreen(
     onOpenAppearance: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onOpenSearchAll: () -> Unit = {},
+    onResumeScene: (String) -> Unit = {},
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var lastSceneId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        lastSceneId = context.userDataStore.data.first()[UserPreferenceKeys.LAST_SCENE_ID]
+    }
     var searchVisible by remember { mutableStateOf(false) }
     var editingBook by remember { mutableStateOf<Book?>(null) }
     var creatingBook by remember { mutableStateOf(false) }
@@ -180,6 +189,34 @@ fun BookshelfScreen(
                         streakDays = state.streakDays,
                         worksCount = state.books.size,
                     )
+                    lastSceneId?.let { resumeId ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 6.dp)
+                                .clickable { onResumeScene(resumeId) },
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(14.dp),
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_launcher_fg_sapphire),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text(
+                                    text = stringResource(R.string.resume_writing),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                        }
+                    }
                     if (state.books.isEmpty()) {
                         EmptyState(hasQuery = state.query.isNotBlank())
                     } else {

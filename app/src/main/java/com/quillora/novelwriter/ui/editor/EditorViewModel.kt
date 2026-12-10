@@ -13,8 +13,10 @@ import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.utils.WordCounter
 import com.quillora.novelwriter.domain.model.Character
+import com.quillora.novelwriter.domain.model.Chapter
 import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.model.Location
+import com.quillora.novelwriter.domain.model.Part
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.Snapshot
 import com.quillora.novelwriter.domain.usecase.AddSceneCommentUseCase
@@ -25,6 +27,8 @@ import com.quillora.novelwriter.domain.usecase.ObserveSceneCommentsUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSceneUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveChaptersUseCase
+import com.quillora.novelwriter.domain.usecase.ObservePartsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveEditorPrefsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
@@ -67,6 +71,8 @@ class EditorViewModel @Inject constructor(
     private val createSceneUseCase: CreateSceneUseCase,
     private val deleteSceneUseCase: DeleteSceneUseCase,
     private val observeScenesUseCase: ObserveScenesUseCase,
+    private val observePartsUseCase: ObservePartsUseCase,
+    private val observeChaptersUseCase: ObserveChaptersUseCase,
     private val reorderScenesUseCase: ReorderScenesUseCase,
     observeSceneCommentsUseCase: ObserveSceneCommentsUseCase,
     private val addSceneCommentUseCase: AddSceneCommentUseCase,
@@ -105,6 +111,7 @@ class EditorViewModel @Inject constructor(
     private val characters = MutableStateFlow<List<Character>>(emptyList())
     private val locations = MutableStateFlow<List<Location>>(emptyList())
     val bookScenes = MutableStateFlow<List<Scene>>(emptyList())
+    val outline = MutableStateFlow<List<OutlineRow>>(emptyList())
     private val chapterTitleState = MutableStateFlow("")
     private val bookIdState = MutableStateFlow("")
 
@@ -155,6 +162,15 @@ class EditorViewModel @Inject constructor(
                     observeBookScenesUseCase(chapter.bookId).collect { scenes ->
                         bookScenes.value = scenes
                     }
+                }
+                launch {
+                    combine(
+                        observePartsUseCase(chapter.bookId),
+                        observeChaptersUseCase(chapter.bookId),
+                        observeBookScenesUseCase(chapter.bookId),
+                    ) { parts, chapters, scenes ->
+                        buildOutline(parts, chapters, scenes)
+                    }.collect { outline.value = it }
                 }
             }
         }
@@ -526,4 +542,55 @@ class EditorViewModel @Inject constructor(
         const val AUTOSAVE_DEBOUNCE_MS = 2_000L
         const val MAX_UNDO_STEPS = 100
     }
+}
+
+/** One row of the editor binder: a part, a chapter or a scene. */
+data class OutlineRow(
+    val kind: Kind,
+    val id: String,
+    val title: String,
+    val level: Int,
+) {
+    enum class Kind { PART, CHAPTER, SCENE }
+}
+
+private fun buildOutline(
+    parts: List<Part>,
+    chapters: List<Chapter>,
+    scenes: List<Scene>,
+): List<OutlineRow> {
+    val scenesByChapter = scenes.groupBy { it.chapterId }
+    val chaptersByPart = chapters.groupBy { it.partId }
+    val rows = mutableListOf<OutlineRow>()
+
+    fun addChapters(list: List<Chapter>, level: Int) {
+        list.sortedBy { it.orderIndex }.forEach { chapter ->
+            rows += OutlineRow(
+                kind = OutlineRow.Kind.CHAPTER,
+                id = chapter.id,
+                title = chapter.title,
+                level = level,
+            )
+            scenesByChapter[chapter.id].orEmpty().sortedBy { it.orderIndex }.forEach { scene ->
+                rows += OutlineRow(
+                    kind = OutlineRow.Kind.SCENE,
+                    id = scene.id,
+                    title = scene.title,
+                    level = level + 1,
+                )
+            }
+        }
+    }
+
+    parts.sortedBy { it.orderIndex }.forEach { part ->
+        rows += OutlineRow(
+            kind = OutlineRow.Kind.PART,
+            id = part.id,
+            title = part.title,
+            level = 0,
+        )
+        addChapters(chaptersByPart[part.id].orEmpty(), level = 1)
+    }
+    addChapters(chaptersByPart[null].orEmpty(), level = 0)
+    return rows
 }

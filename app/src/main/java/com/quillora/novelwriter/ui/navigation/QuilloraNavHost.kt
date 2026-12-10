@@ -3,14 +3,10 @@
 
 package com.quillora.novelwriter.ui.navigation
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -64,53 +60,11 @@ fun QuilloraNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
 ) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route ?: ""
-    val topLevelRoutes = listOf(
-        "BookshelfRoute",
-        "SprintRoute",
-        "NameGeneratorRoute",
-        "SettingsRoute",
-    )
-    val showBottomBar = topLevelRoutes.any { currentRoute.endsWith(it) }
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                QuilloraBottomBar(
-                    currentRoute = currentRoute,
-                    onLibrary = {
-                        navController.navigate(BookshelfRoute) {
-                            popUpTo<BookshelfRoute> { inclusive = false }
-                            launchSingleTop = true
-                        }
-                    },
-                    onFocus = {
-                        navController.navigate(SprintRoute) { launchSingleTop = true }
-                    },
-                    onWrite = { sceneId ->
-                        if (sceneId != null) {
-                            navController.navigate(EditorRoute(sceneId = sceneId))
-                        } else {
-                            navController.navigate(BookshelfRoute) {
-                                popUpTo<BookshelfRoute> { inclusive = false }
-                                launchSingleTop = true
-                            }
-                        }
-                    },
-                    onNames = {
-                        navController.navigate(NameGeneratorRoute) { launchSingleTop = true }
-                    },
-                    onSettings = {
-                        navController.navigate(SettingsRoute) { launchSingleTop = true }
-                    },
-                )
-            }
-        },
-    ) { innerPadding ->
+
     NavHost(
         navController = navController,
         startDestination = SplashRoute,
-        modifier = modifier.padding(innerPadding),
+        modifier = modifier,
     ) {
         composable<SplashRoute> {
             SplashScreen(
@@ -138,6 +92,7 @@ fun QuilloraNavHost(
                 onOpenAppearance = { navController.navigate(AppearanceRoute) },
                 onOpenSettings = { navController.navigate(SettingsRoute) },
                 onOpenSearchAll = { navController.navigate(GlobalSearchRoute) },
+                onResumeScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
             )
         }
         composable<SprintRoute> {
@@ -240,6 +195,5 @@ fun QuilloraNavHost(
         composable<AppearanceRoute> {
             AppearanceScreen(onBack = { navController.popBackStack() })
         }
-    }
     }
 }

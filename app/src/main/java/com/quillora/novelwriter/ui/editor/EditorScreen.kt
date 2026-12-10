@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -86,6 +87,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import kotlinx.coroutines.launch
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.core.utils.MarkdownRenderer
@@ -144,6 +146,47 @@ fun EditorScreen(
         }
     }
 
+    val drawerState = androidx.compose.material3.rememberDrawerState(
+        androidx.compose.material3.DrawerValue.Closed,
+    )
+    val drawerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val successState = state as? EditorViewModel.UiState.Success
+    androidx.compose.material3.ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerGesturesEnabled = !focusMode,
+        drawerContent = {
+            EditorSidebar(
+                rows = viewModel.outline.collectAsStateWithLifecycle().value,
+                currentSceneId = successState?.scene?.id ?: "",
+                onSceneClick = { sceneId ->
+                    drawerScope.launch { drawerState.close() }
+                    if (sceneId != successState?.scene?.id) {
+                        onOpenScene(sceneId)
+                    }
+                },
+                onOutline = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenOutline(successState?.bookId ?: "")
+                },
+                onCharacters = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenCharacters(successState?.bookId ?: "")
+                },
+                onWorld = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenWorld(successState?.bookId ?: "")
+                },
+                onAi = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenAi()
+                },
+                onSprint = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenSprint()
+                },
+            )
+        },
+    ) {
     Scaffold(
         topBar = {
             if (!focusMode) {
@@ -154,11 +197,23 @@ fun EditorScreen(
                         Text(text = scene?.title ?: "", maxLines = 1)
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.editor_back),
-                            )
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.editor_back),
+                                )
+                            }
+                            IconButton(
+                                onClick = { drawerScope.launch { drawerState.open() } },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                    contentDescription = stringResource(R.string.binder_open),
+                                )
+                            }
                         }
                     },
                     actions = {
@@ -352,13 +407,6 @@ fun EditorScreen(
                         }
                     },
                 )
-                com.quillora.novelwriter.ui.editor.WorkspaceTabs(
-                    bookId = (state as? EditorViewModel.UiState.Success)?.bookId ?: "",
-                    onOutline = onOpenOutline,
-                    onCharacters = onOpenCharacters,
-                    onWorld = onOpenWorld,
-                    onNotes = { showMetadata = true },
-                )
                 }
             }
         },
@@ -404,11 +452,6 @@ fun EditorScreen(
                             unsavedChanges = state.unsavedChanges,
                             onPreviousScene = { viewModel.previousSceneId()?.let(onOpenScene) },
                             onNextScene = { viewModel.nextSceneId()?.let(onOpenScene) },
-                        )
-                        SceneStrip(
-                            scenes = viewModel.bookScenes.collectAsStateWithLifecycle().value,
-                            currentSceneId = state.scene.id,
-                            onSceneClick = onOpenScene,
                         )
                     }
                     androidx.compose.foundation.layout.BoxWithConstraints(
@@ -640,6 +683,7 @@ fun EditorScreen(
             onPrefsChange = { newPrefs -> viewModel.updateEditorPrefs { newPrefs } },
             onDismiss = { showEditorSettings = false },
         )
+    }
     }
     if (showSpellCheck) {
         val spellState = uiState as? EditorViewModel.UiState.Success

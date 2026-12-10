@@ -158,3 +158,7 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
 
 - Batch 12 — global search (DONE): search every book at once from the Library (scenes with
   highlighted snippets, characters, places), one tap into the scene or book.
+
+- Batch 13 — editor binder (DONE): bottom tab bar removed; editor drawer sidebar with the
+  full manuscript tree (parts/chapters/scenes, current scene highlighted) plus book tools
+  (structure, characters, world, AI, sprint); Library gains a Continue-writing resume card.
