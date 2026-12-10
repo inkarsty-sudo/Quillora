@@ -86,8 +86,7 @@ class BookshelfViewModel @Inject constructor(
         .distinctUntilChanged()
 
     val uiState: StateFlow<UiState> =
-        combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase(), penNameFlow) {
-            books, query, logs, penName ->
+        combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase(), penNameFlow) { books, query, logs, penName ->
             val filtered = if (query.isBlank()) {
                 books
             } else {
