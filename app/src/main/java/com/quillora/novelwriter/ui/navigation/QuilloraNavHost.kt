@@ -72,18 +72,27 @@ fun QuilloraNavHost(
         modifier = modifier,
         enterTransition = {
             fadeIn(animationSpec = tween(220)) +
-                slideInHorizontally(animationSpec = tween(300)) { it / 5 },
+                slideInHorizontally(
+                    initialOffsetX = { it / 5 },
+                    animationSpec = tween(300),
+                ),
         },
         exitTransition = {
             fadeOut(animationSpec = tween(180))
         },
         popEnterTransition = {
             fadeIn(animationSpec = tween(220)) +
-                slideInHorizontally(animationSpec = tween(300)) { -it / 5 },
+                slideInHorizontally(
+                    initialOffsetX = { -it / 5 },
+                    animationSpec = tween(300),
+                ),
         },
         popExitTransition = {
             fadeOut(animationSpec = tween(180)) +
-                slideOutHorizontally(animationSpec = tween(300)) { it / 5 },
+                slideOutHorizontally(
+                    targetOffsetX = { it / 5 },
+                    animationSpec = tween(300),
+                ),
         },
     ) {
         composable<SplashRoute> {
