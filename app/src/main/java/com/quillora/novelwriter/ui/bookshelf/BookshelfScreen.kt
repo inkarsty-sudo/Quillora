@@ -39,6 +39,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
@@ -85,6 +86,8 @@ import kotlinx.coroutines.flow.first
 import com.quillora.novelwriter.core.theme.EditorialDisplay
 import com.quillora.novelwriter.core.utils.WritingPrompts
 import com.quillora.novelwriter.domain.model.Book
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.Hairline
 import com.quillora.novelwriter.ui.components.ProgressRule
 import com.quillora.novelwriter.ui.components.SectionLabel
@@ -144,7 +147,7 @@ fun BookshelfScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            LargeFloatingActionButton(
                 onClick = { creatingBook = true },
                 shape = CircleShape,
             ) {
@@ -288,19 +291,18 @@ fun BookshelfScreen(
     }
 
     if (creatingBook) {
-        BookEditDialog(
-            existing = null,
+        BookCreationFlow(
             onDismiss = { creatingBook = false },
-            onConfirm = { draft ->
+            onCreate = { title, author, genre, description, coverColor, targetWordCount, dailyGoal, status ->
                 viewModel.createBook(
-                    title = draft.title,
-                    author = draft.author,
-                    genre = draft.genre,
-                    description = draft.description,
-                    coverColor = draft.coverColor,
-                    targetWordCount = draft.targetWordCount,
-                    dailyGoal = draft.dailyGoal,
-                    status = draft.status,
+                    title = title,
+                    author = author,
+                    genre = genre,
+                    description = description,
+                    coverColor = coverColor,
+                    targetWordCount = targetWordCount,
+                    dailyGoal = dailyGoal,
+                    status = status,
                 )
                 creatingBook = false
             },
@@ -453,20 +455,16 @@ private fun CarouselBookCard(
     val coverColor = Color(book.coverColor)
     val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
     val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressState2 = com.quillora.novelwriter.ui.components.rememberPressScale()
     Surface(
         shape = MaterialTheme.shapes.large,
         shadowElevation = 2.dp,
-        color = if (pressed) {
-            MaterialTheme.colorScheme.surfaceContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
+            .pressScale(pressState2)
             .clickable(
-                interactionSource = interactionSource,
+                interactionSource = pressState2.interactionSource,
                 indication = androidx.compose.foundation.LocalIndication.current,
                 onClick = onClick,
             ),
@@ -582,22 +580,14 @@ private fun BookCard(
     val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
     val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
+    val pressState = com.quillora.novelwriter.ui.components.rememberPressScale()
     Surface(
         shape = CircleShape,
-        color = if (pressed) {
-            MaterialTheme.colorScheme.surfaceContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                interactionSource = interactionSource,
-                indication = androidx.compose.foundation.LocalIndication.current,
-                onClick = onClick,
-            ),
+            .pressScale(pressState)
+            .bouncyClick(pressState, onClick = onClick),
     ) {
         Row(modifier = Modifier.padding(14.dp)) {
             Box(

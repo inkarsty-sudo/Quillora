@@ -168,7 +168,8 @@ fun BookEditDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            com.quillora.novelwriter.ui.components.BigPillButton(
+                text = stringResource(R.string.dialog_save),
                 onClick = {
                     if (title.isBlank()) {
                         titleError = true
@@ -187,14 +188,14 @@ fun BookEditDialog(
                         )
                     }
                 },
-            ) {
-                Text(stringResource(R.string.dialog_save))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.dialog_cancel))
-            }
+            com.quillora.novelwriter.ui.components.BigPillButton(
+                text = stringResource(R.string.dialog_cancel),
+                onClick = onDismiss,
+                emphasized = false,
+            )
         },
     )
 }

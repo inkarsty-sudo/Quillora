@@ -163,10 +163,16 @@ fun EditorScreen(
     val successState = state as? EditorViewModel.UiState.Success
     val hasSelection = successState?.text?.selection?.let { !it.collapsed } == true
     var showSelectionSheet by remember { mutableStateOf(false) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+    ) {
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !focusMode,
         drawerContent = {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+            ) {
             EditorSidebar(
                 rows = viewModel.outline.collectAsStateWithLifecycle().value,
                 currentSceneId = successState?.scene?.id ?: "",
@@ -235,7 +241,11 @@ fun EditorScreen(
                     showEditorSettings = true
                 },
             )
+            }
         },
+    ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
     ) {
     Scaffold(
         topBar = {
@@ -647,6 +657,8 @@ fun EditorScreen(
                 onDismiss = { showSpellCheck = false },
             )
         }
+        }
+    }
     }
 }
 
