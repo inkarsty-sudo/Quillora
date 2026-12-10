@@ -11,4 +11,5 @@ interface BackupRepository {
 
     /** Restores the database and attachments from [entry]; the app must restart afterwards. */
     suspend fun restoreBackup(entry: FileEntry): Boolean
+    suspend fun importBackup(uri: android.net.Uri): Boolean
 }

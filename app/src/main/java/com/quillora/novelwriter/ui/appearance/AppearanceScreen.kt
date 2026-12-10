@@ -8,7 +8,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -40,20 +44,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.edit
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
+import com.quillora.novelwriter.core.settings.AppIconManager
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.core.theme.AppTheme
 import com.quillora.novelwriter.ui.components.QuilloraTagline
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import com.quillora.novelwriter.ui.components.ThemeSelector
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +104,7 @@ fun AppearanceScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(text = stringResource(R.string.home_appearance_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -123,37 +136,90 @@ fun AppearanceScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.design_title),
+                text = stringResource(R.string.material_you_section),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
-            DesignSelector(
-                design = design,
-                onDesignChange = { viewModel.setDesign(it) },
-            )
-            if (design == com.quillora.novelwriter.core.theme.AppDesign.MATERIAL) {
-                Text(
-                    text = stringResource(R.string.design_hint_material),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(R.string.material_you_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.material_you_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.accent_title),
+                text = stringResource(R.string.app_icon_section),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
             )
-            AccentSelector(
-                accent = accent,
-                onAccentChange = { viewModel.setAccentColor(it) },
-            )
-            com.quillora.novelwriter.ui.components.SectionLabel(
-                text = stringResource(R.string.appearance_theme_title),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
-            )
-            ThemeSelector(
-                selected = theme,
-                onSelect = viewModel::selectTheme,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            var selectedIcon by remember { mutableStateOf(AppIconManager.DEFAULT_ID) }
+            val iconScope = rememberCoroutineScope()
+            LaunchedEffect(Unit) {
+                selectedIcon = context.userDataStore.data.first()[UserPreferenceKeys.APP_ICON]
+                    ?: AppIconManager.DEFAULT_ID
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AppIconManager.options.forEach { option ->
+                    val selected = option.id == selectedIcon
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (selected) {
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                } else {
+                                    Color.Transparent
+                                },
+                            )
+                            .clickable {
+                                selectedIcon = option.id
+                                AppIconManager.apply(context, option.id)
+                                iconScope.launch {
+                                    context.userDataStore.edit { prefs ->
+                                        prefs[UserPreferenceKeys.APP_ICON] = option.id
+                                    }
+                                }
+                                android.widget.Toast.makeText(
+                                    context,
+                                    R.string.app_icon_applied,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                            .padding(10.dp),
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White,
+                            modifier = Modifier.size(52.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(option.previewRes),
+                                contentDescription = null,
+                                modifier = Modifier.padding(8.dp),
+                            )
+                        }
+                        Text(
+                            text = stringResource(option.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(24.dp))
             NotificationInfoCard(permissionDenied = permissionDenied)
             Spacer(modifier = Modifier.height(32.dp))

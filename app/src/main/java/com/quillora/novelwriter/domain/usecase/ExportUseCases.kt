@@ -48,6 +48,12 @@ class CreateBackupUseCase @Inject constructor(
     suspend operator fun invoke(): FileEntry = backupRepository.createBackup()
 }
 
+class ImportBackupUseCase @Inject constructor(
+    private val backupRepository: BackupRepository,
+) {
+    suspend operator fun invoke(uri: android.net.Uri): Boolean = backupRepository.importBackup(uri)
+}
+
 class RestoreBackupUseCase @Inject constructor(
     private val backupRepository: BackupRepository,
 ) {

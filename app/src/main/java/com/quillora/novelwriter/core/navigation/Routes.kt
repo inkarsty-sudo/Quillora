@@ -6,7 +6,7 @@ package com.quillora.novelwriter.core.navigation
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object SplashRoute
+data object WelcomeRoute
 
 @Serializable
 data object OnboardingRoute
@@ -58,6 +58,12 @@ data class ReviewRoute(val bookId: String)
 
 @Serializable
 data class ExportRoute(val bookId: String)
+
+@Serializable
+data object SprintRoute
+
+@Serializable
+data object GlobalSearchRoute
 
 @Serializable
 data object SettingsRoute

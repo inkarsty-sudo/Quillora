@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.ResearchItem
 import com.quillora.novelwriter.domain.model.ResearchType
 
@@ -73,7 +75,7 @@ fun ResearchScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.research_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -118,7 +120,7 @@ fun ResearchScreen(
             when (state) {
                 ResearchViewModel.UiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 }
                 is ResearchViewModel.UiState.Error -> {

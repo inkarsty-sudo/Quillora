@@ -4,7 +4,15 @@
     <color name="dark_background">#121212</color>
     <color name="ink">#1A1A1A</color>
     <color name="accent_amber">#C19A5B</color>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#1668D9</color>
+    <color name="ic_launcher_background_sapphire">#1668D9</color>
+    <color name="ic_launcher_background_violet">#6D3BE0</color>
+    <color name="ic_launcher_background_emerald">#12A05F</color>
+    <color name="ic_launcher_background_ruby">#D22F45</color>
+    <color name="ic_launcher_background_amber">#E07E12</color>
+    <color name="ic_launcher_background_teal">#129DBD</color>
+    <color name="ic_launcher_background_indigo">#4644D8</color>
+    <color name="ic_launcher_background_graphite">#3A3B42</color>
     <color name="illustration_gray">#C9BFA9</color>
     <color name="illustration_parchment">#EDE5D4</color>
 </resources>

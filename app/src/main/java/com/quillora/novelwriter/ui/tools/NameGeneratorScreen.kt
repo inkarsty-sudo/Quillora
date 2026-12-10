@@ -35,6 +35,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.utils.NameGenerator
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,7 +50,7 @@ fun NameGeneratorScreen(onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.names_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

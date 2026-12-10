@@ -7,14 +7,18 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.navigation.EditorRoute
 import com.quillora.novelwriter.core.utils.WordCounter
+import com.quillora.novelwriter.domain.model.AiProvider
 import com.quillora.novelwriter.domain.model.Character
+import com.quillora.novelwriter.domain.model.Chapter
 import com.quillora.novelwriter.domain.model.EditorPrefs
 import com.quillora.novelwriter.domain.model.Location
+import com.quillora.novelwriter.domain.model.Part
 import com.quillora.novelwriter.domain.model.Scene
 import com.quillora.novelwriter.domain.model.Snapshot
 import com.quillora.novelwriter.domain.usecase.AddSceneCommentUseCase
@@ -24,7 +28,10 @@ import com.quillora.novelwriter.domain.usecase.DeleteSceneCommentUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveSceneCommentsUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSceneUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteSnapshotUseCase
+import com.quillora.novelwriter.domain.usecase.GetAiKeyUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveChapterUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveChaptersUseCase
+import com.quillora.novelwriter.domain.usecase.ObservePartsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveCharactersUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveEditorPrefsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveLocationsUseCase
@@ -37,6 +44,7 @@ import com.quillora.novelwriter.domain.usecase.ObserveSnapshotsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreSnapshotUseCase
 import com.quillora.novelwriter.domain.usecase.SaveSceneContentUseCase
 import com.quillora.novelwriter.domain.usecase.SetEditorPrefsUseCase
+import com.quillora.novelwriter.domain.usecase.StreamAiCompletionUseCase
 import com.quillora.novelwriter.domain.usecase.UpdateSceneUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -67,6 +75,8 @@ class EditorViewModel @Inject constructor(
     private val createSceneUseCase: CreateSceneUseCase,
     private val deleteSceneUseCase: DeleteSceneUseCase,
     private val observeScenesUseCase: ObserveScenesUseCase,
+    private val observePartsUseCase: ObservePartsUseCase,
+    private val observeChaptersUseCase: ObserveChaptersUseCase,
     private val reorderScenesUseCase: ReorderScenesUseCase,
     observeSceneCommentsUseCase: ObserveSceneCommentsUseCase,
     private val addSceneCommentUseCase: AddSceneCommentUseCase,
@@ -75,6 +85,8 @@ class EditorViewModel @Inject constructor(
     private val restoreSnapshotUseCase: RestoreSnapshotUseCase,
     private val deleteSnapshotUseCase: DeleteSnapshotUseCase,
     private val logWritingSessionUseCase: LogWritingSessionUseCase,
+    private val getAiKeyUseCase: GetAiKeyUseCase,
+    private val streamAiCompletionUseCase: StreamAiCompletionUseCase,
 ) : ViewModel() {
 
     val sceneId: String = savedStateHandle.toRoute<EditorRoute>().sceneId
@@ -104,7 +116,8 @@ class EditorViewModel @Inject constructor(
     private val unsavedChanges = MutableStateFlow(false)
     private val characters = MutableStateFlow<List<Character>>(emptyList())
     private val locations = MutableStateFlow<List<Location>>(emptyList())
-    private val bookSceneIds = MutableStateFlow<List<String>>(emptyList())
+    val bookScenes = MutableStateFlow<List<Scene>>(emptyList())
+    val outline = MutableStateFlow<List<OutlineRow>>(emptyList())
     private val chapterTitleState = MutableStateFlow("")
     private val bookIdState = MutableStateFlow("")
 
@@ -153,8 +166,17 @@ class EditorViewModel @Inject constructor(
                 }
                 launch {
                     observeBookScenesUseCase(chapter.bookId).collect { scenes ->
-                        bookSceneIds.value = scenes.map { it.id }
+                        bookScenes.value = scenes
                     }
+                }
+                launch {
+                    combine(
+                        observePartsUseCase(chapter.bookId),
+                        observeChaptersUseCase(chapter.bookId),
+                        observeBookScenesUseCase(chapter.bookId),
+                    ) { parts, chapters, scenes ->
+                        buildOutline(parts, chapters, scenes)
+                    }.collect { outline.value = it }
                 }
             }
         }
@@ -471,13 +493,13 @@ class EditorViewModel @Inject constructor(
     }
 
     fun nextSceneId(): String? {
-        val ids = bookSceneIds.value
+        val ids = bookScenes.value.map { it.id }
         val index = ids.indexOf(sceneId)
         return if (index >= 0 && index < ids.lastIndex) ids[index + 1] else null
     }
 
     fun previousSceneId(): String? {
-        val ids = bookSceneIds.value
+        val ids = bookScenes.value.map { it.id }
         val index = ids.indexOf(sceneId)
         return if (index > 0) ids[index - 1] else null
     }
@@ -522,8 +544,144 @@ class EditorViewModel @Inject constructor(
         return characters.value.filter { it.name.lowercase().startsWith(query) }
     }
 
+    // ============ Selection AI editing ============
+
+    sealed interface AiEditState {
+        data object Idle : AiEditState
+        data class Working(val text: String) : AiEditState
+        data class Done(val text: String) : AiEditState
+        data class Failed(@StringRes val messageRes: Int) : AiEditState
+    }
+
+    val aiEditState: MutableStateFlow<AiEditState> = MutableStateFlow(AiEditState.Idle)
+    private var aiJob: Job? = null
+
+    /** Runs an AI instruction over the current selection and streams the result. */
+    fun aiModifySelection(instruction: String) {
+        val success = uiState.value as? UiState.Success ?: return
+        val selection = success.text.selection
+        if (selection.collapsed) return
+        val selected = success.text.text.substring(selection.min, selection.max)
+        aiJob?.cancel()
+        aiJob = viewModelScope.launch {
+            aiEditState.value = AiEditState.Working("")
+            var provider: AiProvider? = null
+            var key: String? = null
+            for (candidate in AiProvider.entries) {
+                val found = getAiKeyUseCase(candidate)
+                if (!found.isNullOrBlank()) {
+                    provider = candidate
+                    key = found
+                    break
+                }
+            }
+            if (provider == null || key.isNullOrBlank()) {
+                aiEditState.value = AiEditState.Failed(R.string.selection_ai_no_key)
+                return@launch
+            }
+            try {
+                val buffer = StringBuilder()
+                streamAiCompletionUseCase(
+                    provider = provider,
+                    apiKey = key,
+                    baseUrl = provider.defaultBaseUrl,
+                    model = provider.defaultModel,
+                    systemPrompt = SELECTION_SYSTEM_PROMPT,
+                    userPrompt = instruction + "\n\nText:\n" + selected,
+                ).collect { delta ->
+                    buffer.append(delta)
+                    aiEditState.value = AiEditState.Working(buffer.toString())
+                }
+                aiEditState.value = AiEditState.Done(buffer.toString().trim())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                aiEditState.value = AiEditState.Failed(R.string.selection_ai_error)
+            }
+        }
+    }
+
+    /** Swaps the selection for the finished AI result. */
+    fun applyAiEdit() {
+        val done = aiEditState.value as? AiEditState.Done ?: return
+        val success = uiState.value as? UiState.Success ?: return
+        val selection = success.text.selection
+        if (selection.collapsed) return
+        replaceRange(selection.min, selection.max, done.text)
+        aiEditState.value = AiEditState.Idle
+    }
+
+    fun dismissAiEdit() {
+        aiJob?.cancel()
+        aiJob = null
+        aiEditState.value = AiEditState.Idle
+    }
+
     companion object {
+        const val SELECTION_SYSTEM_PROMPT =
+            "You are a line editor for fiction. Rewrite or adapt the text exactly as " +
+                "instructed. Return ONLY the resulting text, with no quotes, notes or " +
+                "commentary."
         const val AUTOSAVE_DEBOUNCE_MS = 2_000L
         const val MAX_UNDO_STEPS = 100
     }
+}
+
+/** One row of the editor binder: a part, a chapter or a scene. */
+data class OutlineRow(
+    val kind: Kind,
+    val id: String,
+    val title: String,
+    val level: Int,
+    val wordCount: Int = 0,
+) {
+    enum class Kind { PART, CHAPTER, SCENE }
+}
+
+private fun buildOutline(
+    parts: List<Part>,
+    chapters: List<Chapter>,
+    scenes: List<Scene>,
+): List<OutlineRow> {
+    val scenesByChapter = scenes.groupBy { it.chapterId }
+    val chaptersByPart = chapters.groupBy { it.partId }
+    val rows = mutableListOf<OutlineRow>()
+
+    fun addChapters(list: List<Chapter>, level: Int) {
+        list.sortedBy { it.orderIndex }.forEach { chapter ->
+            val chapterScenes = scenesByChapter[chapter.id].orEmpty()
+            rows += OutlineRow(
+                kind = OutlineRow.Kind.CHAPTER,
+                id = chapter.id,
+                title = chapter.title,
+                level = level,
+                wordCount = chapterScenes.sumOf { it.wordCount },
+            )
+            chapterScenes.sortedBy { it.orderIndex }.forEach { scene ->
+                rows += OutlineRow(
+                    kind = OutlineRow.Kind.SCENE,
+                    id = scene.id,
+                    title = scene.title,
+                    level = level + 1,
+                    wordCount = scene.wordCount,
+                )
+            }
+        }
+    }
+
+    parts.sortedBy { it.orderIndex }.forEach { part ->
+        val partChapters = chaptersByPart[part.id].orEmpty()
+        rows += OutlineRow(
+            kind = OutlineRow.Kind.PART,
+            id = part.id,
+            title = part.title,
+            level = 0,
+            wordCount = partChapters.sumOf { ch ->
+                scenesByChapter[ch.id].orEmpty().sumOf { it.wordCount }
+            },
+        )
+        addChapters(partChapters, level = 1)
+    }
+    addChapters(chaptersByPart[null].orEmpty(), level = 0)
+    return rows
 }

@@ -36,6 +36,20 @@ class BackupRepositoryImpl @Inject constructor(
         BackupArchive(context).restoreBackupFile(archive)
     }
 
+    override suspend fun importBackup(uri: android.net.Uri): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val tmp = File(context.cacheDir, "quillora_import_backup.zip")
+            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                tmp.outputStream().use { output -> input.copyTo(output) }
+            } != null
+            if (!copied || !tmp.exists() || tmp.length() == 0L) {
+                return@runCatching false
+            }
+            database.close()
+            BackupArchive(context).restoreBackupFile(tmp)
+        }.getOrDefault(false)
+    }
+
     private fun File.toEntry(): FileEntry = FileEntry(
         name = name,
         absolutePath = absolutePath,

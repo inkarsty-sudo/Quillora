@@ -47,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
+import com.quillora.novelwriter.ui.components.SparkleLoader
 import com.quillora.novelwriter.domain.model.AiProvider
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,7 +71,7 @@ fun AiAssistantScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.ai_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -96,7 +98,7 @@ fun AiAssistantScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    SparkleLoader()
                 }
             }
             is AiAssistantViewModel.UiState.Error -> {

@@ -9,10 +9,12 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import kotlinx.coroutines.flow.first
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +35,9 @@ class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
 
+    @javax.inject.Inject
+    lateinit var observeOnboardingUseCase: com.quillora.novelwriter.domain.usecase.ObserveOnboardingUseCase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (com.quillora.novelwriter.core.crash.CrashReporter.showIfPresent(this)) {
@@ -41,6 +46,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         addOnNewIntentListener { intent -> runCatching { handleShareIntent(intent) } }
         runCatching { handleShareIntent(intent) }
+
+        // No splash screen: decide the first destination in microseconds and go.
+        val onboardingCompleted = kotlinx.coroutines.runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+            observeOnboardingUseCase().first()
+        }
 
         setContent {
             val uiState by mainViewModel.uiState.collectAsStateWithLifecycle()
@@ -56,15 +66,24 @@ class MainActivity : ComponentActivity() {
             val theme = successState?.theme ?: AppTheme.MIDNIGHT
             val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
             val accent = successState?.accentColor
-            QuilloraTheme(theme = theme, design = design, accentColor = accent) {
+            QuilloraTheme {
+                val selectionColor = MaterialTheme.colorScheme.primary
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.text.selection.LocalTextSelectionColors provides
+                        androidx.compose.foundation.text.selection.TextSelectionColors(
+                            handleColor = selectionColor,
+                            backgroundColor = selectionColor.copy(alpha = 0.20f),
+                        ),
+                ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    LockGate(content = { QuilloraNavHost() })
+                    LockGate(content = { QuilloraNavHost(onboardingCompleted = onboardingCompleted) })
                     SnackbarHost(
                         hostState = snackbarHostState,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }
                 com.quillora.novelwriter.ui.components.AutoUpdateCheck()
+                }
             }
         }
     }

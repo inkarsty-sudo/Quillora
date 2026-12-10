@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.navigation.RelationshipsRoute
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.CharacterRelationship
@@ -130,7 +131,7 @@ fun RelationshipsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.relationships_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

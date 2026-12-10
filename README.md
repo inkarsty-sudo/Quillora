@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo_src.jpg" width="112" alt="Quillora — quill and ink mark">
+<img src="assets/logo_src.jpg" width="112" alt="Quillora — white Q and fountain-pen nib on a Google-blue ribbon, rounded squircle icon">
 
 # Quillora
 
@@ -27,6 +27,20 @@ eleven. Ten craft tables, one shelf.
 
 ---
 
+## Your mark, your colors
+
+The mark is now pure Google-ecosystem language: a white Q and fountain-pen nib riding a flowing
+Google-blue ribbon, squircle-cropped so the corners stay clean. Eight hand-tuned colorways ship
+with the app; pick yours in **Settings → Appearance → App icon** (or grab the files from
+[`assets/logos/`](assets/logos/)):
+
+| | | | |
+|---|---|---|---|
+| ![Sapphire](assets/logos/quillora-logo-sapphire.png) | ![Violet](assets/logos/quillora-logo-violet.png) | ![Emerald](assets/logos/quillora-logo-emerald.png) | ![Ruby](assets/logos/quillora-logo-ruby.png) |
+| **Sapphire** | **Violet** | **Emerald** | **Ruby** |
+| ![Amber](assets/logos/quillora-logo-amber.png) | ![Teal](assets/logos/quillora-logo-teal.png) | ![Indigo](assets/logos/quillora-logo-indigo.png) | ![Graphite](assets/logos/quillora-logo-graphite.png) |
+| **Amber** | **Teal** | **Indigo** | **Graphite** |
+
 ## What's inside
 
 | Craft table | What it does |
@@ -42,16 +56,15 @@ eleven. Ten craft tables, one shelf.
 | **Focus** | Sprint timer, daily goals, focus mode, quick-settings tiles, home-screen widget, launcher shortcuts |
 | **Keep it safe** | PIN app lock, encrypted-key storage, automatic local backups, share-anything inbox |
 
-Plus: 5 hand-tuned themes, 4 interface designs (Classic · Material You · Liquid Glass · Modern),
-8 accent colors, 2 editorial typefaces (Lora & Inter), multi-pane tablet layout, and an AI writing
-assistant that only exists if you bring your own key.
+Plus: multi-pane tablet layout, 8 switchable app icons, and an AI writing assistant
+that only exists if you bring your own key.
 
-## Designed like a book, not a dashboard
+## Pure Material You
 
-Quillora borrows from the page: serif headlines, brass rules, small-caps kickers, cover blocks in
-your chosen color, and a quiet paper palette that stays out of the way at 2 a.m. Dark ink,
-sepia, midnight and OLED themes are tuned for long sessions — and the whole look re-themes
-instantly, from the editor to the statistics.
+Quillora is dressed head to toe in **Material 3 / Material You** — the same design language as
+Google's own apps. On Android 12+ the whole app takes the colors of your wallpaper, dynamically,
+and follows your system's light and dark style. Expressive shapes, bold type, floating pill
+navigation: it looks like 2026, not like a template.
 
 ## Get it
 
@@ -110,6 +123,11 @@ Quillora was built against an exhaustive ~2,000-item novel-app feature catalogue
 | Catalogue area | Status |
 |---|---|
 | Editor & formatting, focus/typewriter modes | ✅ Built |
+| Focus sprint timer (15/25/45/60 min) | ✅ Built |
+| Bottom navigation with one-tap "continue writing" | ✅ Built |
+| Editor scene strip + dynamic-color selection handles | ✅ Built |
+| Material 3 / Material You throughout (dynamic color, expressive shapes) | ✅ Built |
+| Eight app-icon colorways — pick your mark in Appearance | ✅ Built |
 | Books, parts, chapters, scenes, corkboard, templates | ✅ Built |
 | Characters, relationship map, world bible, locations, research | ✅ Built |
 | Plot grid, timeline, structure templates, name generator | ✅ Built |

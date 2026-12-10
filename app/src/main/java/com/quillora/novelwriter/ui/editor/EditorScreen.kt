@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -45,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +56,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.datastore.preferences.core.edit
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -83,7 +87,20 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.width
 import com.quillora.novelwriter.R
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Surface
+import com.quillora.novelwriter.core.theme.WaveLoader
+import kotlinx.coroutines.launch
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.core.utils.MarkdownRenderer
 import com.quillora.novelwriter.core.utils.WordCounter
 
@@ -98,13 +115,13 @@ fun EditorScreen(
     onOpenOutline: (String) -> Unit = {},
     onOpenCharacters: (String) -> Unit = {},
     onOpenWorld: (String) -> Unit = {},
+    onOpenSprint: () -> Unit = {},
     viewModel: EditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val prefs by viewModel.editorPrefs.collectAsStateWithLifecycle()
     var showMetadata by remember { mutableStateOf(false) }
     var showEditorSettings by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
     var speaking by remember { mutableStateOf(false) }
     val tts = remember { androidx.compose.runtime.mutableStateOf<TextToSpeech?>(null) }
     var locationTarget by remember { mutableStateOf<com.quillora.novelwriter.domain.model.Location?>(null) }
@@ -139,21 +156,128 @@ fun EditorScreen(
         }
     }
 
+    val drawerState = androidx.compose.material3.rememberDrawerState(
+        androidx.compose.material3.DrawerValue.Closed,
+    )
+    val drawerScope = androidx.compose.runtime.rememberCoroutineScope()
+    val successState = state as? EditorViewModel.UiState.Success
+    val hasSelection = successState?.text?.selection?.let { !it.collapsed } == true
+    var showSelectionSheet by remember { mutableStateOf(false) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
+    ) {
+    androidx.compose.material3.ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !focusMode,
+        drawerContent = {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+            ) {
+            EditorSidebar(
+                rows = viewModel.outline.collectAsStateWithLifecycle().value,
+                currentSceneId = successState?.scene?.id ?: "",
+                isBoneyard = isBoneyard,
+                commentsCount = comments.size,
+                onSceneClick = { sceneId ->
+                    drawerScope.launch { drawerState.close() }
+                    if (sceneId != successState?.scene?.id) {
+                        onOpenScene(sceneId)
+                    }
+                },
+                onOutline = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenOutline(successState?.bookId ?: "")
+                },
+                onCharacters = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenCharacters(successState?.bookId ?: "")
+                },
+                onWorld = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenWorld(successState?.bookId ?: "")
+                },
+                onAi = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenAi()
+                },
+                onSprint = {
+                    drawerScope.launch { drawerState.close() }
+                    onOpenSprint()
+                },
+                onSceneDetails = {
+                    drawerScope.launch { drawerState.close() }
+                    showMetadata = true
+                },
+                onSnapshots = {
+                    drawerScope.launch { drawerState.close() }
+                    showSnapshots = true
+                },
+                onComments = {
+                    drawerScope.launch { drawerState.close() }
+                    showComments = true
+                },
+                onSplitScene = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.splitSceneAtCursor()
+                },
+                onMergeNext = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.mergeWithNext()
+                },
+                onBoneyard = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.setBoneyard(!isBoneyard)
+                },
+                onSpellCheck = {
+                    drawerScope.launch { drawerState.close() }
+                    showSpellCheck = true
+                },
+                onFocusMode = {
+                    drawerScope.launch { drawerState.close() }
+                    viewModel.setFocusMode(true)
+                },
+                onEditorSettings = {
+                    drawerScope.launch { drawerState.close() }
+                    showEditorSettings = true
+                },
+            )
+            }
+        },
+    ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
     Scaffold(
         topBar = {
             if (!focusMode) {
                 androidx.compose.foundation.layout.Column {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
                     title = {
                         val scene = (state as? EditorViewModel.UiState.Success)?.scene
                         Text(text = scene?.title ?: "", maxLines = 1)
                     },
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.editor_back),
-                            )
+                        androidx.compose.foundation.layout.Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.editor_back),
+                                )
+                            }
+                            IconButton(
+                                onClick = { drawerScope.launch { drawerState.open() } },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Menu,
+                                    contentDescription = stringResource(R.string.binder_open),
+                                )
+                            }
                         }
                     },
                     actions = {
@@ -178,178 +302,29 @@ fun EditorScreen(
                                 contentDescription = stringResource(R.string.editor_find_replace),
                             )
                         }
-                        IconButton(onClick = onOpenAi) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = stringResource(R.string.ai_title),
-                            )
-                        }
-                        IconButton(onClick = { showSnapshots = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = stringResource(R.string.editor_snapshots),
-                            )
-                        }
-                        IconButton(onClick = { showMetadata = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.editor_metadata),
-                            )
-                        }
-                        IconButton(onClick = { showEditorSettings = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = stringResource(R.string.editor_settings),
-                            )
-                        }
-                        IconButton(onClick = { viewModel.setFocusMode(true) }) {
-                            Icon(
-                                imageVector = Icons.Default.Lock,
-                                contentDescription = stringResource(R.string.editor_focus_mode),
-                            )
-                        }
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.editor_more_actions),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuOpen,
-                            onDismissRequest = { menuOpen = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (speaking) {
-                                                R.string.editor_stop_reading
-                                            } else {
-                                                R.string.editor_read_aloud
-                                            },
-                                        ),
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    if (speaking) {
-                                        tts.value?.stop()
-                                        speaking = false
-                                    } else {
-                                        val state = uiState as? EditorViewModel.UiState.Success
-                                        if (state != null) {
-                                            val clean = state.text.text
-                                                .replace(Regex("[#*_>`]"), "")
-                                                .replace(
-                                                    Regex("\\[\\[([^\\]|]+)(\\|[^\\]]+)?\\]\\]"),
-                                                    "$1",
-                                                )
-                                                .replace(Regex("@\\[([^\\]]+)\\]\\([^)]*\\)"), "$1")
-                                            val speakNow: (TextToSpeech) -> Unit = { engine ->
-                                                engine.language = java.util.Locale.getDefault()
-                                                engine.speak(
-                                                    clean,
-                                                    TextToSpeech.QUEUE_FLUSH,
-                                                    null,
-                                                    "quillora_scene",
-                                                )
-                                                speaking = true
-                                            }
-                                            val engine = tts.value
-                                            if (engine != null) {
-                                                speakNow(engine)
-                                            } else {
-                                                tts.value = TextToSpeech(context) { status ->
-                                                    if (status == TextToSpeech.SUCCESS) {
-                                                        tts.value?.let(speakNow)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_split_scene)) },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.splitSceneAtCursor()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_merge_next)) },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.mergeWithNext()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (isBoneyard) {
-                                                R.string.editor_restore
-                                            } else {
-                                                R.string.editor_boneyard
-                                            },
-                                        ),
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    viewModel.setBoneyard(!isBoneyard)
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_comment_add)) },
-                                onClick = {
-                                    menuOpen = false
-                                    val state = uiState as? EditorViewModel.UiState.Success
-                                    val selection = state?.text?.selection
-                                    val anchor = if (selection != null && !selection.collapsed) {
-                                        state.text.text.substring(selection.min, selection.max)
-                                            .trim()
-                                    } else {
-                                        ""
-                                    }
-                                    if (anchor.isNotBlank()) {
-                                        commentAnchor = anchor
-                                        commentDraft = ""
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.editor_comments) +
-                                            " (" + comments.size + ")",
-                                    )
-                                },
-                                onClick = {
-                                    menuOpen = false
-                                    showComments = true
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.spellcheck_title)) },
-                                onClick = {
-                                    menuOpen = false
-                                    showSpellCheck = true
-                                },
-                            )
-                        }
                     },
-                )
-                com.quillora.novelwriter.ui.editor.WorkspaceTabs(
-                    bookId = (state as? EditorViewModel.UiState.Success)?.bookId ?: "",
-                    onOutline = onOpenOutline,
-                    onCharacters = onOpenCharacters,
-                    onWorld = onOpenWorld,
-                    onNotes = { showMetadata = true },
                 )
                 }
             }
         },
+            floatingActionButton = {
+                AnimatedVisibility(
+                    visible = hasSelection,
+                    enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                    exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                ) {
+                    ExtendedFloatingActionButton(
+                        onClick = { showSelectionSheet = true },
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.AutoFixHigh,
+                                contentDescription = null,
+                            )
+                        },
+                        text = { Text(stringResource(R.string.selection_enhance)) },
+                    )
+                }
+            },
     ) { paddingValues ->
         when (state) {
             EditorViewModel.UiState.Loading -> {
@@ -357,7 +332,11 @@ fun EditorScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    WaveLoader(
+                        modifier = Modifier
+                            .width(96.dp)
+                            .height(32.dp),
+                    )
                 }
             }
             is EditorViewModel.UiState.Error -> {
@@ -379,6 +358,11 @@ fun EditorScreen(
                         .padding(paddingValues)
                         .imePadding(),
                 ) {
+                    LaunchedEffect(state.scene.id) {
+                        context.userDataStore.edit { prefs ->
+                            prefs[UserPreferenceKeys.LAST_SCENE_ID] = state.scene.id
+                        }
+                    }
                     if (!focusMode) {
                         StatsBar(
                             words = WordCounter.countWords(state.text.text),
@@ -619,6 +603,49 @@ fun EditorScreen(
             onDismiss = { showEditorSettings = false },
         )
     }
+    }
+    if (showSelectionSheet) {
+        val sheetState = state as? EditorViewModel.UiState.Success
+        val sheetSelection = sheetState?.text?.selection
+        val sheetText = if (
+            sheetState != null && sheetSelection != null && !sheetSelection.collapsed
+        ) {
+            sheetState.text.text.substring(sheetSelection.min, sheetSelection.max)
+        } else {
+            ""
+        }
+        SelectionSheet(
+            selectionText = sheetText,
+            aiState = viewModel.aiEditState.collectAsStateWithLifecycle().value,
+            onPolish = {
+                viewModel.aiModifySelection(
+                    "Polish the wording while preserving meaning, voice and tense.",
+                )
+            },
+            onShorten = {
+                viewModel.aiModifySelection(
+                    "Make the text shorter and tighter without losing key details.",
+                )
+            },
+            onExpand = {
+                viewModel.aiModifySelection(
+                    "Expand the text with concrete sensory detail, keeping the voice.",
+                )
+            },
+            onSpellFix = {
+                showSelectionSheet = false
+                showSpellCheck = true
+            },
+            onReplace = {
+                viewModel.applyAiEdit()
+                showSelectionSheet = false
+            },
+            onDismissRequest = {
+                viewModel.dismissAiEdit()
+                showSelectionSheet = false
+            },
+        )
+    }
     if (showSpellCheck) {
         val spellState = uiState as? EditorViewModel.UiState.Success
         if (spellState != null) {
@@ -630,6 +657,8 @@ fun EditorScreen(
                 onDismiss = { showSpellCheck = false },
             )
         }
+        }
+    }
     }
 }
 
@@ -685,8 +714,24 @@ private fun WritingSurface(
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(
+                        if (state.unsavedChanges) {
+                            R.string.editor_unsaved
+                        } else {
+                            R.string.editor_saved
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (state.unsavedChanges) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
                 Spacer(modifier = Modifier.height(12.dp))
-                com.quillora.novelwriter.ui.components.Hairline()
+                com.quillora.novelwriter.ui.components.OrnamentDivider()
             }
         }
         if (suggestions.isNotEmpty()) {
@@ -757,6 +802,22 @@ private fun WritingSurface(
                         else -> false
                     }
                 },
+            decorationBox = { innerTextField ->
+                androidx.compose.foundation.layout.Box {
+                    if (state.text.text.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.editor_placeholder),
+                            style = TextStyle(
+                                fontSize = prefs.fontSizeSp.sp,
+                                lineHeight = prefs.lineHeightSp.sp,
+                                color = baseColor.copy(alpha = 0.38f),
+                                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                            ),
+                        )
+                    }
+                    innerTextField()
+                }
+            },
         )
         AccessoryToolbar(
             onUndo = { viewModel.undo() },

@@ -135,3 +135,36 @@ Triage of the full feature catalog. Status: ✅ done · 🔨 building (batch) ·
   version compare, APK download + system installer, auto-check on launch + Settings row);
   AiProvider extended to OpenAI, Anthropic, Gemini, Groq, Mistral, OpenRouter, Ollama and
   custom endpoints (OpenAI-compatible + Gemini + Anthropic wire formats).
+
+- Batch 8 — identity + polish (DONE): fountain-pen logo redesign (pencil tail replaced by an
+  ink pen, same bold flat style) with 8 colorways (sapphire, violet, emerald, ruby, amber,
+  teal, indigo, graphite); runtime launcher-icon switching via activity-aliases
+  (Settings → Appearance → App icon); editor save-state indicator; focus sprint timer.
+
+- Batch 9 — design language (DONE): ornament fleuron dividers (OrnamentDivider), fountain-pen
+  mark in the splash wordmark, splash entrance animation, tactile book cards (spine + page
+  edges + press micro-interaction), library empty-state with faded mark, ornament in the
+  manuscript header.
+
+- Batch 10 — navigation + editor (DONE): persistent editorial bottom bar (Library, Focus,
+  pen-mark Write quick-resume to the last scene, Names, Settings) on top-level destinations;
+  editor scene strip (titled chips, prev/next in book order); accent text-selection colors
+  app-wide; manuscript placeholder; last-scene memory.
+
+- Batch 11 — Material You everywhere (DONE): exclusive Material 3 / Material You design —
+  dynamic wallpaper colors (Android 12+), Google baseline M3 schemes elsewhere, system
+  light/dark; expressive type scale + shapes; floating pill bottom bar; theme/design/accent
+  pickers removed (onboarding + appearance) in favor of pure Material You.
+
+- Batch 12 — global search (DONE): search every book at once from the Library (scenes with
+  highlighted snippets, characters, places), one tap into the scene or book.
+
+- Batch 13 — editor binder (DONE): bottom tab bar removed; editor drawer sidebar with the
+  full manuscript tree (parts/chapters/scenes, current scene highlighted) plus book tools
+  (structure, characters, world, AI, sprint); Library gains a Continue-writing resume card.
+
+- Batch 14 — design rescue & Google-form identity (DONE): wave path direction bug fixed
+  (bottom edges now draw right-to-left, verified via PIL render), editor reduced to
+  back+sidebar+title+find with ALL tools in the binder drawer, bundled Roboto variable
+  (Material You type) with Lora display, Gemini-style sparkle AI loader + shimmer,
+  Library book carousel with page dots, new 3D gradient Q logo with pen nib in 8 colorways.

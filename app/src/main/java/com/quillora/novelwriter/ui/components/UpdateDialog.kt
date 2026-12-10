@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.quillora.novelwriter.data.preferences.userDataStore
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.core.update.UpdateChecker
 import com.quillora.novelwriter.core.update.UpdateInstaller
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +123,7 @@ fun UpdateDialog(controller: UpdateController, onDismiss: () -> Unit) {
                     Column {
                         Text(stringResource(R.string.update_checking))
                         Spacer(modifier = Modifier.height(12.dp))
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 },
                 confirmButton = {},
@@ -175,7 +178,7 @@ fun UpdateDialog(controller: UpdateController, onDismiss: () -> Unit) {
                     Column {
                         Text(stringResource(R.string.update_downloading))
                         Spacer(modifier = Modifier.height(12.dp))
-                        CircularProgressIndicator()
+                        WaveLoader()
                     }
                 },
                 confirmButton = {},
@@ -222,7 +225,12 @@ fun AutoUpdateCheck() {
     LaunchedEffect(Unit) {
         if (!started.value) {
             started.value = true
-            controller.check(context, silentUnlessUpdate = true)
+            val updatesOn = context.userDataStore.data.first()[
+                com.quillora.novelwriter.data.preferences.UserPreferenceKeys.UPDATES_SERVICES,
+            ] ?: true
+            if (updatesOn) {
+                controller.check(context, silentUnlessUpdate = true)
+            }
         }
     }
     UpdateDialog(controller = controller, onDismiss = { controller.dismiss() })
