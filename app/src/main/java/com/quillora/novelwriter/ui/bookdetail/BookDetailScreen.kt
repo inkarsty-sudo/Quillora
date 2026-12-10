@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.ChapterStatus
 import com.quillora.novelwriter.domain.model.Part
@@ -95,7 +96,7 @@ fun BookDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = {
                     val title = (state as? BookDetailViewModel.UiState.Success)?.book?.title ?: ""
                     Text(text = title, maxLines = 1)

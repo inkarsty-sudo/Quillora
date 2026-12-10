@@ -156,7 +156,19 @@ private fun BinderRow(
                 color = onContainer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
             )
+            if (row.wordCount > 0) {
+                Text(
+                    text = formatWordCount(row.wordCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
         }
     }
 }
@@ -174,4 +186,9 @@ private fun ToolRow(
         onClick = onClick,
         modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
     )
+}
+
+private fun formatWordCount(words: Int): String = when {
+    words >= 1000 -> (words / 1000).toString() + "." + ((words % 1000) / 100) + "k"
+    else -> words.toString()
 }

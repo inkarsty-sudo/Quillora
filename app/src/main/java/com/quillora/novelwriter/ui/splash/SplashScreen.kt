@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.WaveDivider
 import com.quillora.novelwriter.ui.components.OrnamentDivider
 import com.quillora.novelwriter.ui.components.QuilloraLogo
 import com.quillora.novelwriter.ui.components.SectionLabel
@@ -78,11 +80,11 @@ fun SplashScreen(
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = enterAlpha),
         )
         Spacer(modifier = Modifier.height(14.dp))
-        Box(
+        WaveDivider(
             modifier = Modifier
-                .width(72.dp)
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.primary),
+                .width(140.dp)
+                .height(12.dp)
+                .alpha(enterAlpha),
         )
         Spacer(modifier = Modifier.height(14.dp))
         SectionLabel(text = stringResource(R.string.tagline))

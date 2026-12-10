@@ -57,6 +57,7 @@ import com.patrykandpatrick.vico.core.axis.formatter.AxisValueFormatter
 import com.patrykandpatrick.vico.core.entry.ChartEntryModelProducer
 import com.patrykandpatrick.vico.core.entry.FloatEntry
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +70,7 @@ fun StatsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.stats_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

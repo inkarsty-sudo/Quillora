@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.ui.components.SectionLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +59,7 @@ fun GlobalSearchScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(stringResource(R.string.search_all_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

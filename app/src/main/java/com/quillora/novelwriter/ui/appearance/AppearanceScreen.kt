@@ -59,6 +59,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.settings.AppIconManager
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
@@ -103,7 +104,7 @@ fun AppearanceScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(text = stringResource(R.string.home_appearance_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {

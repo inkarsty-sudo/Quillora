@@ -633,6 +633,7 @@ data class OutlineRow(
     val id: String,
     val title: String,
     val level: Int,
+    val wordCount: Int = 0,
 ) {
     enum class Kind { PART, CHAPTER, SCENE }
 }
@@ -648,31 +649,38 @@ private fun buildOutline(
 
     fun addChapters(list: List<Chapter>, level: Int) {
         list.sortedBy { it.orderIndex }.forEach { chapter ->
+            val chapterScenes = scenesByChapter[chapter.id].orEmpty()
             rows += OutlineRow(
                 kind = OutlineRow.Kind.CHAPTER,
                 id = chapter.id,
                 title = chapter.title,
                 level = level,
+                wordCount = chapterScenes.sumOf { it.wordCount },
             )
-            scenesByChapter[chapter.id].orEmpty().sortedBy { it.orderIndex }.forEach { scene ->
+            chapterScenes.sortedBy { it.orderIndex }.forEach { scene ->
                 rows += OutlineRow(
                     kind = OutlineRow.Kind.SCENE,
                     id = scene.id,
                     title = scene.title,
                     level = level + 1,
+                    wordCount = scene.wordCount,
                 )
             }
         }
     }
 
     parts.sortedBy { it.orderIndex }.forEach { part ->
+        val partChapters = chaptersByPart[part.id].orEmpty()
         rows += OutlineRow(
             kind = OutlineRow.Kind.PART,
             id = part.id,
             title = part.title,
             level = 0,
+            wordCount = partChapters.sumOf { ch ->
+                scenesByChapter[ch.id].orEmpty().sumOf { it.wordCount }
+            },
         )
-        addChapters(chaptersByPart[part.id].orEmpty(), level = 1)
+        addChapters(partChapters, level = 1)
     }
     addChapters(chaptersByPart[null].orEmpty(), level = 0)
     return rows

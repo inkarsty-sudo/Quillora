@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.core.theme.EditorialDisplay
 import com.quillora.novelwriter.ui.components.Hairline
@@ -52,7 +53,7 @@ fun ReviewScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            WaveTopBar(
                 title = { Text(text = stringResource(R.string.review_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
