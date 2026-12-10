@@ -502,6 +502,7 @@ private fun CarouselBookCard(
     }
 }
 
+@Composable
 private fun SwipeToDeleteBookCard(
     book: Book,
     onBookClick: () -> Unit,
