@@ -11,52 +11,74 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Outline
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.sin
+
+private fun wavePillPath(size: Size): Path {
+    val amp = (size.height * 0.08f).coerceAtMost(size.height / 3f)
+    val wavelength = (size.width / 3f).coerceAtLeast(24f)
+    val path = Path()
+    path.moveTo(0f, amp)
+    path.appendWaves(size.width, amp, amp, wavelength, downward = true)
+    path.lineTo(size.width, size.height - amp)
+    path.appendWaves(size.width, size.height - amp, amp, wavelength, downward = false)
+    path.close()
+    return path
+}
 
 /**
  * A pill-like bar whose top and bottom edges flow as gentle waves.
- * Perfect for buttons and cards.
+ * CornerBasedShape so it can live in MaterialTheme.shapes for every
+ * button, card and dialog.
  */
-fun wavePillShape(amplitude: Dp = 2.5.dp, wavelength: Dp = 56.dp): Shape =
-    GenericShape { size, _ ->
-        val amp = amplitude.toPx()
-        val wl = wavelength.toPx().coerceAtLeast(24f)
-        val midTop = amp
-        val midBottom = size.height - amp
-        moveTo(0f, midTop)
-        appendWaves(size.width, midTop, amp, wl, downward = true)
-        lineTo(size.width, midBottom)
-        appendWaves(size.width, midBottom, amp, wl, downward = false)
-        close()
-    }
+class WavePillShape : CornerBasedShape(
+    topStart = CornerSize(0.dp),
+    topEnd = CornerSize(0.dp),
+    bottomEnd = CornerSize(0.dp),
+    bottomStart = CornerSize(0.dp),
+) {
+    override fun createOutline(
+        size: Size,
+        topStart: Float,
+        topEnd: Float,
+        bottomEnd: Float,
+        bottomStart: Float,
+        layoutDirection: LayoutDirection,
+    ): Outline = Outline.Generic(wavePillPath(size))
 
-/**
- * A rectangle whose bottom edge flows as a wave — for app bars,
- * toolbars and stats bars.
- */
-fun waveBarShape(amplitude: Dp = 3.dp, wavelength: Dp = 72.dp): Shape =
-    GenericShape { size, _ ->
-        val amp = amplitude.toPx()
-        val wl = wavelength.toPx().coerceAtLeast(24f)
-        val midBottom = size.height - amp
-        moveTo(0f, 0f)
-        lineTo(size.width, 0f)
-        lineTo(size.width, midBottom)
-        appendWaves(size.width, midBottom, amp, wl, downward = false)
-        close()
-    }
+    override fun copy(
+        topStart: CornerSize,
+        topEnd: CornerSize,
+        bottomEnd: CornerSize,
+        bottomStart: CornerSize,
+    ): CornerBasedShape = this
+}
+
+/** A rectangle whose bottom edge flows as a wave — for app bars and toolbars. */
+fun waveBarShape(): Shape = GenericShape { size, _ ->
+    val amp = (size.height * 0.14f).coerceAtLeast(4f)
+    val wavelength = (size.width / 4f).coerceAtLeast(24f)
+    val midBottom = size.height - amp
+    moveTo(0f, 0f)
+    lineTo(size.width, 0f)
+    lineTo(size.width, midBottom)
+    appendWaves(size.width, midBottom, amp, wavelength, downward = false)
+    close()
+}
 
 private fun Path.appendWaves(width: Float, baseY: Float, amp: Float, wavelength: Float, downward: Boolean) {
     val sign = if (downward) -1f else 1f
@@ -79,7 +101,7 @@ private fun Path.appendWaves(width: Float, baseY: Float, amp: Float, wavelength:
 @Composable
 fun WaveLoader(
     modifier: Modifier = Modifier.size(width = 96.dp, height = 28.dp),
-    color: Color = MaterialThemeColorPrimary(),
+    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
 ) {
     val transition = rememberInfiniteTransition(label = "wave-loader")
     val phase by transition.animateFloat(
@@ -120,7 +142,7 @@ fun WaveLoader(
 @Composable
 fun WaveDivider(
     modifier: Modifier = Modifier,
-    color: Color = MaterialThemeColorPrimary(),
+    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
 ) {
     Canvas(modifier = modifier) {
         val amplitude = size.height / 2f
@@ -139,7 +161,3 @@ fun WaveDivider(
         drawPath(path = path, color = color, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
     }
 }
-
-@Composable
-private fun MaterialThemeColorPrimary(): Color =
-    androidx.compose.material3.MaterialTheme.colorScheme.primary

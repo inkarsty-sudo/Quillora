@@ -20,14 +20,14 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Material 3 Expressive shape family: the Quillora wave motif.
- * Buttons, cards and bars flow; small UI (menus, fields) stays rounded.
+ * Buttons, cards, dialogs and bars flow; small UI (menus, fields) stays rounded.
  */
 val QuilloraShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
     small = RoundedCornerShape(16.dp),
-    medium = wavePillShape(amplitude = 2.5.dp, wavelength = 56.dp),
-    large = wavePillShape(amplitude = 3.5.dp, wavelength = 72.dp),
-    extraLarge = wavePillShape(amplitude = 3.dp, wavelength = 88.dp),
+    medium = WavePillShape(),
+    large = WavePillShape(),
+    extraLarge = WavePillShape(),
 )
 
 @Composable
