@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo_src.jpg" width="112" alt="Quillora — fountain pen and Q mark">
+<img src="assets/logo_src.jpg" width="112" alt="Quillora — white Q and fountain-pen nib on a Google-blue ribbon, rounded squircle icon">
 
 # Quillora
 
@@ -29,7 +29,8 @@ eleven. Ten craft tables, one shelf.
 
 ## Your mark, your colors
 
-The pencil is gone — Quillora's Q now carries a fountain pen. Eight hand-tuned colorways ship
+The mark is now pure Google-ecosystem language: a white Q and fountain-pen nib riding a flowing
+Google-blue ribbon, squircle-cropped so the corners stay clean. Eight hand-tuned colorways ship
 with the app; pick yours in **Settings → Appearance → App icon** (or grab the files from
 [`assets/logos/`](assets/logos/)):
 
