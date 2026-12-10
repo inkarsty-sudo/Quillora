@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.Brand
+import com.quillora.novelwriter.core.theme.RibbonStrip
 import com.quillora.novelwriter.domain.model.BookStatus
 import com.quillora.novelwriter.ui.components.BigPillButton
 import com.quillora.novelwriter.ui.components.SelectableChoiceCard
@@ -162,6 +165,8 @@ fun BookCreationFlow(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(modifier = Modifier.height(6.dp))
+                        StepHero(step = s)
+                        Spacer(modifier = Modifier.height(18.dp))
                         when (s) {
                             0 -> StepIdentity(
                                 title = title,
@@ -223,6 +228,7 @@ fun BookCreationFlow(
                         } else {
                             stringResource(R.string.create_btn_next)
                         },
+                        gradient = true,
                         onClick = {
                             if (step == 0 && title.isBlank()) {
                                 titleError = true
@@ -266,7 +272,7 @@ private fun StepPills(step: Int, modifier: Modifier = Modifier) {
                     .width(if (index == step) 28.dp else 12.dp)
                     .background(
                         color = if (active) {
-                            MaterialTheme.colorScheme.primary
+                            Brand.ribbon[index % Brand.ribbon.size]
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHighest
                         },
@@ -285,18 +291,7 @@ private fun StepIdentity(
     onAuthor: (String) -> Unit,
     titleError: Boolean,
 ) {
-    Text(
-        text = stringResource(R.string.create_step_title),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-    )
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-        text = stringResource(R.string.create_hint_title),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(modifier = Modifier.height(20.dp))
+    Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
         value = title,
         onValueChange = onTitle,
@@ -331,18 +326,7 @@ private fun StepWorld(
     status: BookStatus,
     onStatus: (BookStatus) -> Unit,
 ) {
-    Text(
-        text = stringResource(R.string.create_step_genre),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-    )
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-        text = stringResource(R.string.create_genre_hint),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(8.dp))
     FlowChips(
         labels = genreChoices.map { stringResource(it.labelRes) },
         selected = genreSelected.map { genreChoices.indexOfFirst { c -> c.labelRes == it } }.toSet(),
@@ -380,18 +364,7 @@ private fun StepJourney(
     daily: Int,
     onDaily: (Int) -> Unit,
 ) {
-    Text(
-        text = stringResource(R.string.create_step_setup),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-    )
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-        text = stringResource(R.string.create_hint_cover),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         coverSwatches.take(4).forEach { swatch ->
             CoverSwatch(color = Color(swatch), selected = coverColor == swatch, onClick = { onCover(swatch) })
@@ -440,18 +413,7 @@ private fun StepPremise(
     target: Int,
     daily: Int,
 ) {
-    Text(
-        text = stringResource(R.string.create_step_premise),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold,
-    )
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-        text = stringResource(R.string.create_hint_premise),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
         value = premise,
         onValueChange = onPremise,
@@ -573,6 +535,46 @@ private fun FlowChips(
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun StepHero(step: Int) {
+    val (titleRes, hintRes) = when (step) {
+        0 -> R.string.create_step_title to R.string.create_hint_title
+        1 -> R.string.create_step_genre to R.string.create_genre_hint
+        2 -> R.string.create_step_setup to R.string.create_hint_cover
+        else -> R.string.create_step_premise to R.string.create_hint_premise
+    }
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .background(Brand.blueGradient)
+            .padding(22.dp),
+    ) {
+        Text(
+            text = "Q",
+            style = MaterialTheme.typography.displayLarge,
+            color = Color.White.copy(alpha = 0.13f),
+            modifier = Modifier.align(Alignment.BottomEnd),
+        )
+        Column {
+            RibbonStrip(modifier = Modifier.width(120.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = stringResource(titleRes),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(hintRes),
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.85f),
+            )
         }
     }
 }

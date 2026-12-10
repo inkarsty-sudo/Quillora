@@ -89,6 +89,11 @@ fun SplashScreen(
                 .alpha(enterAlpha),
         )
         Spacer(modifier = Modifier.height(14.dp))
+        com.quillora.novelwriter.core.theme.RibbonDots(
+            modifier = Modifier.alpha(enterAlpha),
+            dotSize = 9.dp,
+        )
+        Spacer(modifier = Modifier.height(14.dp))
         SectionLabel(text = stringResource(R.string.tagline))
         if (showErrorContinue) {
             Spacer(modifier = Modifier.height(24.dp))

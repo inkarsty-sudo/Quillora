@@ -349,11 +349,17 @@ private fun EditorialHeader(
                 .fillMaxWidth()
                 .padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 10.dp),
         ) {
-            Text(
-                text = stringResource(R.string.library_title),
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            androidx.compose.foundation.layout.Column {
+                Text(
+                    text = stringResource(R.string.library_title),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                com.quillora.novelwriter.core.theme.RibbonStrip(
+                    modifier = Modifier.width(110.dp),
+                )
+            }
             Spacer(modifier = Modifier.weight(1f))
             IconButton(onClick = onOpenSearchAll) {
                 Icon(

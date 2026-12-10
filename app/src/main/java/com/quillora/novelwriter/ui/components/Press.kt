@@ -112,6 +112,7 @@ fun BigPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     emphasized: Boolean = true,
+    gradient: Boolean = false,
     enabled: Boolean = true,
 ) {
     val press = rememberPressScale()
@@ -122,14 +123,20 @@ fun BigPillButton(
     }
     val content = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        emphasized -> MaterialTheme.colorScheme.onPrimary
+        emphasized -> Color.White
         else -> MaterialTheme.colorScheme.onSurface
+    }
+    val shape = CircleShape
+    val base = if (gradient && enabled && emphasized) {
+        Modifier.background(brush = com.quillora.novelwriter.core.theme.Brand.blueGradient, shape = shape)
+    } else {
+        Modifier.background(container, shape)
     }
     Box(
         modifier = modifier
             .height(56.dp)
             .pressScale(press)
-            .background(container, CircleShape)
+            .then(base)
             .bouncyClick(press, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
