@@ -958,10 +958,10 @@ private fun Sparkle(modifier: Modifier = Modifier, size: Dp = 14.dp, color: Colo
         val h = this.size.height
         val path = Path().apply {
             moveTo(w / 2f, 0f)
-            quadTo(w / 2f, h / 2f, w, h / 2f)
-            quadTo(w / 2f, h / 2f, w / 2f, h)
-            quadTo(w / 2f, h / 2f, 0f, h / 2f)
-            quadTo(w / 2f, h / 2f, w / 2f, 0f)
+            quadraticTo(w / 2f, h / 2f, w, h / 2f)
+            quadraticTo(w / 2f, h / 2f, w / 2f, h)
+            quadraticTo(w / 2f, h / 2f, 0f, h / 2f)
+            quadraticTo(w / 2f, h / 2f, w / 2f, 0f)
             close()
         }
         drawPath(path = path, color = color)
