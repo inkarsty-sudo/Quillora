@@ -98,7 +98,6 @@ import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Surface
 import com.quillora.novelwriter.core.theme.WaveLoader
-import com.quillora.novelwriter.core.theme.waveBarShape
 import kotlinx.coroutines.launch
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
@@ -241,15 +240,11 @@ fun EditorScreen(
     Scaffold(
         topBar = {
             if (!focusMode) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = waveBarShape(),
-                ) {
                 androidx.compose.foundation.layout.Column {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                        scrolledContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ),
                     title = {
                         val scene = (state as? EditorViewModel.UiState.Success)?.scene
@@ -299,7 +294,6 @@ fun EditorScreen(
                         }
                     },
                 )
-                }
                 }
             }
         },

@@ -161,7 +161,13 @@ fun BookshelfScreen(
                 .fillMaxSize()
                 .padding(paddingValues),
         ) {
-            if (searchVisible) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = searchVisible,
+                enter = androidx.compose.animation.expandVertically() +
+                    androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.shrinkVertically() +
+                    androidx.compose.animation.fadeOut(),
+            ) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = viewModel::onQueryChange,
@@ -461,7 +467,7 @@ private fun CarouselBookCard(
             .fillMaxWidth()
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
+                indication = androidx.compose.foundation.LocalIndication.current,
                 onClick = onClick,
             ),
     ) {
@@ -589,7 +595,7 @@ private fun BookCard(
             .fillMaxWidth()
             .clickable(
                 interactionSource = interactionSource,
-                indication = null,
+                indication = androidx.compose.foundation.LocalIndication.current,
                 onClick = onClick,
             ),
     ) {
