@@ -3,17 +3,22 @@
 
 package com.quillora.novelwriter.ui.bookshelf
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.domain.model.Book
 import com.quillora.novelwriter.domain.model.BookStatus
 import com.quillora.novelwriter.domain.usecase.CreateBookUseCase
 import com.quillora.novelwriter.domain.usecase.DeleteBookUseCase
+import com.quillora.novelwriter.domain.usecase.ObserveBookWordsUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveBooksUseCase
 import com.quillora.novelwriter.domain.usecase.ObserveWritingLogsUseCase
 import com.quillora.novelwriter.domain.usecase.RestoreBookUseCase
 import com.quillora.novelwriter.domain.usecase.UpdateBookUseCase
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,12 +27,18 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -38,7 +49,15 @@ class BookshelfViewModel @Inject constructor(
     private val updateBookUseCase: UpdateBookUseCase,
     private val deleteBookUseCase: DeleteBookUseCase,
     private val restoreBookUseCase: RestoreBookUseCase,
+    private val observeBookWordsUseCase: ObserveBookWordsUseCase,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
+
+    data class DayWords(
+        val label: String,
+        val words: Int,
+        val isToday: Boolean,
+    )
 
     sealed interface UiState {
         data object Loading : UiState
@@ -48,6 +67,8 @@ class BookshelfViewModel @Inject constructor(
             val todayWords: Int = 0,
             val goalWords: Int = 500,
             val streakDays: Int = 0,
+            val penName: String = "",
+            val weekDays: List<DayWords> = emptyList(),
         ) : UiState
         data class Error(val messageRes: Int) : UiState
     }
@@ -60,8 +81,13 @@ class BookshelfViewModel @Inject constructor(
     private val debouncedQuery = MutableStateFlow("")
     private var lastDeleted: Book? = null
 
+    private val penNameFlow = context.userDataStore.data
+        .map { it[UserPreferenceKeys.PEN_NAME] ?: "" }
+        .distinctUntilChanged()
+
     val uiState: StateFlow<UiState> =
-        combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase()) { books, query, logs ->
+        combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase(), penNameFlow) {
+            books, query, logs, penName ->
             val filtered = if (query.isBlank()) {
                 books
             } else {
@@ -71,13 +97,28 @@ class BookshelfViewModel @Inject constructor(
                         book.genre.contains(query, ignoreCase = true)
                 }
             }
-            val today = LocalDate.now().toString()
+            val now = LocalDate.now()
+            val today = now.toString()
+            val weekStart = now.with(DayOfWeek.MONDAY)
+            val weekDays = (0L..6L).map { offset ->
+                val date = weekStart.plusDays(offset)
+                DayWords(
+                    label = date.dayOfWeek.getDisplayName(
+                        java.time.format.TextStyle.SHORT,
+                        Locale.getDefault(),
+                    ),
+                    words = logs.filter { it.date == date.toString() }.sumOf { it.wordCount },
+                    isToday = date == now,
+                )
+            }
             UiState.Success(
                 books = filtered,
                 query = query,
                 todayWords = logs.filter { it.date == today }.sumOf { it.wordCount },
                 goalWords = books.map { it.dailyGoal }.filter { it > 0 }.maxOrNull() ?: 500,
                 streakDays = streakDays(logs),
+                penName = penName,
+                weekDays = weekDays,
             ) as UiState
         }
             .catch { emit(UiState.Error(R.string.error_generic)) }
@@ -86,6 +127,18 @@ class BookshelfViewModel @Inject constructor(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = UiState.Loading,
             )
+
+    val currentWords: StateFlow<Int> = uiState
+        .map { state -> (state as? UiState.Success)?.books?.maxByOrNull { it.updatedAt }?.id }
+        .distinctUntilChanged()
+        .flatMapLatest { id ->
+            if (id == null) flowOf(0) else observeBookWordsUseCase(id)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = 0,
+        )
 
     init {
         viewModelScope.launch {
