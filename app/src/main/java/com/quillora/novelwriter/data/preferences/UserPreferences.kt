@@ -32,4 +32,8 @@ object UserPreferenceKeys {
     val ACCENT_COLOR = intPreferencesKey("accent_color")
     val APP_ICON = stringPreferencesKey("app_icon")
     val LAST_SCENE_ID = stringPreferencesKey("last_scene_id")
+    val PEN_NAME = stringPreferencesKey("pen_name")
+    val ONLINE_SPELL_SERVICES = booleanPreferencesKey("online_spell_services")
+    val AI_SERVICES = booleanPreferencesKey("ai_services")
+    val UPDATES_SERVICES = booleanPreferencesKey("updates_services")
 }

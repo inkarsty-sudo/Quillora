@@ -47,7 +47,8 @@ import com.quillora.novelwriter.ui.editor.EditorScreen
 import com.quillora.novelwriter.ui.export.ExportScreen
 import com.quillora.novelwriter.ui.files.FilesBrowserScreen
 import com.quillora.novelwriter.ui.globalsearch.GlobalSearchScreen
-import com.quillora.novelwriter.ui.onboarding.OnboardingScreen
+import com.quillora.novelwriter.ui.onboarding.AiServiceGate
+import com.quillora.novelwriter.ui.onboarding.OnboardingFlowScreen
 import com.quillora.novelwriter.ui.research.ResearchScreen
 import com.quillora.novelwriter.ui.review.ReviewScreen
 import com.quillora.novelwriter.ui.plot.PlotGridScreen
@@ -106,7 +107,7 @@ fun QuilloraNavHost(
             )
         }
         composable<OnboardingRoute> {
-            OnboardingScreen(
+            OnboardingFlowScreen(
                 onCompleted = {
                     navController.navigate(BookshelfRoute) {
                         popUpTo<OnboardingRoute> { inclusive = true }
@@ -177,7 +178,9 @@ fun QuilloraNavHost(
             )
         }
         composable<AiAssistantRoute> {
-            AiAssistantScreen(onBack = { navController.popBackStack() })
+            AiServiceGate {
+                AiAssistantScreen(onBack = { navController.popBackStack() })
+            }
         }
         composable<BibleRoute> {
             BibleScreen(onBack = { navController.popBackStack() })

@@ -18,6 +18,36 @@
     <string name="splash_error_continue">Continue</string>
 
     <!-- Onboarding -->
+    <string name="penname_top">Hey,</string>
+    <string name="penname_accent">how should\nwe call you?</string>
+    <string name="penname_hint">Put your pen name</string>
+    <string name="penname_subtitle">You can always change this later.</string>
+    <string name="penname_skip">Skip</string>
+    <string name="notif_title">Notifications</string>
+    <string name="notif_body">Enable notifications to get writing reminders and streak nudges right from the lock screen.</string>
+    <string name="notif_granted">Permission Granted</string>
+    <string name="notif_enable">Enable notifications</string>
+    <string name="backup_title">Do you have a\nbackup?</string>
+    <string name="backup_body">Restore an existing Quillora backup to skip setup on this device.</string>
+    <string name="backup_skip">Skip / Not now</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_restored">Backup restored \u2014 welcome back.</string>
+    <string name="services_title">Optional online services</string>
+    <string name="services_body">Quillora works offline by default. Turn on any optional services you want to use \u2014 you can change these anytime in Settings.</string>
+    <string name="services_spell_title">Online spell check</string>
+    <string name="services_spell_desc">Allow grammar and spelling checks with LanguageTool when local dictionaries miss.</string>
+    <string name="services_ai_title">AI writing assistant</string>
+    <string name="services_ai_desc">Optional AI help with your own API key \u2014 nothing is sent without you.</string>
+    <string name="services_updates_title">Update checks</string>
+    <string name="services_updates_desc">Check for new Quillora releases in the background.</string>
+    <string name="allset_title">All Set!</string>
+    <string name="allset_subtitle">You\u2019re ready to write your story.</string>
+    <string name="flow_step_of">Step %1$d of %2$d</string>
+    <string name="flow_cd_next">Continue</string>
+    <string name="flow_cd_done">Finish setup</string>
+    <string name="ai_off_title">AI assistant is off</string>
+    <string name="ai_off_body">You turned the AI assistant off during setup. Turn it back on to get help.</string>
+    <string name="ai_off_enable">Turn on AI</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_back">Back</string>

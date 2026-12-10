@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import com.quillora.novelwriter.data.preferences.userDataStore
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -223,7 +225,12 @@ fun AutoUpdateCheck() {
     LaunchedEffect(Unit) {
         if (!started.value) {
             started.value = true
-            controller.check(context, silentUnlessUpdate = true)
+            val updatesOn = context.userDataStore.data.first()[
+                com.quillora.novelwriter.data.preferences.UserPreferenceKeys.UPDATES_SERVICES,
+            ] ?: true
+            if (updatesOn) {
+                controller.check(context, silentUnlessUpdate = true)
+            }
         }
     }
     UpdateDialog(controller = controller, onDismiss = { controller.dismiss() })

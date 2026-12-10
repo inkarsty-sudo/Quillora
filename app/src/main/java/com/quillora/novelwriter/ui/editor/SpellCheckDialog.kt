@@ -17,6 +17,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
+import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
+import com.quillora.novelwriter.data.preferences.userDataStore
+import kotlinx.coroutines.flow.first
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +54,14 @@ fun SpellCheckDialog(
                 .takeIf { it in SpellChecker.languages } ?: "en",
         )
     }
+    val spellContext = LocalContext.current
     var online by remember { mutableStateOf(false) }
+    var spellServiceOn by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val prefs = spellContext.userDataStore.data.first()
+        spellServiceOn = prefs[UserPreferenceKeys.ONLINE_SPELL_SERVICES] ?: true
+        online = spellServiceOn
+    }
     var running by remember { mutableStateOf(false) }
     var issues by remember { mutableStateOf<List<SpellIssue>>(emptyList()) }
     var checked by remember { mutableStateOf(false) }
@@ -78,7 +88,9 @@ fun SpellCheckDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
-                    Switch(checked = online, onCheckedChange = { online = it })
+                    if (spellServiceOn) {
+                        Switch(checked = online, onCheckedChange = { online = it })
+                    }
                     Text(
                         text = stringResource(R.string.spellcheck_online),
                         style = MaterialTheme.typography.bodyMedium,
