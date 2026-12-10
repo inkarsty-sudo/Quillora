@@ -145,7 +145,7 @@ fun OnboardingFlowScreen(
             when (s) {
                 0 -> Box(modifier = Modifier.fillMaxSize()) { PenNamePage(
                     name = viewModel.penName,
-                    onName = viewModel::setPenName,
+                    onName = viewModel::updatePenName,
                     onNext = { step = 1 },
                 )
                 }

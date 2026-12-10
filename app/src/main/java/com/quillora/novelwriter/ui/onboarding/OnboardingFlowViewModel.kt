@@ -57,7 +57,7 @@ class OnboardingFlowViewModel @Inject constructor(
         }
     }
 
-    fun setPenName(value: String) {
+    fun updatePenName(value: String) {
         penName = value
         viewModelScope.launch {
             context.userDataStore.edit { it[UserPreferenceKeys.PEN_NAME] = value.trim() }
