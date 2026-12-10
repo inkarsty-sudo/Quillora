@@ -189,6 +189,7 @@ fun BookCreationFlow(
                             else -> StepPremise(
                                 premise = premise,
                                 onPremise = { premise = it },
+                                genreLabels = genreLabels,
                                 title = title,
                                 genreSelected = genreSelected,
                                 status = status,
@@ -432,6 +433,7 @@ private fun StepJourney(
 private fun StepPremise(
     premise: String,
     onPremise: (String) -> Unit,
+    genreLabels: List<String>,
     title: String,
     genreSelected: Set<Int>,
     status: BookStatus,
@@ -474,9 +476,8 @@ private fun StepPremise(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = listOfNotNull(
-                    genreSelected.takeIf { it.isNotEmpty() }?.joinToString(", ") {
-                        genreChoices.first { c -> c.labelRes == it }
-                            .let { c -> stringResource(c.labelRes) }
+                    genreSelected.takeIf { it.isNotEmpty() }?.joinToString(", ") { id ->
+                        genreLabels[genreChoices.indexOfFirst { it.labelRes == id }]
                     },
                     stringResource(
                         when (status) {

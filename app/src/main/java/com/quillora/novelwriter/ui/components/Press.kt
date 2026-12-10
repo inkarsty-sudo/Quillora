@@ -89,6 +89,7 @@ fun Modifier.pressScale(state: PressScaleState): Modifier = scale(state.scale.va
  * Click handler wired to [state]'s interaction source so [pressScale] reacts.
  * Use together: `Modifier.pressScale(state).bouncyClick(state, onClick = …)`.
  */
+@Composable
 fun Modifier.bouncyClick(
     state: PressScaleState,
     enabled: Boolean = true,
