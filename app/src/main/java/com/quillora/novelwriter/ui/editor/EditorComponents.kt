@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,6 +56,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.EditorFontFamily
 import com.quillora.novelwriter.domain.model.EditorPrefs
@@ -97,23 +102,11 @@ fun StatsBar(
                 )
             }
         }
-        Text(
-            text = stringResource(R.string.editor_words, words),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = stringResource(R.string.editor_chars, chars),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = stringResource(R.string.editor_reading_time, readingMinutes),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        StatChip(stringResource(R.string.editor_words, words))
+        Spacer(modifier = Modifier.width(8.dp))
+        StatChip(stringResource(R.string.editor_chars, chars))
+        Spacer(modifier = Modifier.width(8.dp))
+        StatChip(stringResource(R.string.editor_reading_time, readingMinutes))
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = stringResource(if (unsavedChanges) R.string.editor_unsaved else R.string.editor_saved),
@@ -123,6 +116,24 @@ fun StatsBar(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+        )
+    }
+}
+
+@Composable
+private fun StatChip(text: String) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(com.quillora.novelwriter.core.theme.StageColors.Chip)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = com.quillora.novelwriter.core.theme.StageColors.Body,
         )
     }
 }
@@ -494,8 +505,8 @@ fun AccessoryToolbar(
     onItalic: () -> Unit = {},
 ) {
     androidx.compose.material3.Surface(
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = com.quillora.novelwriter.core.theme.StageColors.Pill,
         shadowElevation = 8.dp,
         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -574,8 +585,8 @@ fun WorkspaceTabs(
     onWorld: (String) -> Unit,
     onNotes: () -> Unit,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val primary = com.quillora.novelwriter.core.theme.StageColors.TileIcon
+    val muted = com.quillora.novelwriter.core.theme.StageColors.Body
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -605,26 +616,29 @@ private fun WorkspaceTab(
     color: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val press = com.quillora.novelwriter.ui.components.rememberPressScale()
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 4.dp, vertical = 6.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                color = if (selected) {
+                    com.quillora.novelwriter.core.theme.StageColors.Highlight
+                } else {
+                    androidx.compose.ui.graphics.Color.Transparent
+                },
+            )
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
+            fontFamily = com.quillora.novelwriter.core.theme.BalooFamily,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = color,
-        )
-        Spacer(modifier = Modifier.height(5.dp))
-        Box(
-            modifier = Modifier
-                .width(22.dp)
-                .height(2.dp)
-                .background(
-                    color = if (selected) color else androidx.compose.ui.graphics.Color.Transparent,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(1.dp),
-                ),
         )
     }
 }

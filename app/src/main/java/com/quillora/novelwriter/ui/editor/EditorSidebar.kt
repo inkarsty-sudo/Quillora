@@ -1,19 +1,21 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/editor/EditorSidebar.kt
-// The binder: every part, chapter and scene at a glance — plus scene actions
-// and book tools. This is THE navigation of the editor.
+// Right-side binder drawer: scene tree + scene tools + app tools, restyled to
+// the stage language — 20dp rows on deep slate, teal gradient icon tiles,
+// soft-cyan selected highlight, Baloo 2 titles. No outlines, no chevrons.
 
 package com.quillora.novelwriter.ui.editor
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -36,25 +38,24 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.quillora.novelwriter.R
+import com.quillora.novelwriter.core.theme.StageColors
 import com.quillora.novelwriter.ui.components.SectionLabel
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
+import com.quillora.novelwriter.ui.settings.SettingsIconTile
 
-/**
- * Editor drawer: the manuscript binder on top, scene actions and book tools
- * below. One place for everything — no menus.
- */
 @Composable
 fun EditorSidebar(
     rows: List<OutlineRow>,
@@ -77,7 +78,10 @@ fun EditorSidebar(
     onFocusMode: () -> Unit,
     onEditorSettings: () -> Unit,
 ) {
-    ModalDrawerSheet {
+    ModalDrawerSheet(
+        drawerContainerColor = StageColors.Canvas,
+        drawerContentColor = StageColors.Ink,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,8 +90,11 @@ fun EditorSidebar(
         ) {
             Text(
                 text = stringResource(R.string.binder_title),
+                fontFamily = com.quillora.novelwriter.core.theme.BalooFamily,
+                fontWeight = FontWeight.ExtraBold,
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 8.dp),
+                color = StageColors.Ink,
+                modifier = Modifier.padding(start = 24.dp, end = 28.dp, top = 24.dp, bottom = 10.dp),
             )
             rows.forEach { row ->
                 BinderRow(
@@ -102,10 +109,11 @@ fun EditorSidebar(
             }
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                color = StageColors.Chip,
             )
             SectionLabel(
                 text = stringResource(R.string.binder_scene_tools),
-                modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
             )
             ToolRow(Icons.Default.Info, R.string.editor_metadata, onSceneDetails)
             ToolRow(Icons.Default.Refresh, R.string.editor_snapshots, onSnapshots)
@@ -124,10 +132,11 @@ fun EditorSidebar(
             )
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                color = StageColors.Chip,
             )
             SectionLabel(
                 text = stringResource(R.string.binder_tools),
-                modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
             )
             ToolRow(Icons.AutoMirrored.Filled.MenuBook, R.string.binder_outline, onOutline)
             ToolRow(Icons.Default.Person, R.string.binder_characters, onCharacters)
@@ -148,75 +157,67 @@ private fun BinderRow(
     onClick: () -> Unit,
 ) {
     val container = when {
-        selected -> MaterialTheme.colorScheme.primaryContainer
-        row.kind == OutlineRow.Kind.PART -> MaterialTheme.colorScheme.surfaceContainerHigh
-        row.kind == OutlineRow.Kind.CHAPTER -> MaterialTheme.colorScheme.surfaceContainerLow
-        else -> MaterialTheme.colorScheme.surface
+        selected -> StageColors.Highlight
+        row.kind == OutlineRow.Kind.PART -> StageColors.Chip
+        row.kind == OutlineRow.Kind.CHAPTER -> StageColors.Row
+        else -> Color.Transparent
     }
-    val onContainer = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    Surface(
-        color = container,
+    val onContainer = if (selected) StageColors.Ink else StageColors.Ink
+    val press = rememberPressScale()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 1.dp)
-            .clickable(enabled = row.kind == OutlineRow.Kind.SCENE, onClick = onClick),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(
-                start = (16 + row.level * 16).dp,
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(20.dp))
+            .background(container)
+            .bouncyClick(
+                press,
+                enabled = row.kind == OutlineRow.Kind.SCENE,
+                onClick = onClick,
+            )
+            .padding(
+                start = (12 + row.level * 14).dp,
                 end = 12.dp,
-                top = 8.dp,
-                bottom = 8.dp,
+                top = 10.dp,
+                bottom = 10.dp,
             ),
-        ) {
-            Icon(
-                imageVector = when (row.kind) {
-                    OutlineRow.Kind.PART -> Icons.Default.Folder
-                    OutlineRow.Kind.CHAPTER -> Icons.AutoMirrored.Filled.MenuBook
-                    OutlineRow.Kind.SCENE -> Icons.Default.Description
-                },
-                contentDescription = null,
-                tint = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(10.dp))
+    ) {
+        Icon(
+            imageVector = when (row.kind) {
+                OutlineRow.Kind.PART -> Icons.Default.Folder
+                OutlineRow.Kind.CHAPTER -> Icons.AutoMirrored.Filled.MenuBook
+                OutlineRow.Kind.SCENE -> Icons.Default.Description
+            },
+            contentDescription = null,
+            tint = if (selected) StageColors.Cyan else StageColors.Dim,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = row.title.ifBlank { "…" },
+            style = when (row.kind) {
+                OutlineRow.Kind.PART -> MaterialTheme.typography.titleSmall
+                OutlineRow.Kind.CHAPTER -> MaterialTheme.typography.titleSmall
+                OutlineRow.Kind.SCENE -> MaterialTheme.typography.bodyMedium
+            },
+            fontWeight = if (selected || row.kind != OutlineRow.Kind.SCENE) {
+                FontWeight.SemiBold
+            } else {
+                FontWeight.Normal
+            },
+            color = onContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (row.wordCount > 0) {
             Text(
-                text = row.title.ifBlank { "…" },
-                style = when (row.kind) {
-                    OutlineRow.Kind.PART -> MaterialTheme.typography.titleSmall
-                    OutlineRow.Kind.CHAPTER -> MaterialTheme.typography.titleSmall
-                    OutlineRow.Kind.SCENE -> MaterialTheme.typography.bodyMedium
-                },
-                fontWeight = if (selected || row.kind != OutlineRow.Kind.SCENE) {
-                    FontWeight.SemiBold
-                } else {
-                    FontWeight.Normal
-                },
-                color = onContainer,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                text = formatWordCount(row.wordCount),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) StageColors.Cyan else StageColors.Body,
             )
-            if (row.wordCount > 0) {
-                Text(
-                    text = formatWordCount(row.wordCount),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
         }
     }
 }
@@ -228,24 +229,38 @@ private fun ToolRow(
     onClick: () -> Unit,
     badge: String? = null,
 ) {
-    NavigationDrawerItem(
-        icon = { Icon(icon, contentDescription = null) },
-        label = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(labelRes), modifier = Modifier.weight(1f))
-                if (badge != null) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        },
-        selected = false,
-        onClick = onClick,
-        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-    )
+    val press = rememberPressScale()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(20.dp))
+            .background(StageColors.Row)
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+    ) {
+        SettingsIconTile(icon = icon, size = 32.dp)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = StageColors.Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (badge != null) {
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = StageColors.Cyan,
+            )
+        }
+    }
 }
 
 private fun formatWordCount(words: Int): String = when {

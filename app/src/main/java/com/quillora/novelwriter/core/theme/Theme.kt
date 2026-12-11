@@ -1,21 +1,14 @@
 // File: app/src/main/java/com/quillora/novelwriter/core/theme/Theme.kt
-// Root theme — Material 3 / Material You only. Dynamic wallpaper color on
-// Android 12+, Google's baseline Material 3 scheme elsewhere, expressive
-// shapes and type throughout.
+// Root theme — the fixed Quillora stage. One dark-stage palette everywhere
+// (deep slate canvas, soft cyan accents) so the editor, sidebar, tabs and
+// every page share exactly the same look. Material 3 shapes and Baloo 2
+// throughout; the stage palette lives in StageTheme.kt.
 
 package com.quillora.novelwriter.core.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 /**
@@ -35,18 +28,5 @@ val QuilloraShapes = Shapes(
 fun QuilloraTheme(
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val darkTheme = isSystemInDarkTheme()
-    val colorScheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = QuilloraTypography,
-        shapes = QuilloraShapes,
-        content = content,
-    )
+    StageTheme(content = content)
 }
