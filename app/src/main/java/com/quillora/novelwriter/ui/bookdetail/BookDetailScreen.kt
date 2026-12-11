@@ -209,7 +209,7 @@ fun BookDetailScreen(
                 },
                 treeContent = {
                     when {
-                        successState == null -> {}
+                        successState == null -> Unit
                         successState.rows.isEmpty() -> BookEmptyState(
                             paddingValues = PaddingValues(0.dp),
                             onAddPart = {
@@ -448,7 +448,6 @@ fun BookDetailScreen(
     }
 }
 
-@Composable
 @Composable
 private fun BookWorkspace(
     state: BookDetailViewModel.UiState.Success,
@@ -931,6 +930,7 @@ private fun BottomActionItem(
 private fun wordCount(text: String): Int =
     text.trim().split(Regex("\\s+")).count { it.isNotBlank() }
 
+@Composable
 private fun OutlineList(
     state: BookDetailViewModel.UiState.Success,
     paddingValues: PaddingValues,

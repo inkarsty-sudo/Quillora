@@ -446,7 +446,6 @@ fun BibleScreen(
 }
 
 @Composable
-@Composable
 private fun BibleAccordionRow(
     iconRes: Int,
     titleRes: Int,
@@ -594,6 +593,7 @@ private fun PanelAddRow(label: String, onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun EmptyBox(text: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant)
