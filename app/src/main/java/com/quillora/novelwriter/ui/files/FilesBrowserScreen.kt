@@ -4,6 +4,20 @@
 package com.quillora.novelwriter.ui.files
 
 import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.quillora.novelwriter.core.theme.BalooFamily
+import com.quillora.novelwriter.ui.settings.SettingsTopBar
+import com.quillora.novelwriter.ui.settings.settingsBody
+import com.quillora.novelwriter.ui.settings.settingsCanvas
+import com.quillora.novelwriter.ui.settings.settingsCard
+import com.quillora.novelwriter.ui.settings.settingsChip
+import com.quillora.novelwriter.ui.settings.settingsCyan
+import com.quillora.novelwriter.ui.settings.settingsDim
+import com.quillora.novelwriter.ui.settings.settingsInk
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
-import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.FileCategory
 import com.quillora.novelwriter.domain.model.FileEntry
@@ -106,18 +119,9 @@ fun FilesBrowserScreen(
     }
 
     Scaffold(
+        containerColor = settingsCanvas,
         topBar = {
-            WaveTopBar(
-                title = { Text(text = stringResource(R.string.files_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.editor_back),
-                        )
-                    }
-                },
-            )
+            SettingsTopBar(title = stringResource(R.string.files_title), onBack = onBack)
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
@@ -209,33 +213,39 @@ fun FilesBrowserScreen(
 @Composable
 private fun StorageCard(usedBytes: Long, freeBytes: Long) {
     val total = (usedBytes + freeBytes).coerceAtLeast(1L)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(settingsCard)
+            .padding(18.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(R.string.files_storage_title),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { usedBytes.toFloat() / total.toFloat() },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(
-                    R.string.files_storage_used,
-                    formatBytes(usedBytes),
-                    formatBytes(freeBytes),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = stringResource(R.string.files_storage_title),
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            color = settingsInk,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        LinearProgressIndicator(
+            progress = { usedBytes.toFloat() / total.toFloat() },
+            modifier = Modifier.fillMaxWidth(),
+            color = settingsCyan,
+            trackColor = settingsChip,
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = stringResource(
+                R.string.files_storage_used,
+                formatBytes(usedBytes),
+                formatBytes(freeBytes),
+            ),
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            color = settingsBody,
+        )
     }
 }
 
@@ -251,9 +261,11 @@ private fun CategoryHeader(category: FileCategory) {
                 FileCategory.INBOX -> R.string.files_category_inbox
             }
         ),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
+        fontFamily = BalooFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        color = settingsDim,
+        modifier = Modifier.padding(top = 12.dp, start = 4.dp),
     )
 }
 
@@ -266,28 +278,37 @@ private fun FileRow(
 ) {
     val dateFormat = remember { SimpleDateFormat("MMM d, yyyy HH:mm", Locale.getDefault()) }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(settingsCard)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val isImage = entry.name.substringAfterLast('.', "").lowercase() in setOf("png", "jpg", "jpeg", "webp", "gif")
         Icon(
             imageVector = if (isImage) Icons.Outlined.Image else Icons.Outlined.Description,
             contentDescription = stringResource(R.string.content_description_file_icon),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = settingsCyan,
             modifier = Modifier.size(24.dp),
         )
         Spacer(modifier = Modifier.size(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.name,
-                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                color = settingsInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = formatBytes(entry.sizeBytes) + " · " + dateFormat.format(Date(entry.lastModified)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                color = settingsDim,
             )
         }
         IconButton(onClick = onOpen) {
