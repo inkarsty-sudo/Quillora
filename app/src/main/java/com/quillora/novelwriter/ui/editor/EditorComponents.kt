@@ -588,6 +588,7 @@ fun AccessoryToolbar(
         )
     }
     }
+    }
 }
 
 /** Workspace tab strip: jump between editor, outline, characters, world and notes. */
@@ -794,7 +795,6 @@ fun EditorSettingsSheet(
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
-    }
     }
 }
 

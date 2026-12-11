@@ -94,6 +94,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.shape.CircleShape
 import com.quillora.novelwriter.R
 import kotlinx.coroutines.launch
 import com.quillora.novelwriter.core.theme.WaveLoader
