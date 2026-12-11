@@ -86,6 +86,7 @@ import java.util.Locale
 @Composable
 fun BookshelfScreen(
     onBookClick: (String) -> Unit,
+    onResumeScene: (String) -> Unit = {},
     onOpenFiles: () -> Unit = {},
     onOpenAppearance: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -96,6 +97,7 @@ fun BookshelfScreen(
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val lastSceneId by viewModel.lastSceneId.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val deletedMessage = stringResource(R.string.bookshelf_deleted)
@@ -130,12 +132,16 @@ fun BookshelfScreen(
                 onHome = { libraryTab = false },
                 onLibrary = { libraryTab = true },
                 onWrite = {
-                    val state = uiState as? BookshelfViewModel.UiState.Success
-                    val recent = state?.books?.maxByOrNull { it.updatedAt }
-                    if (recent != null) {
-                        onBookClick(recent.id)
+                    if (lastSceneId.isNotEmpty()) {
+                        onResumeScene(lastSceneId)
                     } else {
-                        creatingBook = true
+                        val state = uiState as? BookshelfViewModel.UiState.Success
+                        val recent = state?.books?.maxByOrNull { it.updatedAt }
+                        if (recent != null) {
+                            onBookClick(recent.id)
+                        } else {
+                            creatingBook = true
+                        }
                     }
                 },
                 onSettings = onOpenSettings,

@@ -85,6 +85,11 @@ class BookshelfViewModel @Inject constructor(
         .map { it[UserPreferenceKeys.PEN_NAME] ?: "" }
         .distinctUntilChanged()
 
+    val lastSceneId: StateFlow<String> = context.userDataStore.data
+        .map { it[UserPreferenceKeys.LAST_SCENE_ID] ?: "" }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
+
     val uiState: StateFlow<UiState> =
         combine(observeBooksUseCase(), debouncedQuery, observeWritingLogsUseCase(), penNameFlow) { books, query, logs, penName ->
             val filtered = if (query.isBlank()) {
