@@ -143,8 +143,11 @@ fun BookDetailScreen(
     var draft by remember(successState?.book?.id) {
         mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(successState?.book?.description ?: ""))
     }
-    val saveDraft = {
-        successState?.let { viewModel.updateBook(it.book.copy(description = draft.text)) }
+    val saveDraft: () -> Unit = {
+        val current = successState
+        if (current != null) {
+            viewModel.updateBook(current.book.copy(description = draft.text))
+        }
     }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
