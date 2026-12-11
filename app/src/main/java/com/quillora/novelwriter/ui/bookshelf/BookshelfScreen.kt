@@ -13,7 +13,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,7 +64,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -370,7 +368,6 @@ private fun QuilloraChip() {
         modifier = Modifier
             .clip(CircleShape)
             .background(cardFill)
-            .border(1.dp, cardBorder, CircleShape)
             .padding(start = 12.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
     ) {
         Image(
@@ -390,7 +387,7 @@ private fun QuilloraChip() {
         Spacer(modifier = Modifier.width(8.dp))
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(chipFill)
                 .padding(horizontal = 9.dp, vertical = 3.dp),
         ) {
@@ -451,7 +448,6 @@ private fun CurrentProjectCard(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
                 .background(cardFill)
-                .border(1.dp, cardBorder, RoundedCornerShape(28.dp))
                 .clickable(onClick = onOpen)
                 .padding(18.dp),
         ) {
@@ -501,7 +497,6 @@ private fun CurrentProjectCard(
                                     .pressScale(press)
                                     .clip(CircleShape)
                                     .background(Color(0x1A77D5E1))
-                                    .border(1.dp, Color(0x6677D5E1), CircleShape)
                                     .bouncyClick(press, onClick = onContinue)
                                     .padding(horizontal = 14.dp, vertical = 6.dp),
                             ) {
@@ -527,21 +522,18 @@ private fun CurrentProjectCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(RoundedCornerShape(6.dp))
                     .background(cardBorder),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(fraction)
                         .height(10.dp)
-                        .clip(RoundedCornerShape(5.dp))
+                        .clip(RoundedCornerShape(6.dp))
                         .background(inkCyan),
                 )
             }
         }
-        SparkleCluster(
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 2.dp),
-        )
     }
 }
 
@@ -564,7 +556,6 @@ private fun DailyGoalCard(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
                 .background(cardFill)
-                .border(1.dp, cardBorder, RoundedCornerShape(28.dp))
                 .padding(18.dp),
         ) {
             Text(
@@ -620,15 +611,8 @@ private fun DailyGoalCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(chipFill)
-                                .then(
-                                    if (day.isToday) {
-                                        Modifier.border(1.5.dp, inkCyan, RoundedCornerShape(12.dp))
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (day.isToday) Color(0x2E77D5E1) else chipFill),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -643,9 +627,6 @@ private fun DailyGoalCard(
                 }
             }
         }
-        SparkleCluster(
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 2.dp),
-        )
     }
 }
 
@@ -721,9 +702,8 @@ private fun MiniBookCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .pressScale(press)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(cardFill)
-            .border(1.dp, cardBorder, RoundedCornerShape(18.dp))
             .bouncyClick(press, onClick = onClick)
             .padding(12.dp)
             .width(232.dp),
@@ -786,7 +766,7 @@ private fun BookCover(book: Book, width: Dp, height: Dp) {
     Box(
         modifier = Modifier
             .size(width = width, height = height)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(coverColor, coverColor.copy(alpha = 0.78f)),
@@ -801,15 +781,6 @@ private fun BookCover(book: Book, width: Dp, height: Dp) {
             color = onCover,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 5.dp),
         )
-        Image(
-            painter = painterResource(R.drawable.ic_brand_quill),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(onCover.copy(alpha = 0.85f)),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 6.dp, bottom = 6.dp)
-                .size(if (height > 70.dp) 18.dp else 13.dp),
-        )
     }
 }
 
@@ -821,13 +792,6 @@ private fun CompactEmptyState(hasQuery: Boolean) {
             .padding(horizontal = 32.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_brand_quill),
-            contentDescription = null,
-            alpha = 0.12f,
-            modifier = Modifier.size(120.dp),
-        )
-        Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(
                 if (hasQuery) R.string.bookshelf_no_results else R.string.dashboard_empty,
@@ -901,7 +865,6 @@ private fun QuickActionPill(
             .pressScale(press)
             .clip(CircleShape)
             .background(cardFill)
-            .border(1.dp, cardBorder, CircleShape)
             .bouncyClick(press, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 15.dp),
     ) {
@@ -949,42 +912,3 @@ private fun DashboardFab(onClick: () -> Unit) {
     }
 }
 
-// ------------------------------------------------------------- sparkles
-
-@Composable
-private fun Sparkle(modifier: Modifier = Modifier, size: Dp = 14.dp, color: Color = inkCyan) {
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val path = Path().apply {
-            moveTo(w / 2f, 0f)
-            quadraticTo(w / 2f, h / 2f, w, h / 2f)
-            quadraticTo(w / 2f, h / 2f, w / 2f, h)
-            quadraticTo(w / 2f, h / 2f, 0f, h / 2f)
-            quadraticTo(w / 2f, h / 2f, w / 2f, 0f)
-            close()
-        }
-        drawPath(path = path, color = color)
-    }
-}
-
-@Composable
-private fun SparkleCluster(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.size(width = 76.dp, height = 52.dp)) {
-        Sparkle(
-            size = 20.dp,
-            color = inkCyan,
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
-        Sparkle(
-            size = 11.dp,
-            color = Color(0xFFBFF0F5),
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp),
-        )
-        Sparkle(
-            size = 8.dp,
-            color = Color(0xFF4E7A88),
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 26.dp, bottom = 2.dp),
-        )
-    }
-}
