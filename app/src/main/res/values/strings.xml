@@ -801,4 +801,14 @@
     <string name="bookdetail_empty_title">The pages are blank</string>
     <string name="bookdetail_empty_body">Parts hold chapters, chapters hold scenes. Start with one chapter and write.</string>
     <string name="bookdetail_empty_cta">Add first chapter</string>
+    <string name="appearance_color_section">Color</string>
+    <string name="appearance_color_body">Choose the accent color of the stage — the buttons, tiles and highlights follow it everywhere.</string>
+    <string name="accent_cyan">Cyan</string>
+    <string name="accent_sky">Sky</string>
+    <string name="accent_indigo">Indigo</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_rose">Rose</string>
+    <string name="accent_coral">Coral</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_emerald">Emerald</string>
 </resources>

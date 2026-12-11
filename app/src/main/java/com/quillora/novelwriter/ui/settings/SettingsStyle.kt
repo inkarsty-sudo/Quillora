@@ -59,11 +59,11 @@ internal val settingsPill = Color(0xFF1F2B39)
 internal val settingsInk = Color(0xFFEAF2FF)
 internal val settingsBody = Color(0xFF97A2B2)
 internal val settingsDim = Color(0xFF8FA0B4)
-internal val settingsCyan = Color(0xFF77D5E1)
-internal val settingsOnCyan = Color(0xFF06222B)
-internal val tileIcon = Color(0xFF9EF0FC)
-private val tileTop = Color(0xFF2E8395)
-private val tileBottom = Color(0xFF1D5F6E)
+internal val settingsCyan get() = com.quillora.novelwriter.core.theme.StageColors.Cyan
+internal val settingsOnCyan get() = com.quillora.novelwriter.core.theme.StageColors.OnCyan
+internal val tileIcon get() = com.quillora.novelwriter.core.theme.StageColors.TileIcon
+private val tileTop get() = com.quillora.novelwriter.core.theme.StageColors.TileTop
+private val tileBottom get() = com.quillora.novelwriter.core.theme.StageColors.TileBottom
 
 @Composable
 internal fun SettingsIconTile(

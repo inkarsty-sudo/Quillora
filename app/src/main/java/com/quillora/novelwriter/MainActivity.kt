@@ -66,6 +66,14 @@ class MainActivity : ComponentActivity() {
             val theme = successState?.theme ?: AppTheme.MIDNIGHT
             val design = successState?.design ?: com.quillora.novelwriter.core.theme.AppDesign.CLASSIC
             val accent = successState?.accentColor
+            androidx.compose.runtime.LaunchedEffect(accent) {
+                if (accent != null) {
+                    com.quillora.novelwriter.core.theme.StageAccentState.current =
+                        com.quillora.novelwriter.core.theme.StageAccentState.fromColor(
+                            androidx.compose.ui.graphics.Color(accent),
+                        )
+                }
+            }
             QuilloraTheme {
                 val selectionColor = MaterialTheme.colorScheme.primary
                 androidx.compose.runtime.CompositionLocalProvider(

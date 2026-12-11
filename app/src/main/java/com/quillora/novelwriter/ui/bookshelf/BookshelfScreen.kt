@@ -6,6 +6,7 @@
 
 package com.quillora.novelwriter.ui.bookshelf
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +56,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -185,25 +187,29 @@ fun BookshelfScreen(
                 ) {
                     HomeHeader(onAvatarClick = onOpenSettings)
                     if (!libraryTab) {
-                        GreetingSection()
-                        ShelfIllustration()
-                        CreateBookCard(onClick = { creatingBook = true })
+                        EnterOnLoad(0) { GreetingSection() }
+                        EnterOnLoad(70) { ShelfIllustration() }
+                        EnterOnLoad(150) { CreateBookCard(onClick = { creatingBook = true }) }
                     }
-                    YourBooksHeader(
-                        libraryMode = libraryTab,
-                        onSeeAll = { libraryTab = true },
-                        onSearchAll = onOpenSearchAll,
-                    )
+                    EnterOnLoad(if (libraryTab) 0 else 210) {
+                        YourBooksHeader(
+                            libraryMode = libraryTab,
+                            onSeeAll = { libraryTab = true },
+                            onSearchAll = onOpenSearchAll,
+                        )
+                    }
                     if (state.books.isEmpty()) {
                         CompactEmptyState(hasQuery = false)
                     } else {
-                        state.books.forEach { book ->
-                            BookRow(
-                                book = book,
-                                onClick = { onBookClick(book.id) },
-                                onEdit = { editingBook = book },
-                                onDelete = { viewModel.deleteBook(book) },
-                            )
+                        state.books.forEachIndexed { index, book ->
+                            EnterOnLoad(250 + index * 60) {
+                                BookRow(
+                                    book = book,
+                                    onClick = { onBookClick(book.id) },
+                                    onEdit = { editingBook = book },
+                                    onDelete = { viewModel.deleteBook(book) },
+                                )
+                            }
                         }
                     }
                 }
@@ -254,6 +260,22 @@ fun BookshelfScreen(
 }
 
 // ------------------------------------------------------------- home pieces
+
+@Composable
+private fun EnterOnLoad(
+    delayMillis: Int = 0,
+    content: @Composable () -> Unit,
+) {
+    val visibleState = remember {
+        androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visibleState = visibleState,
+        enter = com.quillora.novelwriter.ui.components.stageEnter(delayMillis),
+    ) {
+        content()
+    }
+}
 
 @Composable
 private fun HomeHeader(onAvatarClick: () -> Unit) {
@@ -574,7 +596,16 @@ private fun BottomBarItem(
     onClick: () -> Unit,
 ) {
     val press = rememberPressScale()
-    val tint = if (selected) StageColors.CyanBright else StageColors.Dim
+    val tint by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) StageColors.CyanBright else StageColors.Dim,
+        animationSpec = tween(260, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+        label = "navTint",
+    )
+    val iconScale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (selected) 1.14f else 1f,
+        animationSpec = tween(280, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+        label = "navScale",
+    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -587,7 +618,7 @@ private fun BottomBarItem(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(24.dp).scale(iconScale),
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(

@@ -47,6 +47,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.edit
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.draw.scale
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.settings.AppIconManager
 import com.quillora.novelwriter.core.theme.BalooFamily
@@ -124,6 +130,58 @@ fun AppearanceScreen(
                     lineHeight = 18.sp,
                     color = settingsBody,
                 )
+            }
+
+            SettingsSectionTitle(text = stringResource(R.string.appearance_color_section))
+            SettingsCardBox {
+                Text(
+                    text = stringResource(R.string.appearance_color_body),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = settingsBody,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                androidx.compose.foundation.layout.Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                ) {
+                    com.quillora.novelwriter.core.theme.AccentChoices.forEach { spec ->
+                        val selected = com.quillora.novelwriter.core.theme.StageAccentState.current.key == spec.key
+                        val swatchScale by androidx.compose.animation.core.animateFloatAsState(
+                            targetValue = if (selected) 1.12f else 1f,
+                            animationSpec = androidx.compose.animation.core.tween(
+                                260,
+                                easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate,
+                            ),
+                            label = "swatch",
+                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(46.dp)
+                                .scale(swatchScale)
+                                .clip(CircleShape)
+                                .background(spec.base)
+                                .clickable {
+                                    com.quillora.novelwriter.core.theme.StageAccentState.current = spec
+                                    viewModel.setAccentColor(spec.base.toArgb())
+                                },
+                        ) {
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = spec.onAccent,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             SettingsSectionTitle(text = stringResource(R.string.app_icon_section))

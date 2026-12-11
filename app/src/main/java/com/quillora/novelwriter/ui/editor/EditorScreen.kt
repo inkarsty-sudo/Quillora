@@ -363,7 +363,11 @@ fun EditorScreen(
                             prefs[UserPreferenceKeys.LAST_SCENE_ID] = state.scene.id
                         }
                     }
-                    if (!focusMode) {
+                    androidx.compose.animation.AnimatedVisibility(
+                    visible = !focusMode,
+                    enter = com.quillora.novelwriter.ui.components.stageEnter(0),
+                    exit = com.quillora.novelwriter.ui.components.stageExit(),
+                ) {
                         StatsBar(
                             words = WordCounter.countWords(state.text.text),
                             chars = state.text.text.length,

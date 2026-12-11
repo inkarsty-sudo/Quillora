@@ -165,7 +165,7 @@ fun BibleScreen(
             )
 
             BibleAccordionRow(
-                iconRes = R.drawable.ic_row_world,
+                iconRes = R.drawable.ic_globe,
                 titleRes = R.string.bible_row_world_title,
                 subRes = R.string.bible_row_world_sub,
                 expanded = "world" in expanded,
@@ -198,7 +198,7 @@ fun BibleScreen(
             }
 
             BibleAccordionRow(
-                iconRes = R.drawable.ic_row_people,
+                iconRes = R.drawable.ic_people,
                 titleRes = R.string.bible_tab_characters,
                 subRes = R.string.bible_row_characters_sub,
                 expanded = "chars" in expanded,
@@ -231,7 +231,7 @@ fun BibleScreen(
             }
 
             BibleAccordionRow(
-                iconRes = R.drawable.ic_row_map,
+                iconRes = R.drawable.ic_map_folded,
                 titleRes = R.string.bible_row_plot_title,
                 subRes = R.string.bible_row_plot_sub,
                 expanded = "plot" in expanded,
@@ -247,7 +247,7 @@ fun BibleScreen(
             }
 
             BibleAccordionRow(
-                iconRes = R.drawable.ic_row_star,
+                iconRes = R.drawable.ic_star,
                 titleRes = R.string.bible_row_themes_title,
                 subRes = R.string.bible_row_themes_sub,
                 expanded = "themes" in expanded,
@@ -263,7 +263,7 @@ fun BibleScreen(
             }
 
             BibleAccordionRow(
-                iconRes = R.drawable.ic_row_gem,
+                iconRes = R.drawable.ic_gem,
                 titleRes = R.string.bible_row_elements_title,
                 subRes = R.string.bible_row_elements_sub,
                 expanded = "elements" in expanded,
@@ -288,7 +288,7 @@ fun BibleScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
-                        painter = painterResource(R.drawable.ic_row_notes),
+                        painter = painterResource(R.drawable.ic_notebook),
                         contentDescription = null,
                         modifier = Modifier.size(26.dp),
                     )
@@ -333,7 +333,7 @@ fun BibleScreen(
                     .padding(vertical = 16.dp),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_cta_book),
+                    painter = painterResource(R.drawable.ic_open_book),
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
                 )
@@ -501,9 +501,15 @@ private fun BibleAccordionRow(
                     .rotate(if (expanded) 180f else 0f),
             )
         }
-        if (expanded) {
-            Spacer(modifier = Modifier.height(6.dp))
-            content()
+        androidx.compose.animation.AnimatedVisibility(
+            visible = expanded,
+            enter = com.quillora.novelwriter.ui.components.panelEnter(),
+            exit = com.quillora.novelwriter.ui.components.panelExit(),
+        ) {
+            Column {
+                Spacer(modifier = Modifier.height(6.dp))
+                content()
+            }
         }
     }
 }

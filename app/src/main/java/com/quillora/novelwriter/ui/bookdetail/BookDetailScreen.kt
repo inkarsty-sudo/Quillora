@@ -89,6 +89,11 @@ import com.quillora.novelwriter.core.theme.StageColors
 import com.quillora.novelwriter.ui.components.bouncyClick
 import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.rememberPressScale
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import com.quillora.novelwriter.R
 import kotlinx.coroutines.launch
 import com.quillora.novelwriter.core.theme.WaveLoader
@@ -471,14 +476,22 @@ private fun BookWorkspace(
         Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 6.dp)) {
             Box {
                 CoverArt(book = state.book, width = 128.dp, height = 164.dp)
-                Image(
-                    painter = painterResource(R.drawable.ic_camera_badge),
-                    contentDescription = stringResource(R.string.bookdetail_change_cover),
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(38.dp)
+                        .clip(CircleShape)
+                        .background(StageColors.Pill)
                         .clickable(onClick = onEditBook),
-                )
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_camera),
+                        contentDescription = stringResource(R.string.bookdetail_change_cover),
+                        tint = StageColors.Ink,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(18.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -537,48 +550,69 @@ private fun BookWorkspace(
                 .background(StageColors.Row)
                 .padding(18.dp),
         ) {
-            if (previewMode) {
-                Text(
-                    text = draft.text,
-                    fontFamily = BalooFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 17.sp,
-                    lineHeight = 26.sp,
-                    color = StageColors.Ink,
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                )
-            } else {
-                BasicTextField(
-                    value = draft,
-                    onValueChange = onDraftChange,
-                    textStyle = TextStyle(
+            androidx.compose.animation.AnimatedContent(
+                targetState = previewMode,
+                transitionSpec = {
+                    (
+                        fadeIn(
+                            tween(
+                                260,
+                                easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate,
+                            ),
+                        ) togetherWith fadeOut(
+                            tween(
+                                180,
+                                easing = com.quillora.novelwriter.ui.components.EmphasizedAccelerate,
+                            ),
+                        )
+                        )
+                },
+                label = "previewMode",
+            ) { preview ->
+                if (preview) {
+                    Text(
+                        text = draft.text,
                         fontFamily = BalooFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 17.sp,
                         lineHeight = 26.sp,
                         color = StageColors.Ink,
-                    ),
-                    cursorBrush = SolidColor(StageColors.CyanBright),
-                    decorationBox = { inner ->
-                        if (draft.text.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.bookdetail_start_writing),
-                                fontFamily = BalooFamily,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 17.sp,
-                                color = StageColors.Dim,
-                            )
-                        }
-                        inner()
-                    },
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                )
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    )
+                } else {
+                    BasicTextField(
+                        value = draft,
+                        onValueChange = onDraftChange,
+                        textStyle = TextStyle(
+                            fontFamily = BalooFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 17.sp,
+                            lineHeight = 26.sp,
+                            color = StageColors.Ink,
+                        ),
+                        cursorBrush = SolidColor(StageColors.CyanBright),
+                        decorationBox = { inner ->
+                            if (draft.text.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.bookdetail_start_writing),
+                                    fontFamily = BalooFamily,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 17.sp,
+                                    color = StageColors.Dim,
+                                )
+                            }
+                            inner()
+                        },
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    )
+                }
             }
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .clip(RoundedCornerShape(14.dp))
                     .background(StageColors.Pill)
+                    .animateContentSize()
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
@@ -662,7 +696,7 @@ private fun GenreChip(current: String, onSelect: (String) -> Unit) {
                 .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_row_gem),
+                painter = painterResource(R.drawable.ic_gem),
                 contentDescription = null,
                 modifier = Modifier.size(15.dp),
             )
@@ -766,7 +800,7 @@ private fun WorkspaceToolbar(
         ToolbarDivider()
         IconButton(onClick = { wrapSelection("==") }) {
             Image(
-                painter = painterResource(R.drawable.ic_toolbar_align),
+                painter = painterResource(R.drawable.ic_align_lines),
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
             )
@@ -784,7 +818,7 @@ private fun WorkspaceToolbar(
             },
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_toolbar_image),
+                painter = painterResource(R.drawable.ic_image),
                 contentDescription = null,
                 modifier = Modifier.size(22.dp),
             )
@@ -854,7 +888,7 @@ private fun WorkspaceBottomBar(
                 .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {
             BottomActionItem(
-                icon = painterResource(R.drawable.ic_bar_chapters),
+                icon = painterResource(R.drawable.ic_list),
                 label = stringResource(R.string.bookdetail_chapters),
                 onClick = onChapters,
             )
@@ -865,7 +899,7 @@ private fun WorkspaceBottomBar(
                     .background(StageColors.Chip),
             )
             BottomActionItem(
-                icon = painterResource(R.drawable.ic_bar_eye),
+                icon = painterResource(R.drawable.ic_eye),
                 label = stringResource(R.string.bookdetail_preview),
                 onClick = onPreviewToggle,
             )

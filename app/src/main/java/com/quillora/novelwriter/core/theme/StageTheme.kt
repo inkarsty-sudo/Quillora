@@ -21,16 +21,18 @@ object StageColors {
     val Ink = Color(0xFFEAF2FF)
     val Body = Color(0xFF97A2B2)
     val Dim = Color(0xFF8FA0B4)
-    val Cyan = Color(0xFF77D5E1)
-    val OnCyan = Color(0xFF06222B)
-    val TileIcon = Color(0xFF9EF0FC)
-    val TileTop = Color(0xFF2E8395)
-    val TileBottom = Color(0xFF1D5F6E)
-    val Highlight = Color(0x2E77D5E1)
-    val CyanBright = Color(0xFF56DEEB)
-    val SavePill = Color(0xFF023B46)
-    val AvatarTeal = Color(0xFF0E5A66)
     val Warning = Color(0xFFE8B866)
+
+    // Accent-derived — live values from the writer's color choice.
+    val Cyan get() = StageAccentState.current.mid
+    val CyanBright get() = StageAccentState.current.base
+    val OnCyan get() = StageAccentState.current.onAccent
+    val TileIcon get() = StageAccentState.current.icon
+    val TileTop get() = StageAccentState.current.tileTop
+    val TileBottom get() = StageAccentState.current.tileBottom
+    val Highlight get() = StageAccentState.current.highlight
+    val SavePill get() = StageAccentState.current.savePill
+    val AvatarTeal get() = StageAccentState.current.avatar
 }
 
 val StageQuilloraExtras = QuilloraExtras(

@@ -46,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.animation.core.tween
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.bouncyClick
 import com.quillora.novelwriter.ui.components.pressScale
@@ -504,6 +506,18 @@ fun AccessoryToolbar(
     onBold: () -> Unit = {},
     onItalic: () -> Unit = {},
 ) {
+    val appear = remember {
+        androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visibleState = appear,
+        enter = androidx.compose.animation.fadeIn(
+            tween(300, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+        ) + androidx.compose.animation.slideInVertically(
+            animationSpec = tween(320, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+            initialOffsetY = { it / 2 },
+        ),
+    ) {
     androidx.compose.material3.Surface(
         shape = androidx.compose.foundation.shape.CircleShape,
         color = com.quillora.novelwriter.core.theme.StageColors.Pill,
@@ -617,19 +631,27 @@ private fun WorkspaceTab(
     onClick: () -> Unit,
 ) {
     val press = com.quillora.novelwriter.ui.components.rememberPressScale()
+    val pill by androidx.compose.animation.animateColorAsState(
+        targetValue = if (selected) {
+            com.quillora.novelwriter.core.theme.StageColors.Highlight
+        } else {
+            androidx.compose.ui.graphics.Color.Transparent
+        },
+        animationSpec = tween(280, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+        label = "tabPill",
+    )
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (selected) 1f else 0.97f,
+        animationSpec = tween(280, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+        label = "tabScale",
+    )
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .padding(horizontal = 4.dp, vertical = 6.dp)
             .pressScale(press)
             .clip(RoundedCornerShape(14.dp))
-            .background(
-                color = if (selected) {
-                    com.quillora.novelwriter.core.theme.StageColors.Highlight
-                } else {
-                    androidx.compose.ui.graphics.Color.Transparent
-                },
-            )
+            .background(color = pill)
             .bouncyClick(press, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
@@ -639,6 +661,7 @@ private fun WorkspaceTab(
             fontFamily = com.quillora.novelwriter.core.theme.BalooFamily,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = color,
+            modifier = Modifier.scale(scale),
         )
     }
 }
@@ -771,6 +794,7 @@ fun EditorSettingsSheet(
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
     }
 }
 
