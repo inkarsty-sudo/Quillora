@@ -27,6 +27,9 @@ object StageColors {
     val TileTop = Color(0xFF2E8395)
     val TileBottom = Color(0xFF1D5F6E)
     val Highlight = Color(0x2E77D5E1)
+    val CyanBright = Color(0xFF56DEEB)
+    val SavePill = Color(0xFF023B46)
+    val AvatarTeal = Color(0xFF0E5A66)
     val Warning = Color(0xFFE8B866)
 }
 

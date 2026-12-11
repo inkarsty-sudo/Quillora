@@ -62,8 +62,25 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.quillora.novelwriter.core.theme.BalooFamily
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
 import com.quillora.novelwriter.R
-import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.Character
 import com.quillora.novelwriter.domain.model.Location
@@ -76,7 +93,6 @@ fun BibleScreen(
     viewModel: BibleViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var selectedTab by remember { mutableIntStateOf(0) }
     var characterDialog by remember { mutableStateOf<Character?>(null) }
     var characterCreateOpen by remember { mutableStateOf(false) }
     var locationDialog by remember { mutableStateOf<Location?>(null) }
@@ -85,95 +101,84 @@ fun BibleScreen(
     var deleteLocation by remember { mutableStateOf<Location?>(null) }
     val state = uiState
 
+    val panelTexts by viewModel.panelTexts.collectAsStateWithLifecycle()
+    var panelDrafts by remember { mutableStateOf(mapOf<String, String>()) }
+    var expanded by remember { mutableStateOf(setOf<String>()) }
+    val saveAll = {
+        panelDrafts.forEach { (key, value) -> viewModel.savePanel(key, value) }
+        panelDrafts = emptyMap()
+    }
+    fun panelText(key: String): String = panelDrafts[key] ?: panelTexts[key] ?: ""
+    val allKeys = listOf("world", "chars", "plot", "themes", "elements")
+
     Scaffold(
         topBar = {
-            WaveTopBar(
-                title = { Text(stringResource(R.string.bible_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.editor_back),
-                        )
-                    }
-                },
+            com.quillora.novelwriter.ui.components.QuilloraTopBar(
+                onBack = onBack,
+                onSave = saveAll,
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    if (selectedTab == 0) characterCreateOpen = true else locationCreateOpen = true
+        containerColor = com.quillora.novelwriter.core.theme.StageColors.Canvas,
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 28.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.illus_bible_hero),
+                    contentDescription = null,
+                    modifier = Modifier.size(132.dp),
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.bible_title),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 30.sp,
+                        color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.bible_hero_sub),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp,
+                        color = com.quillora.novelwriter.core.theme.StageColors.Body,
+                    )
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .height(2.dp)
+                    .background(com.quillora.novelwriter.core.theme.StageColors.Chip),
+            )
+
+            BibleAccordionRow(
+                iconRes = R.drawable.ic_row_world,
+                titleRes = R.string.bible_row_world_title,
+                subRes = R.string.bible_row_world_sub,
+                expanded = "world" in expanded,
+                onToggle = {
+                    expanded = if ("world" in expanded) expanded - "world" else expanded + "world"
                 },
             ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(
-                        if (selectedTab == 0) R.string.bible_add_character else R.string.bible_add_location
-                    ),
-                )
-            }
-        },
-    ) { paddingValues ->
-        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
-            TabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text(stringResource(R.string.bible_tab_characters)) },
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text(stringResource(R.string.bible_tab_locations)) },
-                )
-            }
-            when (state) {
-                BibleViewModel.UiState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        WaveLoader()
-                    }
-                }
-                is BibleViewModel.UiState.Error -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(state.messageRes),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
-                is BibleViewModel.UiState.Success -> {
-                    if (selectedTab == 0) {
-                        if (state.characters.isEmpty()) {
-                            EmptyBox(stringResource(R.string.bible_no_characters))
-                        } else {
-                            LazyColumn(
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                items(items = state.characters, key = { it.id }) { character ->
-                                    CharacterCard(
-                                        character = character,
-                                        onEdit = { characterDialog = character },
-                                        onDelete = { deleteCharacter = character },
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        if (state.locations.isEmpty()) {
-                            EmptyBox(stringResource(R.string.bible_no_locations))
-                        } else {
-                            LazyColumn(
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                items(items = state.locations, key = { it.id }) { location ->
+                Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)) {
+                    when (state) {
+                        is BibleViewModel.UiState.Success -> {
+                            if (state.locations.isEmpty()) {
+                                EmptyBox(stringResource(R.string.bible_no_locations))
+                            } else {
+                                state.locations.forEach { location ->
                                     LocationCard(
                                         location = location,
                                         onEdit = { locationDialog = location },
@@ -182,8 +187,170 @@ fun BibleScreen(
                                 }
                             }
                         }
+                        else -> {}
                     }
+                    PanelAddRow(
+                        label = stringResource(R.string.bible_add_location),
+                        onClick = { locationCreateOpen = true },
+                    )
                 }
+            }
+
+            BibleAccordionRow(
+                iconRes = R.drawable.ic_row_people,
+                titleRes = R.string.bible_tab_characters,
+                subRes = R.string.bible_row_characters_sub,
+                expanded = "chars" in expanded,
+                onToggle = {
+                    expanded = if ("chars" in expanded) expanded - "chars" else expanded + "chars"
+                },
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)) {
+                    when (state) {
+                        is BibleViewModel.UiState.Success -> {
+                            if (state.characters.isEmpty()) {
+                                EmptyBox(stringResource(R.string.bible_no_characters))
+                            } else {
+                                state.characters.forEach { character ->
+                                    CharacterCard(
+                                        character = character,
+                                        onEdit = { characterDialog = character },
+                                        onDelete = { deleteCharacter = character },
+                                    )
+                                }
+                            }
+                        }
+                        else -> {}
+                    }
+                    PanelAddRow(
+                        label = stringResource(R.string.bible_add_character),
+                        onClick = { characterCreateOpen = true },
+                    )
+                }
+            }
+
+            BibleAccordionRow(
+                iconRes = R.drawable.ic_row_map,
+                titleRes = R.string.bible_row_plot_title,
+                subRes = R.string.bible_row_plot_sub,
+                expanded = "plot" in expanded,
+                onToggle = {
+                    expanded = if ("plot" in expanded) expanded - "plot" else expanded + "plot"
+                },
+            ) {
+                BiblePanelField(
+                    text = panelText("Plot Overview"),
+                    onChange = { panelDrafts = panelDrafts + ("Plot Overview" to it) },
+                    counter = null,
+                )
+            }
+
+            BibleAccordionRow(
+                iconRes = R.drawable.ic_row_star,
+                titleRes = R.string.bible_row_themes_title,
+                subRes = R.string.bible_row_themes_sub,
+                expanded = "themes" in expanded,
+                onToggle = {
+                    expanded = if ("themes" in expanded) expanded - "themes" else expanded + "themes"
+                },
+            ) {
+                BiblePanelField(
+                    text = panelText("Themes & Motifs"),
+                    onChange = { panelDrafts = panelDrafts + ("Themes & Motifs" to it) },
+                    counter = null,
+                )
+            }
+
+            BibleAccordionRow(
+                iconRes = R.drawable.ic_row_gem,
+                titleRes = R.string.bible_row_elements_title,
+                subRes = R.string.bible_row_elements_sub,
+                expanded = "elements" in expanded,
+                onToggle = {
+                    expanded = if ("elements" in expanded) expanded - "elements" else expanded + "elements"
+                },
+            ) {
+                BiblePanelField(
+                    text = panelText("Important Elements"),
+                    onChange = { panelDrafts = panelDrafts + ("Important Elements" to it) },
+                    counter = null,
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(com.quillora.novelwriter.core.theme.StageColors.Row)
+                    .padding(18.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_row_notes),
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = stringResource(R.string.bible_notes_title),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        color = com.quillora.novelwriter.core.theme.StageColors.CyanBright,
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                BiblePanelField(
+                    text = panelText("Notes"),
+                    onChange = { panelDrafts = panelDrafts + ("Notes" to it.take(1000)) },
+                    counter = stringResource(
+                        R.string.bible_notes_counter,
+                        panelText("Notes").length,
+                    ),
+                    hint = stringResource(R.string.bible_notes_hint),
+                )
+            }
+
+            val allExpanded = allKeys.all { it in expanded }
+            val press = rememberPressScale()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .pressScale(press)
+                    .clip(CircleShape)
+                    .background(com.quillora.novelwriter.core.theme.StageColors.CyanBright)
+                    .bouncyClick(
+                        press,
+                        onClick = {
+                            expanded = if (allExpanded) emptySet() else allKeys.toSet()
+                        },
+                    )
+                    .padding(vertical = 16.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_cta_book),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.bible_view_cta),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp,
+                    color = com.quillora.novelwriter.core.theme.StageColors.OnCyan,
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = com.quillora.novelwriter.core.theme.StageColors.OnCyan,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }
@@ -279,6 +446,154 @@ fun BibleScreen(
 }
 
 @Composable
+@Composable
+private fun BibleAccordionRow(
+    iconRes: Int,
+    titleRes: Int,
+    subRes: Int,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        val press = rememberPressScale()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .pressScale(press)
+                .clip(RoundedCornerShape(20.dp))
+                .background(com.quillora.novelwriter.core.theme.StageColors.Row)
+                .bouncyClick(press, onClick = onToggle)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(titleRes),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(subRes),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = com.quillora.novelwriter.core.theme.StageColors.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = com.quillora.novelwriter.core.theme.StageColors.CyanBright,
+                modifier = Modifier
+                    .size(22.dp)
+                    .rotate(if (expanded) 180f else 0f),
+            )
+        }
+        if (expanded) {
+            Spacer(modifier = Modifier.height(6.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+private fun BiblePanelField(
+    text: String,
+    onChange: (String) -> Unit,
+    counter: String?,
+    hint: String? = null,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF0B1D2C))
+                .padding(14.dp),
+        ) {
+            if (text.isEmpty() && hint != null) {
+                Text(
+                    text = hint,
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
+                    color = com.quillora.novelwriter.core.theme.StageColors.Dim,
+                )
+            }
+            BasicTextField(
+                value = text,
+                onValueChange = onChange,
+                textStyle = TextStyle(
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
+                    lineHeight = 22.sp,
+                    color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+                ),
+                cursorBrush = SolidColor(com.quillora.novelwriter.core.theme.StageColors.CyanBright),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 88.dp),
+            )
+        }
+        if (counter != null) {
+            Text(
+                text = counter,
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                color = com.quillora.novelwriter.core.theme.StageColors.Body,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp, end = 4.dp),
+                textAlign = TextAlign.End,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PanelAddRow(label: String, onClick: () -> Unit) {
+    val press = rememberPressScale()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(16.dp))
+            .background(com.quillora.novelwriter.core.theme.StageColors.Pill)
+            .bouncyClick(press, onClick = onClick)
+            .padding(vertical = 12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null,
+            tint = com.quillora.novelwriter.core.theme.StageColors.CyanBright,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = label,
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = com.quillora.novelwriter.core.theme.StageColors.CyanBright,
+        )
+    }
+}
+
 private fun EmptyBox(text: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant)

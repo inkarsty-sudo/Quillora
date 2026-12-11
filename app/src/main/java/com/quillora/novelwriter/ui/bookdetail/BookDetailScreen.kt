@@ -6,6 +6,10 @@
 package com.quillora.novelwriter.ui.bookdetail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,9 +57,40 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
+import com.quillora.novelwriter.core.theme.BalooFamily
+import com.quillora.novelwriter.core.theme.StageColors
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
 import com.quillora.novelwriter.R
 import kotlinx.coroutines.launch
-import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.ChapterStatus
 import com.quillora.novelwriter.domain.model.Part
@@ -104,6 +139,13 @@ fun BookDetailScreen(
     )
     val drawerScope = androidx.compose.runtime.rememberCoroutineScope()
     val successState = state as? BookDetailViewModel.UiState.Success
+    var previewMode by remember { mutableStateOf(false) }
+    var draft by remember(successState?.book?.id) {
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(successState?.book?.description ?: ""))
+    }
+    val saveDraft = {
+        successState?.let { viewModel.updateBook(it.book.copy(description = draft.text)) }
+    }
     androidx.compose.material3.ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -165,38 +207,77 @@ fun BookDetailScreen(
                     drawerScope.launch { drawerState.close() }
                     onOpenExport()
                 },
+                treeContent = {
+                    when {
+                        successState == null -> {}
+                        successState.rows.isEmpty() -> BookEmptyState(
+                            paddingValues = PaddingValues(0.dp),
+                            onAddPart = {
+                                drawerScope.launch { drawerState.close() }
+                                dialog = DialogState.AddPart()
+                            },
+                            onAddChapter = {
+                                drawerScope.launch { drawerState.close() }
+                                dialog = DialogState.AddChapter(null)
+                            },
+                        )
+                        successState.corkboardMode -> CorkboardGrid(
+                            state = successState,
+                            paddingValues = PaddingValues(0.dp),
+                            viewModel = viewModel,
+                            onSceneClick = onSceneClick,
+                            onEditScene = { dialog = DialogState.EditScene(it) },
+                        )
+                        else -> OutlineList(
+                            state = successState,
+                            paddingValues = PaddingValues(0.dp),
+                            viewModel = viewModel,
+                            onSceneClick = onSceneClick,
+                            onAddChapter = { dialog = DialogState.AddChapter(it) },
+                            onEditPart = { dialog = DialogState.EditPart(it) },
+                            onEditChapter = { dialog = DialogState.EditChapter(it) },
+                            onAddScene = { dialog = DialogState.AddScene(it) },
+                            onEditScene = { dialog = DialogState.EditScene(it) },
+                            onDeletePart = { id, title -> dialog = DialogState.DeletePart(id, title) },
+                            onDeleteChapter = { id, title -> dialog = DialogState.DeleteChapter(id, title) },
+                            onDeleteScene = { id, title -> dialog = DialogState.DeleteScene(id, title) },
+                        )
+                    }
+                },
             )
         },
     ) {
     Scaffold(
         topBar = {
-            WaveTopBar(
-                title = {
-                    val title = (state as? BookDetailViewModel.UiState.Success)?.book?.title ?: ""
-                    Text(text = title, maxLines = 1)
-                },
-                navigationIcon = {
-                    androidx.compose.foundation.layout.Row(
-                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.editor_back),
-                            )
-                        }
-                        IconButton(
-                            onClick = { drawerScope.launch { drawerState.open() } },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = stringResource(R.string.binder_open),
-                            )
-                        }
-                    }
-                },
-
+            com.quillora.novelwriter.ui.components.QuilloraTopBar(
+                onBack = onBack,
+                onSave = saveDraft,
             )
+        },
+        containerColor = com.quillora.novelwriter.core.theme.StageColors.Canvas,
+        bottomBar = {
+            val s = state as? BookDetailViewModel.UiState.Success
+            if (s != null) {
+                WorkspaceBottomBar(
+                    onChapters = {
+                        saveDraft()
+                        drawerScope.launch { drawerState.open() }
+                    },
+                    onPreviewToggle = {
+                        saveDraft()
+                        previewMode = !previewMode
+                    },
+                    onContinue = {
+                        saveDraft()
+                        val lastScene = s.scenesByChapter.values.flatten().lastOrNull()
+                        if (lastScene != null) {
+                            onSceneClick(lastScene.id)
+                        } else {
+                            drawerScope.launch { drawerState.open() }
+                        }
+                    },
+                )
+            }
         },
     ) { paddingValues ->
         when (state) {
@@ -221,36 +302,15 @@ fun BookDetailScreen(
                 }
             }
             is BookDetailViewModel.UiState.Success -> {
-                if (state.rows.isEmpty()) {
-                    BookEmptyState(
-                        paddingValues = paddingValues,
-                        onAddPart = { dialog = DialogState.AddPart() },
-                        onAddChapter = { dialog = DialogState.AddChapter(null) },
-                    )
-                } else if (state.corkboardMode) {
-                    CorkboardGrid(
-                        state = state,
-                        paddingValues = paddingValues,
-                        viewModel = viewModel,
-                        onSceneClick = onSceneClick,
-                        onEditScene = { dialog = DialogState.EditScene(it) },
-                    )
-                } else {
-                    OutlineList(
-                        state = state,
-                        paddingValues = paddingValues,
-                        viewModel = viewModel,
-                        onSceneClick = onSceneClick,
-                        onAddChapter = { dialog = DialogState.AddChapter(it) },
-                        onEditPart = { dialog = DialogState.EditPart(it) },
-                        onEditChapter = { dialog = DialogState.EditChapter(it) },
-                        onAddScene = { dialog = DialogState.AddScene(it) },
-                        onEditScene = { dialog = DialogState.EditScene(it) },
-                        onDeletePart = { id, title -> dialog = DialogState.DeletePart(id, title) },
-                        onDeleteChapter = { id, title -> dialog = DialogState.DeleteChapter(id, title) },
-                        onDeleteScene = { id, title -> dialog = DialogState.DeleteScene(id, title) },
-                    )
-                }
+                BookWorkspace(
+                    state = state,
+                    draft = draft,
+                    onDraftChange = { draft = it },
+                    previewMode = previewMode,
+                    onEditBook = { editBookOpen = true },
+                    onGenreChange = { viewModel.updateBook(state.book.copy(genre = it)) },
+                    paddingValues = paddingValues,
+                )
             }
         }
     }
@@ -389,6 +449,488 @@ fun BookDetailScreen(
 }
 
 @Composable
+@Composable
+private fun BookWorkspace(
+    state: BookDetailViewModel.UiState.Success,
+    draft: TextFieldValue,
+    onDraftChange: (TextFieldValue) -> Unit,
+    previewMode: Boolean,
+    onEditBook: () -> Unit,
+    onGenreChange: (String) -> Unit,
+    paddingValues: PaddingValues,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 6.dp)) {
+            Box {
+                CoverArt(book = state.book, width = 128.dp, height = 164.dp)
+                Image(
+                    painter = painterResource(R.drawable.ic_camera_badge),
+                    contentDescription = stringResource(R.string.bookdetail_change_cover),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(38.dp)
+                        .clickable(onClick = onEditBook),
+                )
+            }
+            Spacer(modifier = Modifier.width(18.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = state.book.title,
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 23.sp,
+                    color = StageColors.Ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(2.dp)
+                        .background(StageColors.Chip),
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_brand_quill),
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        colorFilter = ColorFilter.tint(StageColors.CyanBright),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.bookdetail_by_author,
+                            state.book.author.ifBlank {
+                                stringResource(R.string.bookdetail_pen_name_placeholder)
+                            },
+                        ),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp,
+                        color = StageColors.Body,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                GenreChip(current = state.book.genre, onSelect = onGenreChange)
+            }
+        }
+        Spacer(modifier = Modifier.height(18.dp))
+        WorkspaceToolbar(draft = draft, onDraftChange = onDraftChange)
+        Spacer(modifier = Modifier.height(14.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(380.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(StageColors.Row)
+                .padding(18.dp),
+        ) {
+            if (previewMode) {
+                Text(
+                    text = draft.text,
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 17.sp,
+                    lineHeight = 26.sp,
+                    color = StageColors.Ink,
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                )
+            } else {
+                BasicTextField(
+                    value = draft,
+                    onValueChange = onDraftChange,
+                    textStyle = TextStyle(
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 17.sp,
+                        lineHeight = 26.sp,
+                        color = StageColors.Ink,
+                    ),
+                    cursorBrush = SolidColor(StageColors.CyanBright),
+                    decorationBox = { inner ->
+                        if (draft.text.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.bookdetail_start_writing),
+                                fontFamily = BalooFamily,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 17.sp,
+                                color = StageColors.Dim,
+                            )
+                        }
+                        inner()
+                    },
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(StageColors.Pill)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.editor_words, wordCount(draft.text)),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = StageColors.Body,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+    }
+}
+
+@Composable
+private fun CoverArt(book: com.quillora.novelwriter.domain.model.Book, width: Dp, height: Dp) {
+    if (book.coverColor == 0) {
+        val art = if (book.id.hashCode().mod(2) == 0) {
+            R.drawable.cover_castle
+        } else {
+            R.drawable.cover_chronicle
+        }
+        Image(
+            painter = painterResource(art),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = width, height = height)
+                .clip(RoundedCornerShape(16.dp)),
+        )
+        return
+    }
+    val coverColor = Color(book.coverColor)
+    val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
+    val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
+    Box(
+        modifier = Modifier
+            .size(width = width, height = height)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(coverColor, coverColor.copy(alpha = 0.78f)),
+                ),
+            ),
+    ) {
+        Text(
+            text = initial,
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 30.sp,
+            color = onCover,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 10.dp, top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun GenreChip(current: String, onSelect: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val genreRes = listOf(
+        R.string.genre_fantasy,
+        R.string.genre_scifi,
+        R.string.genre_romance,
+        R.string.genre_mystery,
+        R.string.genre_thriller,
+        R.string.genre_horror,
+        R.string.genre_historical,
+        R.string.genre_literary,
+        R.string.genre_ya,
+        R.string.genre_adventure,
+    )
+    val labels = genreRes.map { stringResource(it) }
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(StageColors.Pill)
+                .clickable { open = true }
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_row_gem),
+                contentDescription = null,
+                modifier = Modifier.size(15.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = current.ifBlank { labels.first() },
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                color = StageColors.Ink,
+                maxLines = 1,
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = StageColors.Body,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            labels.forEach { label ->
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    onClick = {
+                        open = false
+                        onSelect(label)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WorkspaceToolbar(
+    draft: TextFieldValue,
+    onDraftChange: (TextFieldValue) -> Unit,
+) {
+    val undoStack = remember { mutableListOf<TextFieldValue>() }
+    val redoStack = remember { mutableListOf<TextFieldValue>() }
+    fun wrapSelection(mark: String) {
+        undoStack.add(draft)
+        redoStack.clear()
+        val sel = draft.selection
+        val text = draft.text
+        val newText: String
+        val cursor: Int
+        if (sel.collapsed) {
+            newText = text.substring(0, sel.start) + mark + mark + text.substring(sel.start)
+            cursor = sel.start + mark.length
+        } else {
+            newText = text.substring(0, sel.start) + mark + text.substring(sel.start, sel.end) + mark + text.substring(sel.end)
+            cursor = sel.end + mark.length * 2
+        }
+        onDraftChange(TextFieldValue(newText, TextRange(cursor)))
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(StageColors.Pill)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        val press = rememberPressScale()
+        IconButton(
+            onClick = {
+                if (undoStack.isNotEmpty()) {
+                    redoStack.add(draft)
+                    onDraftChange(undoStack.removeAt(undoStack.size - 1))
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Undo,
+                contentDescription = stringResource(R.string.editor_toolbar_undo),
+                tint = StageColors.Dim,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        IconButton(
+            onClick = {
+                if (redoStack.isNotEmpty()) {
+                    undoStack.add(draft)
+                    onDraftChange(redoStack.removeAt(redoStack.size - 1))
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Redo,
+                contentDescription = stringResource(R.string.editor_toolbar_redo),
+                tint = StageColors.Dim,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        ToolbarDivider()
+        TextToolButton(label = "B", bold = true, onClick = { wrapSelection("**") })
+        TextToolButton(label = "I", italic = true, onClick = { wrapSelection("*") })
+        TextToolButton(label = "U", underline = true, onClick = { wrapSelection("__") })
+        ToolbarDivider()
+        IconButton(onClick = { wrapSelection("==") }) {
+            Image(
+                painter = painterResource(R.drawable.ic_toolbar_align),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        ToolbarDivider()
+        IconButton(
+            onClick = {
+                undoStack.add(draft)
+                redoStack.clear()
+                val sel = draft.selection
+                val text = draft.text
+                val insert = "![]()"
+                val newText = text.substring(0, sel.start) + insert + text.substring(sel.end)
+                onDraftChange(TextFieldValue(newText, TextRange(sel.start + insert.length)))
+            },
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_toolbar_image),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ToolbarDivider() {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 6.dp)
+            .width(1.dp)
+            .height(24.dp)
+            .background(StageColors.Chip),
+    )
+}
+
+@Composable
+private fun TextToolButton(
+    label: String,
+    bold: Boolean = false,
+    italic: Boolean = false,
+    underline: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val press = rememberPressScale()
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .pressScale(press)
+            .clip(RoundedCornerShape(12.dp))
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = label,
+            fontFamily = BalooFamily,
+            fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Bold,
+            fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
+            textDecoration = if (underline) androidx.compose.ui.text.style.TextDecoration.Underline else null,
+            fontSize = 18.sp,
+            color = StageColors.Ink,
+        )
+    }
+}
+
+@Composable
+private fun WorkspaceBottomBar(
+    onChapters: () -> Unit,
+    onPreviewToggle: () -> Unit,
+    onContinue: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(StageColors.Canvas)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(24.dp))
+                .background(StageColors.Pill)
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+        ) {
+            BottomActionItem(
+                icon = painterResource(R.drawable.ic_bar_chapters),
+                label = stringResource(R.string.bookdetail_chapters),
+                onClick = onChapters,
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(22.dp)
+                    .background(StageColors.Chip),
+            )
+            BottomActionItem(
+                icon = painterResource(R.drawable.ic_bar_eye),
+                label = stringResource(R.string.bookdetail_preview),
+                onClick = onPreviewToggle,
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        val press = rememberPressScale()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .pressScale(press)
+                .clip(RoundedCornerShape(24.dp))
+                .background(StageColors.CyanBright)
+                .bouncyClick(press, onClick = onContinue)
+                .padding(horizontal = 20.dp, vertical = 13.dp),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_brand_quill),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                colorFilter = ColorFilter.tint(StageColors.OnCyan),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.bookdetail_continue),
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                color = StageColors.OnCyan,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BottomActionItem(
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val press = rememberPressScale()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .pressScale(press)
+            .clip(RoundedCornerShape(18.dp))
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Image(
+            painter = icon,
+            contentDescription = null,
+            modifier = Modifier.size(19.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = label,
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = StageColors.Ink,
+        )
+    }
+}
+
+private fun wordCount(text: String): Int =
+    text.trim().split(Regex("\\s+")).count { it.isNotBlank() }
+
 private fun OutlineList(
     state: BookDetailViewModel.UiState.Success,
     paddingValues: PaddingValues,

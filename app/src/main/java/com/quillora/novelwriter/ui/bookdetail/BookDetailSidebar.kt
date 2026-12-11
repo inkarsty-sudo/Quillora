@@ -3,9 +3,16 @@
 
 package com.quillora.novelwriter.ui.bookdetail
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,14 +34,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.SectionLabel
 
@@ -58,18 +68,26 @@ fun BookDetailSidebar(
     onReview: () -> Unit,
     onStats: () -> Unit,
     onExport: () -> Unit,
+    treeContent: @Composable (() -> Unit)? = null,
 ) {
-    ModalDrawerSheet {
+    ModalDrawerSheet(
+        drawerContainerColor = com.quillora.novelwriter.core.theme.StageColors.Canvas,
+        drawerContentColor = com.quillora.novelwriter.core.theme.StageColors.Ink,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
+                .padding(bottom = 16.dp),
         ) {
             Text(
                 text = stringResource(R.string.bookdetail_sidebar_title),
+                fontFamily = com.quillora.novelwriter.core.theme.BalooFamily,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 8.dp),
+                color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+                modifier = Modifier.padding(start = 24.dp, end = 28.dp, top = 24.dp, bottom = 10.dp),
             )
             SectionLabel(
                 text = stringResource(R.string.bookdetail_sidebar_create),
@@ -108,6 +126,20 @@ fun BookDetailSidebar(
             ToolRow(Icons.Default.Info, R.string.stats_title, onStats)
             ToolRow(Icons.Default.Share, R.string.export_title, onExport)
         }
+        if (treeContent != null) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                color = com.quillora.novelwriter.core.theme.StageColors.Chip,
+            )
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                treeContent()
+            }
+        }
+        }
     }
 }
 
@@ -117,11 +149,27 @@ private fun ToolRow(
     labelRes: Int,
     onClick: () -> Unit,
 ) {
-    NavigationDrawerItem(
-        icon = { Icon(icon, contentDescription = null) },
-        label = { Text(stringResource(labelRes)) },
-        selected = false,
-        onClick = onClick,
-        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
-    )
+    val press = com.quillora.novelwriter.ui.components.rememberPressScale()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 2.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(20.dp))
+            .background(com.quillora.novelwriter.core.theme.StageColors.Row)
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+    ) {
+        com.quillora.novelwriter.ui.settings.SettingsIconTile(icon = icon, size = 32.dp)
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = stringResource(labelRes),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+    }
 }

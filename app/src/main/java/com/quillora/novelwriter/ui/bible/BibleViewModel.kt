@@ -26,9 +26,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private val panelKeys = listOf("Plot Overview", "Themes & Motifs", "Important Elements", "Notes")
 
 @HiltViewModel
 class BibleViewModel @Inject constructor(
@@ -42,9 +46,50 @@ class BibleViewModel @Inject constructor(
     private val updateLocationUseCase: UpdateLocationUseCase,
     private val deleteLocationUseCase: DeleteLocationUseCase,
     private val saveAvatarUseCase: SaveAvatarUseCase,
+    private val researchRepository: com.quillora.novelwriter.domain.repository.ResearchRepository,
 ) : ViewModel() {
 
     val bookId: String = savedStateHandle.toRoute<BibleRoute>().bookId
+
+    val panelTexts: StateFlow<Map<String, String>> =
+        researchRepository.observeResearchItems(bookId)
+            .map { items ->
+                items.filter {
+                    it.type == com.quillora.novelwriter.domain.model.ResearchType.NOTE &&
+                        it.title in panelKeys
+                }.associate { it.title to (it.content ?: "") }
+            }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                emptyMap(),
+            )
+
+    fun savePanel(title: String, text: String) {
+        viewModelScope.launch {
+            val existing = researchRepository.observeResearchItems(bookId)
+                .first()
+                .firstOrNull {
+                    it.type == com.quillora.novelwriter.domain.model.ResearchType.NOTE && it.title == title
+                }
+            if (existing != null) {
+                researchRepository.updateResearchItem(existing.copy(content = text))
+            } else {
+                researchRepository.createResearchItem(
+                    com.quillora.novelwriter.domain.model.ResearchItem(
+                        id = java.util.UUID.randomUUID().toString(),
+                        bookId = bookId,
+                        sceneId = null,
+                        type = com.quillora.novelwriter.domain.model.ResearchType.NOTE,
+                        title = title,
+                        content = text,
+                        uri = null,
+                        createdAt = System.currentTimeMillis(),
+                    ),
+                )
+            }
+        }
+    }
 
     sealed interface UiState {
         data object Loading : UiState

@@ -1,23 +1,17 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/bookshelf/BookshelfScreen.kt
-// The home dashboard — "Welcome back, {name}! Ready to write?" with the Current
-// Project hero card, Daily Goal Tracker with week chips, the My Books shelf and
-// quick action pills. Dark stage design with sparkles and Baloo 2 typography.
+// Home — exactly as the display reference: Quillora wordmark and avatar, the
+// "Welcome back!" greeting, the shelf illustration, the Create a New Book
+// card, Your Books rows with cover art, and the four-item bottom bar (Home,
+// Library, Write, Settings). Stage palette throughout.
 
 package com.quillora.novelwriter.ui.bookshelf
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,46 +22,45 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FormatListBulleted
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,28 +73,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BalooFamily
-import com.quillora.novelwriter.core.theme.WaveLoader
-import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
-import com.quillora.novelwriter.data.preferences.userDataStore
+import com.quillora.novelwriter.core.theme.StageColors
 import com.quillora.novelwriter.domain.model.Book
 import com.quillora.novelwriter.ui.components.bouncyClick
-import com.quillora.novelwriter.ui.settings.SettingsIconTile
 import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.rememberPressScale
-import kotlinx.coroutines.flow.first
-import java.text.NumberFormat
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private val canvas = Color(0xFF071220)
-private val cardFill = Color(0xFF14202E)
-private val cardBorder = Color(0xFF22384C)
-private val chipFill = Color(0xFF1B2A38)
-private val inkWhite = Color(0xFFEAF2FF)
-private val inkCyan = Color(0xFF77D5E1)
-private val bodyGray = Color(0xFFB3BFCF)
-private val dimGray = Color(0xFF8FA0B4)
 
 @Composable
 fun BookshelfScreen(
@@ -110,166 +90,115 @@ fun BookshelfScreen(
     onOpenAppearance: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenSearchAll: () -> Unit = {},
-    onResumeScene: (String) -> Unit = {},
     onOpenSprint: () -> Unit = {},
     onOpenBible: (String) -> Unit = {},
     onOpenPlotGrid: (String) -> Unit = {},
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentWords by viewModel.currentWords.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
-    var lastSceneId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        lastSceneId = context.userDataStore.data.first()[UserPreferenceKeys.LAST_SCENE_ID]
-    }
-    var searchVisible by remember { mutableStateOf(false) }
-    var editingBook by remember { mutableStateOf<Book?>(null) }
-    var creatingBook by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val deletedMessage = stringResource(R.string.bookshelf_deleted)
     val undoLabel = stringResource(R.string.bookshelf_undo)
-    val query = (uiState as? BookshelfViewModel.UiState.Success)?.query ?: ""
 
-    LaunchedEffect(Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
-            if (event is BookshelfViewModel.Event.BookDeleted) {
-                val result = snackbarHostState.showSnackbar(
-                    message = deletedMessage,
-                    actionLabel = undoLabel,
-                    withDismissAction = true,
-                    duration = SnackbarDuration.Short,
-                )
-                if (result == SnackbarResult.ActionPerformed) {
-                    viewModel.undoDelete()
+            when (event) {
+                is BookshelfViewModel.Event.BookDeleted -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = deletedMessage,
+                        actionLabel = undoLabel,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        viewModel.undoDelete()
+                    }
                 }
             }
         }
     }
 
+    var creatingBook by remember { mutableStateOf(false) }
+    var editingBook by remember { mutableStateOf<Book?>(null) }
+    var libraryTab by remember { mutableStateOf(false) }
+
     Scaffold(
-        containerColor = canvas,
-        topBar = {
-            DashboardHeader(
-                onOpenSearchAll = onOpenSearchAll,
-                onOpenSprint = onOpenSprint,
-                onOpenSettings = onOpenSettings,
+        containerColor = StageColors.Canvas,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            HomeBottomBar(
+                librarySelected = libraryTab,
+                onHome = { libraryTab = false },
+                onLibrary = { libraryTab = true },
+                onWrite = {
+                    val state = uiState as? BookshelfViewModel.UiState.Success
+                    val recent = state?.books?.maxByOrNull { it.updatedAt }
+                    if (recent != null) {
+                        onBookClick(recent.id)
+                    } else {
+                        creatingBook = true
+                    }
+                },
+                onSettings = onOpenSettings,
             )
         },
-        floatingActionButton = {
-            DashboardFab(onClick = { creatingBook = true })
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-        ) {
-            val state = uiState
-            item {
-                Greeting(name = (state as? BookshelfViewModel.UiState.Success)?.penName ?: "")
+    ) { padding ->
+        when (val state = uiState) {
+            is BookshelfViewModel.UiState.Loading -> {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                ) {
+                    CircularProgressIndicator(color = StageColors.Cyan)
+                }
             }
-            when (state) {
-                BookshelfViewModel.UiState.Loading -> {
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(300.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            WaveLoader()
-                        }
-                    }
+
+            is BookshelfViewModel.UiState.Error -> {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize().padding(padding),
+                ) {
+                    Text(
+                        text = stringResource(state.messageRes),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
+                        color = StageColors.Body,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 32.dp),
+                    )
                 }
-                is BookshelfViewModel.UiState.Error -> {
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(300.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(state.messageRes),
-                                fontFamily = BalooFamily,
-                                fontSize = 17.sp,
-                                color = Color(0xFFF14336),
-                                textAlign = TextAlign.Center,
-                            )
-                        }
+            }
+
+            is BookshelfViewModel.UiState.Success -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 24.dp),
+                ) {
+                    HomeHeader(onAvatarClick = onOpenSettings)
+                    if (!libraryTab) {
+                        GreetingSection()
+                        ShelfIllustration()
+                        CreateBookCard(onClick = { creatingBook = true })
                     }
-                }
-                is BookshelfViewModel.UiState.Success -> {
-                    val current = state.books.maxByOrNull { it.updatedAt }
-                    item {
-                        CurrentProjectCard(
-                            book = current,
-                            words = currentWords,
-                            canResume = lastSceneId != null,
-                            onOpen = { current?.let { onBookClick(it.id) } },
-                            onContinue = { lastSceneId?.let(onResumeScene) },
-                        )
-                    }
-                    item {
-                        DailyGoalCard(
-                            todayWords = state.todayWords,
-                            goalWords = state.goalWords,
-                            weekDays = state.weekDays,
-                        )
-                    }
-                    item {
-                        MyBooksHeader(onToggleSearch = { searchVisible = !searchVisible })
-                    }
-                    item {
-                        AnimatedVisibility(
-                            visible = searchVisible,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
-                        ) {
-                            OutlinedTextField(
-                                value = query,
-                                onValueChange = viewModel::onQueryChange,
-                                label = { Text(stringResource(R.string.bookshelf_search_hint)) },
-                                singleLine = true,
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                            )
-                        }
-                    }
+                    YourBooksHeader(
+                        libraryMode = libraryTab,
+                        onSeeAll = { libraryTab = true },
+                        onSearchAll = onOpenSearchAll,
+                    )
                     if (state.books.isEmpty()) {
-                        item {
-                            CompactEmptyState(hasQuery = state.query.isNotBlank())
-                        }
+                        CompactEmptyState(hasQuery = false)
                     } else {
-                        item {
-                            LazyRow(
-                                contentPadding = PaddingValues(horizontal = 20.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                items(state.books, key = { it.id }) { book ->
-                                    MiniBookCard(
-                                        book = book,
-                                        onClick = { onBookClick(book.id) },
-                                        onEdit = { editingBook = book },
-                                        onDelete = { viewModel.deleteBook(book) },
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    if (current != null) {
-                        item {
-                            QuickActions(
-                                bookId = current.id,
-                                onBookClick = onBookClick,
-                                onOpenBible = onOpenBible,
-                                onOpenPlotGrid = onOpenPlotGrid,
+                        state.books.forEach { book ->
+                            BookRow(
+                                book = book,
+                                onClick = { onBookClick(book.id) },
+                                onEdit = { editingBook = book },
+                                onDelete = { viewModel.deleteBook(book) },
                             )
                         }
-                    }
-                    item {
-                        Spacer(modifier = Modifier.height(96.dp).navigationBarsPadding())
                     }
                 }
             }
@@ -318,461 +247,271 @@ fun BookshelfScreen(
     }
 }
 
-// ---------------------------------------------------------------- header
+// ------------------------------------------------------------- home pieces
 
 @Composable
-private fun DashboardHeader(
-    onOpenSearchAll: () -> Unit,
-    onOpenSprint: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
+private fun HomeHeader(onAvatarClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(start = 24.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
     ) {
-        IconButton(onClick = onOpenSearchAll) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.dashboard_search_cd),
-                tint = inkWhite,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        QuilloraChip()
-        Spacer(modifier = Modifier.weight(1f))
-        IconButton(onClick = onOpenSprint) {
-            Icon(
-                imageVector = Icons.Default.DateRange,
-                contentDescription = stringResource(R.string.dashboard_sprint_cd),
-                tint = inkWhite,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = stringResource(R.string.dashboard_settings_cd),
-                tint = inkWhite,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuilloraChip() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(cardFill)
-            .padding(start = 12.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_brand_quill),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(inkCyan),
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(R.string.app_name),
+            text = "Quillora",
             fontFamily = BalooFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 19.sp,
-            color = inkWhite,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 26.sp,
+            color = StageColors.CyanBright,
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.weight(1f))
+        val press = rememberPressScale()
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .background(chipFill)
-                .padding(horizontal = 9.dp, vertical = 3.dp),
+                .size(46.dp)
+                .pressScale(press)
+                .clip(CircleShape)
+                .background(StageColors.AvatarTeal)
+                .bouncyClick(press, onClick = onAvatarClick),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = stringResource(R.string.dashboard_beta),
-                fontFamily = BalooFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
-                color = Color(0xFFBFF0F5),
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = stringResource(R.string.home_avatar_desc),
+                tint = StageColors.TileIcon,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
 }
 
-// -------------------------------------------------------------- greeting
+@Composable
+private fun GreetingSection() {
+    Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 22.dp)) {
+        Text(
+            text = stringResource(R.string.home_welcome),
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 34.sp,
+            color = StageColors.Ink,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.home_welcome_sub),
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 17.sp,
+            color = StageColors.Body,
+        )
+    }
+}
 
 @Composable
-private fun Greeting(name: String) {
-    val headline = if (name.isBlank()) {
-        stringResource(R.string.dashboard_welcome)
-    } else {
-        stringResource(R.string.dashboard_welcome_name, name)
-    }
-    Text(
-        text = headline + "\n" + stringResource(R.string.dashboard_ready),
-        fontFamily = BalooFamily,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 31.sp,
-        lineHeight = 38.sp,
-        color = inkWhite,
+private fun ShelfIllustration() {
+    Image(
+        painter = painterResource(R.drawable.illus_shelf),
+        contentDescription = null,
+        contentScale = ContentScale.FillWidth,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(top = 18.dp),
     )
 }
 
-// -------------------------------------------------------- current project
-
 @Composable
-private fun CurrentProjectCard(
-    book: Book?,
-    words: Int,
-    canResume: Boolean,
-    onOpen: () -> Unit,
-    onContinue: () -> Unit,
-) {
-    if (book == null) {
-        return
-    }
-    val numberFormat = remember { NumberFormat.getIntegerInstance() }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(cardFill)
-                .clickable(onClick = onOpen)
-                .padding(18.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SettingsIconTile(
-                    icon = Icons.Default.MenuBook,
-                    size = 32.dp,
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.dashboard_current_project),
-                    fontFamily = BalooFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = bodyGray,
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BookCover(book = book, width = 64.dp, height = 86.dp)
-                Spacer(modifier = Modifier.width(16.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = book.title,
-                        fontFamily = BalooFamily,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 23.sp,
-                        lineHeight = 27.sp,
-                        color = inkWhite,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(
-                                R.string.dashboard_word_count,
-                                numberFormat.format(words),
-                                numberFormat.format(book.targetWordCount),
-                            ),
-                            fontFamily = BalooFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            color = bodyGray,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        if (canResume) {
-                            Spacer(modifier = Modifier.width(10.dp))
-                            val press = rememberPressScale()
-                            Box(
-                                modifier = Modifier
-                                    .pressScale(press)
-                                    .clip(CircleShape)
-                                    .background(Color(0x1A77D5E1))
-                                    .bouncyClick(press, onClick = onContinue)
-                                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.dashboard_continue),
-                                    fontFamily = BalooFamily,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp,
-                                    color = inkCyan,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            val fraction = if (book.targetWordCount > 0) {
-                (words.toFloat() / book.targetWordCount).coerceIn(0f, 1f)
-            } else {
-                0f
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(cardBorder),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(fraction)
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(inkCyan),
-                )
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------- daily goal
-
-@Composable
-private fun DailyGoalCard(
-    todayWords: Int,
-    goalWords: Int,
-    weekDays: List<BookshelfViewModel.DayWords>,
-) {
-    val numberFormat = remember { NumberFormat.getIntegerInstance() }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(cardFill)
-                .padding(18.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SettingsIconTile(
-                    icon = Icons.Default.DateRange,
-                    size = 32.dp,
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.dashboard_daily_goal),
-                    fontFamily = BalooFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 21.sp,
-                    color = inkWhite,
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val progress = if (goalWords > 0) {
-                    (todayWords.toFloat() / goalWords).coerceIn(0f, 1f)
-                } else {
-                    0f
-                }
-                TodayRing(progress = progress)
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = numberFormat.format(todayWords),
-                    fontFamily = BalooFamily,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 27.sp,
-                    color = inkCyan,
-                )
-                Text(
-                    text = " / " + numberFormat.format(goalWords),
-                    fontFamily = BalooFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 17.sp,
-                    color = dimGray,
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                weekDays.forEach { day ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(
-                            text = day.label,
-                            fontFamily = BalooFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 11.sp,
-                            color = dimGray,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(42.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (day.isToday) Color(0x2E77D5E1) else chipFill),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = if (day.words > 0) numberFormat.format(day.words) else "·",
-                                fontFamily = BalooFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 13.sp,
-                                color = if (day.words > 0) inkWhite else dimGray,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TodayRing(progress: Float) {
-    Box(modifier = Modifier.size(66.dp), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(66.dp)) {
-            val stroke = 7.dp.toPx()
-            drawArc(
-                color = cardBorder,
-                startAngle = -90f,
-                sweepAngle = 360f,
-                useCenter = false,
-                style = Stroke(width = stroke),
-            )
-            drawArc(
-                color = inkCyan,
-                startAngle = -90f,
-                sweepAngle = 360f * progress,
-                useCenter = false,
-                style = Stroke(width = stroke),
-            )
-        }
-        Text(
-            text = stringResource(R.string.dashboard_today),
-            fontFamily = BalooFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
-            color = bodyGray,
-        )
-    }
-}
-
-// ------------------------------------------------------------- my books
-
-@Composable
-private fun MyBooksHeader(onToggleSearch: () -> Unit) {
+private fun CreateBookCard(onClick: () -> Unit) {
+    val press = rememberPressScale()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 18.dp)
+            .pressScale(press)
+            .clip(RoundedCornerShape(24.dp))
+            .background(StageColors.Row)
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 18.dp),
     ) {
-        SettingsIconTile(
-            icon = Icons.Default.Folder,
-            size = 32.dp,
+        Image(
+            painter = painterResource(R.drawable.illus_create_book),
+            contentDescription = null,
+            modifier = Modifier.size(72.dp),
         )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.home_create_title),
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = StageColors.Ink,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.home_create_sub),
+                fontFamily = BalooFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                color = StageColors.Body,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = stringResource(R.string.dashboard_my_books),
-            fontFamily = BalooFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 23.sp,
-            color = inkWhite,
-        )
-        Spacer(modifier = Modifier.weight(1f))
-        IconButton(onClick = onToggleSearch) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(StageColors.CyanBright),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.bookshelf_search_cd),
-                tint = bodyGray,
-                modifier = Modifier.size(22.dp),
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = StageColors.OnCyan,
+                modifier = Modifier.size(24.dp),
             )
         }
     }
 }
 
 @Composable
-private fun MiniBookCard(
+private fun YourBooksHeader(
+    libraryMode: Boolean,
+    onSeeAll: () -> Unit,
+    onSearchAll: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 24.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.home_your_books),
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 22.sp,
+            color = StageColors.Ink,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        if (libraryMode) {
+            val press = rememberPressScale()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .pressScale(press)
+                    .clip(CircleShape)
+                    .bouncyClick(press, onClick = onSearchAll)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = stringResource(R.string.bookshelf_search_cd),
+                    tint = StageColors.CyanBright,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        } else {
+            val press = rememberPressScale()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .pressScale(press)
+                    .clip(CircleShape)
+                    .bouncyClick(press, onClick = onSeeAll)
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_see_all),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = StageColors.CyanBright,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = StageColors.CyanBright,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BookRow(
     book: Book,
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val dateFormat = remember { SimpleDateFormat("MMM d, yyyy", Locale.getDefault()) }
     val press = rememberPressScale()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 7.dp)
             .pressScale(press)
             .clip(RoundedCornerShape(20.dp))
-            .background(cardFill)
+            .background(StageColors.Row)
             .bouncyClick(press, onClick = onClick)
-            .padding(12.dp)
-            .width(232.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
-        BookCover(book = book, width = 44.dp, height = 58.dp)
-        Spacer(modifier = Modifier.width(12.dp))
+        BookCover(book = book, width = 64.dp, height = 84.dp)
+        Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = book.title,
                 fontFamily = BalooFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                lineHeight = 18.sp,
-                color = inkWhite,
-                maxLines = 2,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                color = StageColors.Ink,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.dashboard_last_edited),
-                fontFamily = BalooFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.sp,
-                color = dimGray,
-            )
-            Text(
-                text = dateFormat.format(Date(book.updatedAt)),
-                fontFamily = BalooFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.sp,
-                color = dimGray,
-            )
-        }
-        Column {
-            IconButton(onClick = onEdit, modifier = Modifier.size(30.dp)) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.dashboard_edit_cd),
-                    tint = dimGray,
-                    modifier = Modifier.size(17.dp),
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.ic_brand_quill),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(StageColors.CyanBright),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(
+                        R.string.home_last_edited,
+                        relativeTimeText(book.updatedAt),
+                    ),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = StageColors.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(30.dp)) {
+        }
+        var menuOpen by remember { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { menuOpen = true }) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.dashboard_delete_cd),
-                    tint = dimGray,
-                    modifier = Modifier.size(17.dp),
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.bookshelf_book_options),
+                    tint = StageColors.Body,
+                )
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.bookdetail_edit)) },
+                    onClick = { menuOpen = false; onEdit() },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.dialog_delete)) },
+                    onClick = { menuOpen = false; onDelete() },
                 )
             }
         }
@@ -780,7 +519,131 @@ private fun MiniBookCard(
 }
 
 @Composable
+private fun HomeBottomBar(
+    librarySelected: Boolean,
+    onHome: () -> Unit,
+    onLibrary: () -> Unit,
+    onWrite: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(StageColors.Canvas)
+            .navigationBarsPadding()
+            .padding(top = 10.dp, bottom = 12.dp),
+    ) {
+        BottomBarItem(
+            icon = Icons.Default.Home,
+            label = stringResource(R.string.home_tab_home),
+            selected = !librarySelected,
+            onClick = onHome,
+        )
+        BottomBarItem(
+            icon = Icons.AutoMirrored.Filled.MenuBook,
+            label = stringResource(R.string.home_tab_library),
+            selected = librarySelected,
+            onClick = onLibrary,
+        )
+        BottomBarQuill(
+            label = stringResource(R.string.home_tab_write),
+            onClick = onWrite,
+        )
+        BottomBarItem(
+            icon = Icons.Default.Settings,
+            label = stringResource(R.string.home_tab_settings),
+            selected = false,
+            onClick = onSettings,
+        )
+    }
+}
+
+@Composable
+private fun BottomBarItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val press = rememberPressScale()
+    val tint = if (selected) StageColors.CyanBright else StageColors.Dim
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .pressScale(press)
+            .clip(RoundedCornerShape(16.dp))
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            fontFamily = BalooFamily,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            fontSize = 11.sp,
+            color = tint,
+        )
+    }
+}
+
+@Composable
+private fun BottomBarQuill(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val press = rememberPressScale()
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .pressScale(press)
+            .clip(RoundedCornerShape(16.dp))
+            .bouncyClick(press, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_brand_quill),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(StageColors.Dim),
+        )
+        Spacer(modifier = Modifier.height(5.dp))
+        Text(
+            text = label,
+            fontFamily = BalooFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            color = StageColors.Dim,
+        )
+    }
+}
+
+// ------------------------------------------------------------ book pieces
+
+@Composable
 private fun BookCover(book: Book, width: Dp, height: Dp) {
+    val art: Painter? = when (book.id.hashCode().mod(2)) {
+        0 -> painterResource(R.drawable.cover_castle)
+        else -> painterResource(R.drawable.cover_chronicle)
+    }
+    if (book.coverColor == 0 && art != null) {
+        Image(
+            painter = art,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = width, height = height)
+                .clip(RoundedCornerShape(12.dp)),
+        )
+        return
+    }
     val coverColor = Color(book.coverColor)
     val onCover = if (coverColor.luminance() > 0.55f) Color(0xFF1A1510) else Color(0xFFF7F2E9)
     val initial = book.title.trim().firstOrNull()?.uppercase() ?: "Q"
@@ -815,116 +678,26 @@ private fun CompactEmptyState(hasQuery: Boolean) {
     ) {
         Text(
             text = stringResource(
-                if (hasQuery) R.string.bookshelf_no_results else R.string.dashboard_empty,
+                if (hasQuery) R.string.bookshelf_no_results else R.string.home_no_books,
             ),
             fontFamily = BalooFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
-            color = bodyGray,
+            color = StageColors.Body,
             textAlign = TextAlign.Center,
         )
     }
 }
 
-// --------------------------------------------------------- quick actions
-
 @Composable
-private fun QuickActions(
-    bookId: String,
-    onBookClick: (String) -> Unit,
-    onOpenBible: (String) -> Unit,
-    onOpenPlotGrid: (String) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuickActionPill(
-                icon = Icons.Default.MenuBook,
-                label = stringResource(R.string.dashboard_quick_chapters),
-                modifier = Modifier.weight(1f),
-                onClick = { onBookClick(bookId) },
-            )
-            QuickActionPill(
-                icon = Icons.Default.TravelExplore,
-                label = stringResource(R.string.dashboard_quick_world),
-                modifier = Modifier.weight(1f),
-                onClick = { onOpenBible(bookId) },
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            QuickActionPill(
-                icon = Icons.Default.Person,
-                label = stringResource(R.string.dashboard_quick_characters),
-                modifier = Modifier.weight(1f),
-                onClick = { onOpenBible(bookId) },
-            )
-            QuickActionPill(
-                icon = Icons.Default.FormatListBulleted,
-                label = stringResource(R.string.dashboard_quick_outline),
-                modifier = Modifier.weight(1f),
-                onClick = { onOpenPlotGrid(bookId) },
-            )
-        }
+private fun relativeTimeText(timestamp: Long): String {
+    val now = System.currentTimeMillis()
+    val minutes = (now - timestamp) / 60_000
+    return when {
+        minutes < 1 -> stringResource(R.string.home_just_now)
+        minutes < 60 -> stringResource(R.string.home_minutes_ago, minutes.toInt())
+        minutes < 60 * 24 -> stringResource(R.string.home_hours_ago, (minutes / 60).toInt())
+        minutes < 60 * 24 * 7 -> stringResource(R.string.home_days_ago, (minutes / (60 * 24)).toInt())
+        else -> SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(timestamp))
     }
 }
-
-@Composable
-private fun QuickActionPill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val press = rememberPressScale()
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .pressScale(press)
-            .clip(RoundedCornerShape(20.dp))
-            .background(cardFill)
-            .bouncyClick(press, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        SettingsIconTile(icon = icon, size = 44.dp)
-        Spacer(modifier = Modifier.width(14.dp))
-        Text(
-            text = label,
-            fontFamily = BalooFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            color = inkWhite,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-// ------------------------------------------------------------------ fab
-
-@Composable
-private fun DashboardFab(onClick: () -> Unit) {
-    val press = rememberPressScale()
-    Box(
-        modifier = Modifier
-            .navigationBarsPadding()
-            .padding(4.dp)
-            .size(64.dp)
-            .pressScale(press)
-            .clip(CircleShape)
-            .background(inkCyan)
-            .bouncyClick(press, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Default.Add,
-            contentDescription = stringResource(R.string.bookshelf_new_book_cd),
-            tint = Color(0xFF07222B),
-            modifier = Modifier.size(32.dp),
-        )
-    }
-}
-
