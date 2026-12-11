@@ -17,6 +17,29 @@
     <!-- Splash -->
     <string name="splash_error_continue">Continue</string>
 
+    <!-- Dashboard -->
+    <string name="dashboard_welcome">Welcome back!</string>
+    <string name="dashboard_welcome_name">Welcome back, %1$s!</string>
+    <string name="dashboard_ready">Ready to write?</string>
+    <string name="dashboard_beta">Beta</string>
+    <string name="dashboard_current_project">Current Project</string>
+    <string name="dashboard_word_count">Word Count: %1$s / %2$s</string>
+    <string name="dashboard_daily_goal">Daily Goal Tracker</string>
+    <string name="dashboard_today">Today</string>
+    <string name="dashboard_my_books">My Books</string>
+    <string name="dashboard_last_edited">Last Edited</string>
+    <string name="dashboard_continue">Continue</string>
+    <string name="dashboard_quick_chapters">Chapters</string>
+    <string name="dashboard_quick_world">World-Building</string>
+    <string name="dashboard_quick_characters">Characters</string>
+    <string name="dashboard_quick_outline">Outline</string>
+    <string name="dashboard_search_cd">Search everything</string>
+    <string name="dashboard_sprint_cd">Writing sprints</string>
+    <string name="dashboard_settings_cd">Settings</string>
+    <string name="dashboard_edit_cd">Edit book</string>
+    <string name="dashboard_delete_cd">Delete book</string>
+    <string name="dashboard_empty">Your shelf is empty. Tap + to create your first book.</string>
+
     <!-- Onboarding -->
     <string name="penname_top">Hey,</string>
     <string name="penname_accent">how should\nwe call you?</string>

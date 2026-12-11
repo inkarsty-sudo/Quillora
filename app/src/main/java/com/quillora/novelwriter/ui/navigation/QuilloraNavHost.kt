@@ -123,6 +123,9 @@ fun QuilloraNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoute) },
                 onOpenSearchAll = { navController.navigate(GlobalSearchRoute) },
                 onResumeScene = { sceneId -> navController.navigate(EditorRoute(sceneId = sceneId)) },
+                onOpenSprint = { navController.navigate(SprintRoute) },
+                onOpenBible = { bookId -> navController.navigate(BibleRoute(bookId = bookId)) },
+                onOpenPlotGrid = { bookId -> navController.navigate(PlotGridRoute(bookId = bookId)) },
             )
         }
         composable<SprintRoute> {

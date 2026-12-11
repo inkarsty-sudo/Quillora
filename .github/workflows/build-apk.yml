@@ -58,8 +58,18 @@ jobs:
             echo "</details>"
           } > /tmp/tail.txt
           gh release view v0.0.2-alpha --json body -q .body > /tmp/notes.md
-          cat /tmp/tail.txt >> /tmp/notes.md
-          gh release edit v0.0.2-alpha --notes-file /tmp/notes.md
+          python3 - <<'PY'
+          marker = "<details><summary>CI failure log</summary>"
+          body = open("/tmp/notes.md").read()
+          tail = open("/tmp/tail.txt").read()
+          parts = body.split(marker)
+          head = parts[0]
+          sections = [marker + p for p in parts[1:]][-1:]
+          open("/tmp/notes.md", "w").write(head + "".join(sections) + tail)
+          PY
+          gh release edit v0.0.2-alpha --notes-file /tmp/notes.md || true
+          gh release delete ci-failure-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create ci-failure-latest --target "${GITHUB_REF_NAME}" --title "CI failure log (diagnostics, not an app build)" --notes-file /tmp/tail.txt || true
 
       - name: Prepare APK name
         run: |
