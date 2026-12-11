@@ -7,6 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -62,6 +65,9 @@ import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
 
 @Composable
+private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+
 fun QuilloraNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -72,6 +78,34 @@ fun QuilloraNavHost(
         navController = navController,
         startDestination = if (onboardingCompleted) BookshelfRoute else WelcomeRoute,
         modifier = modifier,
+        enterTransition = {
+            fadeIn(tween(420, easing = EmphasizedDecelerate)) +
+                scaleIn(
+                    initialScale = 0.9f,
+                    animationSpec = tween(420, easing = EmphasizedDecelerate),
+                )
+        },
+        exitTransition = {
+            fadeOut(tween(180, easing = EmphasizedAccelerate)) +
+                scaleOut(
+                    targetScale = 1.06f,
+                    animationSpec = tween(220, easing = EmphasizedAccelerate),
+                )
+        },
+        popEnterTransition = {
+            fadeIn(tween(380, easing = EmphasizedDecelerate)) +
+                scaleIn(
+                    initialScale = 0.94f,
+                    animationSpec = tween(380, easing = EmphasizedDecelerate),
+                )
+        },
+        popExitTransition = {
+            fadeOut(tween(200, easing = EmphasizedAccelerate)) +
+                scaleOut(
+                    targetScale = 1.08f,
+                    animationSpec = tween(220, easing = EmphasizedAccelerate),
+                )
+        },
         enterTransition = {
             fadeIn(animationSpec = tween(220)) +
                 slideInHorizontally(

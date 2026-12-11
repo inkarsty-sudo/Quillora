@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.filled.KeyboardTab
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -502,12 +507,12 @@ fun AccessoryToolbar(
             .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         ToolbarButton(
-            label = "↶",
+            icon = Icons.AutoMirrored.Filled.Undo,
             description = stringResource(R.string.editor_toolbar_undo),
             onClick = onUndo,
         )
         ToolbarButton(
-            label = "↷",
+            icon = Icons.AutoMirrored.Filled.Redo,
             description = stringResource(R.string.editor_toolbar_redo),
             onClick = onRedo,
         )
@@ -552,7 +557,7 @@ fun AccessoryToolbar(
             onClick = { onInsert("@") },
         )
         ToolbarButton(
-            label = "⇥",
+            icon = Icons.AutoMirrored.Filled.KeyboardTab,
             description = stringResource(R.string.editor_toolbar_tab),
             onClick = onTab,
         )
@@ -626,15 +631,24 @@ private fun WorkspaceTab(
 
 @Composable
 private fun ToolbarButton(
-    label: String,
+    label: String = "",
     description: String,
+    icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
     TextButton(
         onClick = onClick,
         modifier = Modifier.semantics { contentDescription = description },
     ) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        } else {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 

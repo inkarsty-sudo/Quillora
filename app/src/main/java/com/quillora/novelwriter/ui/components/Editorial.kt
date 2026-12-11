@@ -5,6 +5,10 @@ package com.quillora.novelwriter.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import com.quillora.novelwriter.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -83,7 +87,6 @@ fun ProgressRule(
 @Composable
 fun OrnamentDivider(
     modifier: Modifier = Modifier,
-    glyph: String = "❖",
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -96,11 +99,11 @@ fun OrnamentDivider(
                 .height(1.dp)
                 .background(MaterialTheme.colorScheme.outlineVariant),
         )
-        Text(
-            text = glyph,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 10.dp),
+        Image(
+            painter = painterResource(R.drawable.ic_brand_quill),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+            modifier = Modifier.padding(horizontal = 10.dp).size(16.dp),
         )
         Box(
             modifier = Modifier

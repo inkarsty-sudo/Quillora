@@ -29,6 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -96,13 +98,27 @@ fun WelcomeScreen(onNext: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Pill(
-                    emoji = "🪶",
+                    icon = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_brand_quill),
+                            contentDescription = null,
+                            colorFilter = ColorFilter.tint(Color(0xFF6DD4E0)),
+                            modifier = Modifier.size(15.dp),
+                        )
+                    },
                     label = stringResource(R.string.welcome_chip_beta),
                     filled = false,
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Pill(
-                    emoji = "🌐",
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Palette,
+                            contentDescription = null,
+                            tint = Color(0xFFBFF0F5),
+                            modifier = Modifier.size(15.dp),
+                        )
+                    },
                     label = stringResource(R.string.welcome_chip_theme),
                     filled = true,
                 )
@@ -184,7 +200,7 @@ fun WelcomeScreen(onNext: () -> Unit) {
 }
 
 @Composable
-private fun Pill(emoji: String, label: String, filled: Boolean) {
+private fun Pill(icon: @Composable () -> Unit, label: String, filled: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -200,7 +216,7 @@ private fun Pill(emoji: String, label: String, filled: Boolean) {
             )
             .padding(horizontal = 18.dp),
     ) {
-        Text(text = emoji, fontSize = 13.sp)
+        icon()
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = label,

@@ -40,6 +40,8 @@
     <string name="dashboard_delete_cd">Delete book</string>
     <string name="dashboard_empty">Your shelf is empty. Tap + to create your first book.</string>
 
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_no_results">No settings match your search.</string>
     <!-- Onboarding -->
     <string name="penname_top">Hey,</string>
     <string name="penname_accent">how should\nwe call you?</string>

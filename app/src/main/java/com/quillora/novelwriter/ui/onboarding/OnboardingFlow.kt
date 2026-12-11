@@ -97,6 +97,8 @@ import com.quillora.novelwriter.ui.components.rememberPressScale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+private val EmphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val EmphasizedAccelerate = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 private val canvas = Color(0xFF071220)
 private val sheetFill = Color(0xFF13202E)
 private val inkWhite = Color(0xFFDCE6F8)
@@ -137,8 +139,16 @@ fun OnboardingFlowScreen(
         AnimatedContent(
             targetState = step,
             transitionSpec = {
-                (slideInHorizontally { it / 3 } + fadeIn()) togetherWith
-                    (slideOutHorizontally { -it / 3 } + fadeOut())
+                (
+                    slideInHorizontally(
+                        animationSpec = tween(420, easing = EmphasizedDecelerate),
+                    ) { it / 3 } + fadeIn(tween(320, easing = EmphasizedDecelerate))
+                    ) togetherWith
+                    (
+                        slideOutHorizontally(
+                            animationSpec = tween(200, easing = EmphasizedAccelerate),
+                        ) { -it / 3 } + fadeOut(tween(160, easing = EmphasizedAccelerate))
+                        )
             },
             label = "flow_step",
         ) { s ->
@@ -222,7 +232,12 @@ private fun PenNamePage(
                 .border(1.5.dp, Color(0xFF26384C), CircleShape)
                 .padding(horizontal = 20.dp),
         ) {
-            Text(text = "✏️", fontSize = 18.sp)
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = null,
+                tint = placeholderGray,
+                modifier = Modifier.size(20.dp),
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Box(
                 modifier = Modifier

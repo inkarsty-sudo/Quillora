@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
@@ -84,6 +85,7 @@ import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
 import com.quillora.novelwriter.domain.model.Book
 import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.settings.SettingsIconTile
 import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.rememberPressScale
 import kotlinx.coroutines.flow.first
@@ -93,7 +95,7 @@ import java.util.Date
 import java.util.Locale
 
 private val canvas = Color(0xFF071220)
-private val cardFill = Color(0xFF12212F)
+private val cardFill = Color(0xFF14202E)
 private val cardBorder = Color(0xFF22384C)
 private val chipFill = Color(0xFF1B2A38)
 private val inkWhite = Color(0xFFEAF2FF)
@@ -451,13 +453,20 @@ private fun CurrentProjectCard(
                 .clickable(onClick = onOpen)
                 .padding(18.dp),
         ) {
-            Text(
-                text = stringResource(R.string.dashboard_current_project),
-                fontFamily = BalooFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
-                color = bodyGray,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SettingsIconTile(
+                    icon = Icons.Default.MenuBook,
+                    size = 32.dp,
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_current_project),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    color = bodyGray,
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BookCover(book = book, width = 64.dp, height = 86.dp)
@@ -558,13 +567,20 @@ private fun DailyGoalCard(
                 .background(cardFill)
                 .padding(18.dp),
         ) {
-            Text(
-                text = stringResource(R.string.dashboard_daily_goal),
-                fontFamily = BalooFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 21.sp,
-                color = inkWhite,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SettingsIconTile(
+                    icon = Icons.Default.DateRange,
+                    size = 32.dp,
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.dashboard_daily_goal),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 21.sp,
+                    color = inkWhite,
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val progress = if (goalWords > 0) {
@@ -670,6 +686,11 @@ private fun MyBooksHeader(onToggleSearch: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
+        SettingsIconTile(
+            icon = Icons.Default.Folder,
+            size = 32.dp,
+        )
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = stringResource(R.string.dashboard_my_books),
             fontFamily = BalooFamily,
@@ -863,22 +884,17 @@ private fun QuickActionPill(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .pressScale(press)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(20.dp))
             .background(cardFill)
             .bouncyClick(press, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = inkCyan,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(12.dp))
+        SettingsIconTile(icon = icon, size = 44.dp)
+        Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = label,
             fontFamily = BalooFamily,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = inkWhite,
             maxLines = 1,
