@@ -64,10 +64,10 @@ import com.quillora.novelwriter.ui.onboarding.WelcomeScreen
 import com.quillora.novelwriter.ui.stats.StatsScreen
 import com.quillora.novelwriter.ui.timeline.TimelineScreen
 
-@Composable
 private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
+@Composable
 fun QuilloraNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
