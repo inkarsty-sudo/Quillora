@@ -252,3 +252,13 @@ fun ExportScreen(
 
     SnackbarHost(hostState = snackbarHostState)
 }
+
+private fun ExportFormat.labelRes(): Int = when (this) {
+    ExportFormat.TXT -> R.string.export_format_txt
+    ExportFormat.MARKDOWN -> R.string.export_format_md
+    ExportFormat.HTML -> R.string.export_format_html
+    ExportFormat.RTF -> R.string.export_format_rtf
+    ExportFormat.DOCX -> R.string.export_format_docx
+    ExportFormat.EPUB -> R.string.export_format_epub
+    ExportFormat.PDF -> R.string.export_format_pdf
+}
