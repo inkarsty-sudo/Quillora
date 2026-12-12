@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -67,6 +68,7 @@ fun ResearchScreen(
     viewModel: ResearchViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val pinnedIds by viewModel.pinnedIds.collectAsStateWithLifecycle()
     var createOpen by remember { mutableStateOf(false) }
     var editItem by remember { mutableStateOf<ResearchItem?>(null) }
     var deleteItem by remember { mutableStateOf<ResearchItem?>(null) }
@@ -157,6 +159,10 @@ fun ResearchScreen(
                                     },
                                     onEdit = { editItem = item },
                                     onDelete = { deleteItem = item },
+                                    isPinned = item.id in pinnedIds,
+                                    onTogglePin = {
+                                        viewModel.setResearchPinned(item.id, item.id !in pinnedIds)
+                                    },
                                 )
                             }
                         }
@@ -221,6 +227,8 @@ private fun ResearchCard(
     onOpenLink: (String) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    isPinned: Boolean = false,
+    onTogglePin: () -> Unit = {},
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     Card(
@@ -232,6 +240,14 @@ private fun ResearchCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                if (isPinned) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.ic_pin),
+                        contentDescription = stringResource(R.string.research_pin),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(bottom = 2.dp).size(14.dp),
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(item.type.labelRes()),
@@ -277,6 +293,26 @@ private fun ResearchCard(
                     onClick = {
                         menuExpanded = false
                         onEdit()
+                    },
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (isPinned) R.string.research_unpin else R.string.research_pin,
+                            ),
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_pin),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onTogglePin()
                     },
                 )
                 DropdownMenuItem(

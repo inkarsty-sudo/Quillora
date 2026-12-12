@@ -81,6 +81,8 @@ import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.ui.components.bouncyClick
 import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.rememberPressScale
+import androidx.compose.foundation.horizontalScroll
+import com.quillora.novelwriter.core.utils.ContinuityChecker
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.Character
@@ -103,6 +105,8 @@ fun BibleScreen(
     val state = uiState
 
     val panelTexts by viewModel.panelTexts.collectAsStateWithLifecycle()
+    val pinnedNotes by viewModel.pinnedNotes.collectAsStateWithLifecycle()
+    val pinnedIds by viewModel.pinnedIds.collectAsStateWithLifecycle()
     var panelDrafts by remember { mutableStateOf(mapOf<String, String>()) }
     var expanded by remember { mutableStateOf(setOf<String>()) }
     val saveAll = {
@@ -302,6 +306,75 @@ fun BibleScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
+                if (pinnedNotes.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.bible_pinned_label),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = com.quillora.novelwriter.core.theme.StageColors.Dim,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                    ) {
+                        pinnedNotes.forEach { item ->
+                            Box(
+                                modifier = Modifier
+                                    .width(230.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(com.quillora.novelwriter.core.theme.StageColors.Chip)
+                                    .padding(12.dp),
+                            ) {
+                                Column {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = item.title,
+                                            fontFamily = BalooFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp,
+                                            color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        val pressPin = rememberPressScale()
+                                        Image(
+                                            painter = painterResource(R.drawable.ic_pin),
+                                            contentDescription = stringResource(R.string.bible_unpin),
+                                            modifier = Modifier
+                                                .pressScale(pressPin)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .bouncyClick(
+                                                    pressPin,
+                                                    onClick = { viewModel.setResearchPinned(item.id, false) },
+                                                )
+                                                .padding(6.dp)
+                                                .size(16.dp),
+                                        )
+                                    }
+                                    if (!item.content.isNullOrBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = item.content ?: "",
+                                            fontFamily = BalooFamily,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
+                                            color = com.quillora.novelwriter.core.theme.StageColors.Body,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 BiblePanelField(
                     text = panelText("Notes"),
                     onChange = { panelDrafts = panelDrafts + ("Notes" to it.take(1000)) },
@@ -311,6 +384,95 @@ fun BibleScreen(
                     ),
                     hint = stringResource(R.string.bible_notes_hint),
                 )
+                val noteDraft = panelText("Notes")
+                val refNames = remember(noteDraft) {
+                    Regex("\\[\\[([^\\]]{1,60})\\]\\]").findAll(noteDraft)
+                        .map { it.groupValues[1].trim() }
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .toList()
+                }
+                if (refNames.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                    ) {
+                        refNames.forEach { ref ->
+                            val isCharacter = state is UiState.Success &&
+                                state.characters.any { it.name.equals(ref, ignoreCase = true) }
+                            val isLocation = state is UiState.Success &&
+                                state.locations.any { it.name.equals(ref, ignoreCase = true) }
+                            val pressRef = rememberPressScale()
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .pressScale(pressRef)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(com.quillora.novelwriter.core.theme.StageColors.Chip)
+                                    .bouncyClick(
+                                        pressRef,
+                                        onClick = {
+                                            expanded = when {
+                                                isCharacter -> expanded + "Characters"
+                                                isLocation -> expanded + "Worldbuilding"
+                                                else -> expanded
+                                            }
+                                        },
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                Image(
+                                    painter = painterResource(
+                                        when {
+                                            isCharacter -> R.drawable.ic_people
+                                            isLocation -> R.drawable.ic_map_folded
+                                            else -> R.drawable.ic_notebook
+                                        },
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = ref,
+                                    fontFamily = BalooFamily,
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 13.sp,
+                                    color = com.quillora.novelwriter.core.theme.StageColors.Cyan,
+                                )
+                            }
+                        }
+                    }
+                }
+                if (state is UiState.Success) {
+                    val kindCharacter = stringResource(R.string.bible_kind_character)
+                    val kindLocation = stringResource(R.string.bible_kind_location)
+                    val canonNames = remember(state.characters, state.locations, kindCharacter, kindLocation) {
+                        state.characters.map { it.name to kindCharacter } +
+                            state.locations.map { it.name to kindLocation }
+                    }
+                    val driftWarnings = remember(noteDraft, canonNames) {
+                        ContinuityChecker.analyze(noteDraft).names
+                            .flatMap { (name, _) ->
+                                ContinuityChecker.closeMatches(name, canonNames).map { hit -> name to hit }
+                            }
+                            .distinct()
+                    }
+                    driftWarnings.forEach { (name, hit) ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.bible_canon_warning, name, hit.first, hit.second),
+                            fontFamily = BalooFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            color = com.quillora.novelwriter.core.theme.StageColors.Warning,
+                        )
+                    }
+                }
             }
 
             val allExpanded = allKeys.all { it in expanded }

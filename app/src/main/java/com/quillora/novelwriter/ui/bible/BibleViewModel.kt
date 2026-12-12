@@ -47,6 +47,7 @@ class BibleViewModel @Inject constructor(
     private val deleteLocationUseCase: DeleteLocationUseCase,
     private val saveAvatarUseCase: SaveAvatarUseCase,
     private val researchRepository: com.quillora.novelwriter.domain.repository.ResearchRepository,
+    private val userRepository: com.quillora.novelwriter.domain.repository.UserRepository,
 ) : ViewModel() {
 
     val bookId: String = savedStateHandle.toRoute<BibleRoute>().bookId
@@ -64,6 +65,33 @@ class BibleViewModel @Inject constructor(
                 SharingStarted.WhileSubscribed(5_000),
                 emptyMap(),
             )
+
+    val pinnedIds: StateFlow<Set<String>> = userRepository.pinnedResearchIds
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            emptySet(),
+        )
+
+    val pinnedNotes: StateFlow<List<com.quillora.novelwriter.domain.model.ResearchItem>> =
+        combine(
+            researchRepository.observeResearchItems(bookId),
+            userRepository.pinnedResearchIds,
+        ) { items, ids ->
+            items.filter { it.id in ids && it.title !in panelKeys }
+                .sortedByDescending { it.createdAt }
+        }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                emptyList(),
+            )
+
+    fun setResearchPinned(id: String, pinned: Boolean) {
+        viewModelScope.launch {
+            userRepository.setResearchPinned(id, pinned)
+        }
+    }
 
     fun savePanel(title: String, text: String) {
         viewModelScope.launch {

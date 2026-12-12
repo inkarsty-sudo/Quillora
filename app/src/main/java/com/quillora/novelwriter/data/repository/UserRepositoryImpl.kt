@@ -162,4 +162,19 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    override val pinnedResearchIds: Flow<Set<String>> =
+        context.userDataStore.data.map { preferences ->
+            preferences[UserPreferenceKeys.PINNED_RESEARCH] ?: emptySet()
+        }
+
+    override suspend fun setResearchPinned(id: String, pinned: Boolean) {
+        withContext(Dispatchers.IO) {
+            context.userDataStore.edit { preferences ->
+                val current = preferences[UserPreferenceKeys.PINNED_RESEARCH] ?: emptySet()
+                preferences[UserPreferenceKeys.PINNED_RESEARCH] =
+                    if (pinned) current + id else current - id
+            }
+        }
+    }
 }

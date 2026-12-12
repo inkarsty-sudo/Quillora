@@ -35,6 +35,7 @@ class ResearchViewModel @Inject constructor(
     private val createResearchItemUseCase: CreateResearchItemUseCase,
     private val updateResearchItemUseCase: UpdateResearchItemUseCase,
     private val deleteResearchItemUseCase: DeleteResearchItemUseCase,
+    private val userRepository: com.quillora.novelwriter.domain.repository.UserRepository,
 ) : ViewModel() {
 
     val bookId: String = savedStateHandle.toRoute<ResearchRoute>().bookId
@@ -70,6 +71,19 @@ class ResearchViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = UiState.Loading,
         )
+
+    val pinnedIds: StateFlow<Set<String>> = userRepository.pinnedResearchIds
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            emptySet(),
+        )
+
+    fun setResearchPinned(id: String, pinned: Boolean) {
+        viewModelScope.launch {
+            userRepository.setResearchPinned(id, pinned)
+        }
+    }
 
     fun setFilter(type: ResearchType?) {
         filter.value = type

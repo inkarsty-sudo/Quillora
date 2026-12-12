@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
 val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "quillora_user_prefs")
@@ -30,6 +31,7 @@ object UserPreferenceKeys {
     val PIN_HASH = stringPreferencesKey("pin_hash")
     val APP_DESIGN = stringPreferencesKey("app_design")
     val ACCENT_COLOR = intPreferencesKey("accent_color")
+    val PINNED_RESEARCH = stringSetPreferencesKey("pinned_research_ids")
     val APP_ICON = stringPreferencesKey("app_icon")
     val LAST_SCENE_ID = stringPreferencesKey("last_scene_id")
     val PEN_NAME = stringPreferencesKey("pen_name")

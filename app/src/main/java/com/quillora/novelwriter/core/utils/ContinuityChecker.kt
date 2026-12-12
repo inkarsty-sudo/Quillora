@@ -24,6 +24,35 @@ object ContinuityChecker {
         "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "New", "Old",
     )
 
+    /**
+     * Names from [candidates] that sit suspiciously close to [name] —
+     * the early-warning system for canon drift ("Kael" vs "Kaela").
+     * Each hit carries the label of its canon kind.
+     */
+    fun closeMatches(name: String, candidates: List<Pair<String, String>>): List<Pair<String, String>> {
+        if (name.length < 4) return emptyList()
+        return candidates
+            .filter { (other, _) ->
+                other != name && other.length >= 4 && levenshtein(name.lowercase(), other.lowercase()) <= 2
+            }
+            .map { (other, label) -> other to label }
+    }
+
+    private fun levenshtein(a: String, b: String): Int {
+        if (a == b) return 0
+        val prev = IntArray(b.length + 1) { it }
+        val curr = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            curr[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                curr[j] = minOf(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
+            }
+            for (j in 0..b.length) prev[j] = curr[j]
+        }
+        return prev[b.length]
+    }
+
     fun analyze(text: String): Report {
         val sentences = text.split(Regex("(?<=[.!?])\\s+"))
         val counts = HashMap<String, Int>()

@@ -811,4 +811,12 @@
     <string name="accent_coral">Coral</string>
     <string name="accent_amber">Amber</string>
     <string name="accent_emerald">Emerald</string>
+    <string name="timeline_subtitle">%1$d scenes in story order</string>
+    <string name="bible_pinned_label">Pinned notes</string>
+    <string name="bible_unpin">Unpin</string>
+    <string name="bible_canon_warning">%1$s is close to %2$s — a %3$s already in your canon. Double-check before they drift apart.</string>
+    <string name="bible_kind_character">character</string>
+    <string name="bible_kind_location">location</string>
+    <string name="research_pin">Pin</string>
+    <string name="research_unpin">Unpin</string>
 </resources>

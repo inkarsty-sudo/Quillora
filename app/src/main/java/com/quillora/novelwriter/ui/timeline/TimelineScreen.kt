@@ -1,8 +1,11 @@
 // File: app/src/main/java/com/quillora/novelwriter/ui/timeline/TimelineScreen.kt
-// Timeline screen: vertical story chronology of scenes with editable story dates.
+// Timeline screen: the story chronology on the stage — scenes in order with
+// editable story dates, an accent rail and the app's expressive entrances.
 
 package com.quillora.novelwriter.ui.timeline
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,16 +22,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +36,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,16 +43,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.quillora.novelwriter.R
-import com.quillora.novelwriter.ui.components.WaveTopBar
+import com.quillora.novelwriter.core.theme.BalooFamily
+import com.quillora.novelwriter.core.theme.StageColors
 import com.quillora.novelwriter.ui.bookdetail.labelRes
+import com.quillora.novelwriter.ui.components.QuilloraTopBar
+import com.quillora.novelwriter.ui.components.bouncyClick
+import com.quillora.novelwriter.ui.components.pressScale
+import com.quillora.novelwriter.ui.components.rememberPressScale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimelineScreen(
     onBack: () -> Unit,
@@ -65,18 +71,9 @@ fun TimelineScreen(
     val state = uiState
 
     Scaffold(
+        containerColor = StageColors.Canvas,
         topBar = {
-            WaveTopBar(
-                title = { Text(stringResource(R.string.timeline_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.editor_back),
-                        )
-                    }
-                },
-            )
+            QuilloraTopBar(onBack = onBack)
         },
     ) { paddingValues ->
         when (state) {
@@ -85,7 +82,7 @@ fun TimelineScreen(
                     modifier = Modifier.fillMaxSize().padding(paddingValues),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = StageColors.CyanBright)
                 }
             }
             is TimelineViewModel.UiState.Error -> {
@@ -95,36 +92,62 @@ fun TimelineScreen(
                 ) {
                     Text(
                         text = stringResource(state.messageRes),
-                        color = MaterialTheme.colorScheme.error,
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 15.sp,
+                        color = StageColors.Warning,
                     )
                 }
             }
             is TimelineViewModel.UiState.Success -> {
-                if (state.entries.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize().padding(paddingValues),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.timeline_no_scenes),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().padding(paddingValues),
-                        contentPadding = PaddingValues(16.dp),
-                    ) {
-                        itemsIndexed(
-                            items = state.entries,
-                            key = { _, entry -> entry.scene.id },
-                        ) { index, entry ->
-                            TimelineRow(
-                                entry = entry,
-                                isLast = index == state.entries.lastIndex,
-                                onClick = { onSceneClick(entry.scene.id) },
-                                onEditDate = { dateEditEntry = entry },
+                Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+                    Text(
+                        text = stringResource(R.string.timeline_title),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 28.sp,
+                        color = StageColors.Ink,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.timeline_subtitle, state.entries.size),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        color = StageColors.Body,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                    if (state.entries.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.timeline_no_scenes),
+                                fontFamily = BalooFamily,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 15.sp,
+                                color = StageColors.Dim,
                             )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+                        ) {
+                            itemsIndexed(
+                                items = state.entries,
+                                key = { _, entry -> entry.scene.id },
+                            ) { index, entry ->
+                                AppearOnLoad(delayMillis = 80 + index * 55) {
+                                    TimelineRow(
+                                        entry = entry,
+                                        isLast = index == state.entries.lastIndex,
+                                        onClick = { onSceneClick(entry.scene.id) },
+                                        onEditDate = { dateEditEntry = entry },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -136,7 +159,14 @@ fun TimelineScreen(
         var dateText by remember { mutableStateOf(entry.scene.storyDate ?: "") }
         AlertDialog(
             onDismissRequest = { dateEditEntry = null },
-            title = { Text(stringResource(R.string.timeline_edit_date)) },
+            title = {
+                Text(
+                    text = stringResource(R.string.timeline_edit_date),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    color = StageColors.Ink,
+                )
+            },
             text = {
                 OutlinedTextField(
                     value = dateText,
@@ -153,15 +183,41 @@ fun TimelineScreen(
                         dateEditEntry = null
                     },
                 ) {
-                    Text(stringResource(R.string.dialog_save))
+                    Text(
+                        text = stringResource(R.string.dialog_save),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = StageColors.CyanBright,
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { dateEditEntry = null }) {
-                    Text(stringResource(R.string.dialog_cancel))
+                    Text(
+                        text = stringResource(R.string.dialog_cancel),
+                        fontFamily = BalooFamily,
+                        fontWeight = FontWeight.Medium,
+                        color = StageColors.Body,
+                    )
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun AppearOnLoad(
+    delayMillis: Int = 0,
+    content: @Composable () -> Unit,
+) {
+    val visibleState = remember {
+        MutableTransitionState(false).apply { targetState = true }
+    }
+    AnimatedVisibility(
+        visibleState = visibleState,
+        enter = com.quillora.novelwriter.ui.components.stageEnter(delayMillis),
+    ) {
+        content()
     }
 }
 
@@ -177,74 +233,100 @@ private fun TimelineRow(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 modifier = Modifier
-                    .size(12.dp)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    .size(11.dp)
+                    .background(StageColors.CyanBright, CircleShape),
             )
             if (!isLast) {
                 Box(
                     modifier = Modifier
                         .width(2.dp)
-                        .height(72.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant),
+                        .height(84.dp)
+                        .background(StageColors.Chip),
                 )
             }
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Card(
-            onClick = onClick,
+        Spacer(modifier = Modifier.width(14.dp))
+        val press = rememberPressScale()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f)
-                .padding(bottom = 8.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
+                .padding(bottom = 10.dp)
+                .pressScale(press)
+                .clip(RoundedCornerShape(20.dp))
+                .background(StageColors.Row)
+                .bouncyClick(press, onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
         ) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = entry.scene.storyDate
-                            ?: stringResource(R.string.timeline_no_date),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = entry.scene.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = entry.chapterTitle + entry.povName?.let { " · " + it }.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = stringResource(entry.scene.sceneStatus.labelRes()) + " · " +
-                            stringResource(R.string.bookdetail_words, entry.scene.wordCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(StageColors.Highlight)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            text = entry.scene.storyDate
+                                ?: stringResource(R.string.timeline_no_date),
+                            fontFamily = BalooFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = StageColors.Cyan,
+                        )
+                    }
                 }
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.bookshelf_book_options),
-                    )
-                }
-                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.timeline_edit_date)) },
-                        onClick = {
-                            menuExpanded = false
-                            onEditDate()
-                        },
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = entry.scene.title,
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 17.sp,
+                    color = StageColors.Ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = entry.chapterTitle + entry.povName?.let { " · " + it }.orEmpty(),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = StageColors.Body,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(entry.scene.sceneStatus.labelRes()) + " · " +
+                        stringResource(R.string.bookdetail_words, entry.scene.wordCount),
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp,
+                    color = StageColors.Dim,
+                )
+            }
+            IconButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(R.string.bookshelf_book_options),
+                    tint = StageColors.Dim,
+                )
+            }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = stringResource(R.string.timeline_edit_date),
+                            fontFamily = BalooFamily,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onEditDate()
+                    },
+                )
             }
         }
     }
