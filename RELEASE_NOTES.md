@@ -153,3 +153,27 @@ compositions of four to five stage colours drawn live:
   every screen size.
 - **Display fixes:** the Continue Writing action can no longer break
   mid-word on narrow screens, and every bottom-bar label holds one line.
+
+---
+
+## 🧭 Build 15 — cover studio, expressive loaders, living buttons
+
+The release that makes the app yours and alive:
+
+- **🖼 Cover studio.** Every book can now wear a real photo from your
+  device, one of eight colours, or one of four shape patterns (auto,
+  horizon, arch, ribbon) — with a live preview. The camera badge on the
+  book opens it anywhere.
+- **⏳ Expressive loaders.** Loading is now a show: a shape that morphs
+  and rotates with spring kicks (the Material 3 Expressive loading
+  language) and an orbiting-dot variant replace every plain spinner.
+- **🚫 No more white flash.** The stage canvas is the window now — page
+  transitions stay dark and seamless end to end.
+- **🌀 Buttons that spin.** The onboarding continue button spins on click
+  before it advances; the shape art breathes — twinkling stars, a pulsing
+  spark.
+- **✍️ Editor upgrades.** Insert real photos from your gallery right at
+  the caret, plus quick heading, quote and list inserts in the accessory
+  toolbar.
+
+Quillora 0.0.4-alpha — the covers are yours.
