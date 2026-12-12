@@ -678,6 +678,8 @@ private fun FlowSheet(
             )
             Spacer(modifier = Modifier.weight(1f))
             val press = rememberPressScale()
+            val spin = remember { androidx.compose.animation.core.Animatable(0f) }
+            val spinScope = androidx.compose.runtime.rememberCoroutineScope()
             Box(
                 modifier = Modifier
                     .size(if (circle) 72.dp else 88.dp)
@@ -688,7 +690,21 @@ private fun FlowSheet(
                             listOf(Color(0xFF0A5A66), Color(0xFF004450)),
                         ),
                     )
-                    .bouncyClick(press, onClick = onClick),
+                    .bouncyClick(
+                        press,
+                        onClick = {
+                            spinScope.launch {
+                                spin.animateTo(
+                                    spin.value + 360f,
+                                    androidx.compose.animation.core.spring(
+                                        dampingRatio = 0.55f,
+                                        stiffness = 190f,
+                                    ),
+                                )
+                                onClick()
+                            }
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -699,7 +715,9 @@ private fun FlowSheet(
                     },
                     contentDescription = stringResource(R.string.flow_cd_next),
                     tint = Color(0xFFBFF0F5),
-                    modifier = Modifier.size(if (circle) 30.dp else 34.dp),
+                    modifier = Modifier
+                        .size(if (circle) 30.dp else 34.dp)
+                        .rotate(spin.value),
                 )
             }
         }

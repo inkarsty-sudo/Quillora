@@ -48,6 +48,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.rotate
+import kotlinx.coroutines.launch
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.ui.components.bouncyClick
@@ -174,6 +176,8 @@ fun WelcomeScreen(onNext: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 val press = rememberPressScale()
+                val spin = remember { androidx.compose.animation.core.Animatable(0f) }
+                val spinScope = androidx.compose.runtime.rememberCoroutineScope()
                 Box(
                     modifier = Modifier
                         .size(72.dp)
@@ -184,14 +188,30 @@ fun WelcomeScreen(onNext: () -> Unit) {
                             ),
                             shape = CircleShape,
                         )
-                        .bouncyClick(press, onClick = onNext),
+                        .bouncyClick(
+                            press,
+                            onClick = {
+                                spinScope.launch {
+                                    spin.animateTo(
+                                        spin.value + 360f,
+                                        androidx.compose.animation.core.spring(
+                                            dampingRatio = 0.55f,
+                                            stiffness = 190f,
+                                        ),
+                                    )
+                                    onNext()
+                                }
+                            },
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Default.ArrowForward,
                         contentDescription = stringResource(R.string.welcome_cd_continue),
                         tint = Color(0xFFBFF0F5),
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier
+                            .size(30.dp)
+                            .rotate(spin.value),
                     )
                 }
             }

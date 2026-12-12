@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,6 +87,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.width
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -823,6 +823,19 @@ private fun WritingSurface(
                 }
             },
         )
+        val coverVm: com.quillora.novelwriter.ui.cover.CoverEditorViewModel =
+            androidx.hilt.navigation.compose.hiltViewModel()
+        val insertScope = androidx.compose.runtime.rememberCoroutineScope()
+        val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+            contract = androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+        ) { uri ->
+            if (uri != null) {
+                insertScope.launch {
+                    val path = coverVm.saveCover(uri)
+                    viewModel.insertAtCaret("\n![image](" + path + ")\n")
+                }
+            }
+        }
         AccessoryToolbar(
             onUndo = { viewModel.undo() },
             onRedo = { viewModel.redo() },
@@ -830,6 +843,13 @@ private fun WritingSurface(
             onTab = { viewModel.insertAtCaret("    ") },
             onBold = { viewModel.wrapSelection("**", "**") },
             onItalic = { viewModel.wrapSelection("*", "*") },
+            onImage = {
+                imagePicker.launch(
+                    androidx.activity.result.PickVisualMediaRequest(
+                        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+                    ),
+                )
+            },
         )
     }
 }

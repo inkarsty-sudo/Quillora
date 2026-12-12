@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -34,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.WaveTopBar
 import kotlinx.coroutines.delay
@@ -105,7 +105,7 @@ fun SprintScreen(onBack: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(40.dp))
             Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
+                QuillLoader(
                     progress = {
                         if (totalSeconds == 0) {
                             0f

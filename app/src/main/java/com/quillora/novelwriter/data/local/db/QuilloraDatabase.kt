@@ -45,7 +45,7 @@ import com.quillora.novelwriter.data.local.entity.WritingLogEntity
         SceneCommentEntity::class,
         CharacterRelationshipEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(RoomConverters::class)
@@ -121,6 +121,16 @@ abstract class QuilloraDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE scenes ADD COLUMN participatingCharacterIds TEXT NOT NULL DEFAULT ''",
+                )
+            }
+        }
+
+        /** V7 adds the cover image and the chosen cover pattern. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE books ADD COLUMN coverImage TEXT")
+                db.execSQL(
+                    "ALTER TABLE books ADD COLUMN coverPattern INTEGER NOT NULL DEFAULT -1",
                 )
             }
         }

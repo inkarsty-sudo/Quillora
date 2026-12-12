@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -83,6 +82,7 @@ import com.quillora.novelwriter.ui.components.pressScale
 import com.quillora.novelwriter.ui.components.rememberPressScale
 import androidx.compose.foundation.horizontalScroll
 import com.quillora.novelwriter.core.utils.ContinuityChecker
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.WaveLoader
 import com.quillora.novelwriter.domain.model.Character

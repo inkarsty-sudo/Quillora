@@ -37,6 +37,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BookCoverColor
 import com.quillora.novelwriter.core.theme.BookCoverColors
@@ -52,6 +59,8 @@ data class BookDraft(
     val targetWordCount: Int,
     val dailyGoal: Int,
     val status: BookStatus,
+    val coverImage: String? = null,
+    val coverPattern: Int = -1,
 )
 
 @Composable
@@ -65,6 +74,9 @@ fun BookEditDialog(
     var genre by remember { mutableStateOf(existing?.genre ?: "") }
     var description by remember { mutableStateOf(existing?.description ?: "") }
     var coverColor by remember { mutableStateOf(existing?.coverColor ?: BookCoverColors.Amber) }
+    var coverImage by remember { mutableStateOf(existing?.coverImage) }
+    var coverPattern by remember { mutableStateOf(existing?.coverPattern ?: -1) }
+    var coverEditorOpen by remember { mutableStateOf(false) }
     var targetWords by remember { mutableStateOf(existing?.targetWordCount?.toString() ?: "") }
     var dailyGoal by remember { mutableStateOf(existing?.dailyGoal?.toString() ?: "") }
     var status by remember { mutableStateOf(existing?.status ?: BookStatus.PLANNING) }
@@ -86,6 +98,39 @@ fun BookEditDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                val coverPress = com.quillora.novelwriter.ui.components.rememberPressScale()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (!coverImage.isNullOrBlank()) {
+                        coil3.compose.AsyncImage(
+                            model = coverImage,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(width = 44.dp, height = 60.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                        )
+                    } else {
+                        com.quillora.novelwriter.ui.components.ShapeCover(
+                            seed = existing?.id?.hashCode() ?: 0,
+                            pattern = coverPattern,
+                            modifier = Modifier
+                                .size(width = 44.dp, height = 60.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    TextButton(onClick = { coverEditorOpen = true }) {
+                        Text(
+                            text = stringResource(R.string.cover_edit),
+                            fontFamily = BalooFamily,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 OutlinedTextField(
                     value = title,
                     onValueChange = {
@@ -183,9 +228,11 @@ fun BookEditDialog(
                                 coverColor = coverColor,
                                 targetWordCount = targetWords.toIntOrNull() ?: 0,
                                 dailyGoal = dailyGoal.toIntOrNull() ?: 500,
-                                status = status,
+                                status = status,,
+                                coverImage = coverImage,
+                                coverPattern = coverPattern
+                            ),
                             )
-                        )
                     }
                 },
             )
@@ -198,6 +245,21 @@ fun BookEditDialog(
             )
         },
     )
+
+    if (coverEditorOpen) {
+        com.quillora.novelwriter.ui.cover.CoverEditorSheet(
+            title = title.ifBlank { existing?.title ?: "" },
+            seed = existing?.id?.hashCode() ?: 0,
+            initial = com.quillora.novelwriter.ui.cover.CoverChoice(coverColor, coverImage, coverPattern),
+            onDismiss = { coverEditorOpen = false },
+            onApply = { choice ->
+                coverColor = choice.color
+                coverImage = choice.image
+                coverPattern = choice.pattern
+                coverEditorOpen = false
+            },
+        )
+    }
 }
 
 @Composable

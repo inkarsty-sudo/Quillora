@@ -15,6 +15,8 @@ data class BookEntity(
     val genre: String,
     val description: String,
     val coverColor: Int,
+    val coverImage: String? = null,
+    val coverPattern: Int = -1,
     val targetWordCount: Int,
     val dailyGoal: Int,
     val status: BookStatus,

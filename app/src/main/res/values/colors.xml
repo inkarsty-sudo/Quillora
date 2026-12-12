@@ -15,4 +15,5 @@
     <color name="ic_launcher_background_graphite">#3A3B42</color>
     <color name="illustration_gray">#C9BFA9</color>
     <color name="illustration_parchment">#EDE5D4</color>
+    <color name="stage_canvas">#071220</color>
 </resources>

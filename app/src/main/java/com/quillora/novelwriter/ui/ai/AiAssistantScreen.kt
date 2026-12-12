@@ -21,7 +21,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.WaveTopBar
 import com.quillora.novelwriter.ui.components.SparkleLoader
@@ -188,7 +188,7 @@ fun AiAssistantScreen(
                     }
                     if (streaming) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp))
+                            QuillLoader(modifier = Modifier.height(20.dp).width(20.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.ai_streaming),

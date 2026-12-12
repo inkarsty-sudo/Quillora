@@ -520,6 +520,7 @@ fun AccessoryToolbar(
     onTab: () -> Unit,
     onBold: () -> Unit = {},
     onItalic: () -> Unit = {},
+    onImage: (() -> Unit)? = null,
 ) {
     val appear = remember {
         androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true }
@@ -595,6 +596,26 @@ fun AccessoryToolbar(
             label = "@",
             description = stringResource(R.string.editor_mention_title),
             onClick = { onInsert("@") },
+        )
+        ToolbarButton(
+            label = "H",
+            description = stringResource(R.string.editor_formatting),
+            onClick = { onInsert("\n## ") },
+        )
+        ToolbarButton(
+            label = "\u201C",
+            description = stringResource(R.string.editor_toolbar_quotes),
+            onClick = { onInsert("\n> ") },
+        )
+        ToolbarButton(
+            label = "\u2022",
+            description = stringResource(R.string.editor_formatting),
+            onClick = { onInsert("\n- ") },
+        )
+        ToolbarButton(
+            label = "\u25A3",
+            description = stringResource(R.string.editor_insert_image),
+            onClick = { onImage?.invoke() ?: onInsert("![]( )") },
         )
         ToolbarButton(
             icon = Icons.AutoMirrored.Filled.KeyboardTab,

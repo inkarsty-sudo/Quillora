@@ -819,4 +819,18 @@
     <string name="bible_kind_location">location</string>
     <string name="research_pin">Pin</string>
     <string name="research_unpin">Unpin</string>
+    <string name="cover_editor_title">Cover studio</string>
+    <string name="cover_edit">Edit cover</string>
+    <string name="cover_mode_photo">Photo</string>
+    <string name="cover_mode_color">Color</string>
+    <string name="cover_mode_shape">Shapes</string>
+    <string name="cover_pick_photo">Choose a photo from your device</string>
+    <string name="cover_replace_photo">Replace with another photo</string>
+    <string name="cover_pattern_auto">Auto</string>
+    <string name="cover_pattern_horizon">Horizon</string>
+    <string name="cover_pattern_arch">Arch</string>
+    <string name="cover_pattern_ribbon">Ribbon</string>
+    <string name="cover_apply">Apply cover</string>
+    <string name="editor_insert_image">Insert image</string>
+    <string name="editor_formatting">Formatting</string>
 </resources>

@@ -85,6 +85,16 @@ fun ShelfArt(modifier: Modifier = Modifier) {
 /** Create-book card: an open book with a rising spark. */
 @Composable
 fun CreateBookArt(modifier: Modifier = Modifier) {
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "spark")
+        .animateFloat(
+            initialValue = 0.7f,
+            targetValue = 1.15f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(900),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "pulse",
+        ).value
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -123,7 +133,7 @@ fun CreateBookArt(modifier: Modifier = Modifier) {
         // spark diamond
         val cx = w * 0.80f
         val cy = h * 0.20f
-        val r = w * 0.09f
+        val r = w * 0.09f * pulse
         val path = Path().apply {
             moveTo(cx, cy - r)
             lineTo(cx + r * 0.55f, cy)
@@ -138,6 +148,16 @@ fun CreateBookArt(modifier: Modifier = Modifier) {
 /** Story Bible hero: a heavy open book with a bookmark and stars. */
 @Composable
 fun BibleArt(modifier: Modifier = Modifier) {
+    val twinkle = androidx.compose.animation.core.rememberInfiniteTransition(label = "stars")
+        .animateFloat(
+            initialValue = 0.55f,
+            targetValue = 1.1f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(1100),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "twinkle",
+        ).value
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -182,7 +202,7 @@ fun BibleArt(modifier: Modifier = Modifier) {
         listOf(0.16f to 0.20f, 0.84f to 0.17f).forEach { (fx, fy) ->
             val cx = w * fx
             val cy = h * fy
-            val r = w * 0.055f
+            val r = w * 0.055f * twinkle
             val path = Path().apply {
                 moveTo(cx, cy - r)
                 lineTo(cx + r * 0.5f, cy)
@@ -304,6 +324,7 @@ fun PenArt(modifier: Modifier = Modifier) {
 fun ShapeCover(
     seed: Int,
     modifier: Modifier = Modifier,
+    pattern: Int = -1,
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -315,7 +336,7 @@ fun ShapeCover(
             StageColors.TileTop to StageColors.Cyan,
         )
         val (base, accent) = tones[seed.mod(tones.size)]
-        val variant = seed.mod(3)
+        val variant = if (pattern in 0..2) pattern else seed.mod(3)
 
         drawRoundRect(
             color = base,

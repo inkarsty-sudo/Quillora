@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -74,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.core.theme.StageColors
@@ -157,7 +157,7 @@ fun BookshelfScreen(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize().padding(padding),
                 ) {
-                    CircularProgressIndicator(color = StageColors.Cyan)
+                    QuillLoader(color = StageColors.Cyan)
                 }
             }
 
@@ -249,6 +249,8 @@ fun BookshelfScreen(
                         genre = draft.genre,
                         description = draft.description,
                         coverColor = draft.coverColor,
+                        coverImage = draft.coverImage,
+                        coverPattern = draft.coverPattern,
                         targetWordCount = draft.targetWordCount,
                         dailyGoal = draft.dailyGoal,
                         status = draft.status,
@@ -663,9 +665,21 @@ private fun BottomBarQuill(
 
 @Composable
 private fun BookCover(book: Book, width: Dp, height: Dp) {
+    if (!book.coverImage.isNullOrBlank()) {
+        coil3.compose.AsyncImage(
+            model = book.coverImage,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = width, height = height)
+                .clip(RoundedCornerShape(12.dp)),
+        )
+        return
+    }
     if (book.coverColor == 0) {
         com.quillora.novelwriter.ui.components.ShapeCover(
             seed = book.id.hashCode(),
+            pattern = book.coverPattern,
             modifier = Modifier
                 .size(width = width, height = height)
                 .clip(RoundedCornerShape(12.dp)),

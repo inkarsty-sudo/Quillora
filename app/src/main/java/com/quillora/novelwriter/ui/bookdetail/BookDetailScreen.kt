@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +94,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.shape.CircleShape
+import com.quillora.novelwriter.ui.components.QuillLoader
 import com.quillora.novelwriter.R
 import kotlinx.coroutines.launch
 import com.quillora.novelwriter.core.theme.WaveLoader
@@ -138,6 +138,7 @@ fun BookDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<DialogState>(DialogState.None) }
     var editBookOpen by remember { mutableStateOf(false) }
+    var coverEditorOpen by remember { mutableStateOf(false) }
     val state = uiState
 
     val drawerState = androidx.compose.material3.rememberDrawerState(
@@ -434,6 +435,28 @@ fun BookDetailScreen(
     if (editBookOpen) {
         val success = state as? BookDetailViewModel.UiState.Success
         if (success != null) {
+            if (coverEditorOpen) {
+                com.quillora.novelwriter.ui.cover.CoverEditorSheet(
+                    title = success.book.title,
+                    seed = success.book.id.hashCode(),
+                    initial = com.quillora.novelwriter.ui.cover.CoverChoice(
+                        color = success.book.coverColor,
+                        image = success.book.coverImage,
+                        pattern = success.book.coverPattern,
+                    ),
+                    onDismiss = { coverEditorOpen = false },
+                    onApply = { choice ->
+                        viewModel.updateBook(
+                            success.book.copy(
+                                coverColor = choice.color,
+                                coverImage = choice.image,
+                                coverPattern = choice.pattern,
+                            ),
+                        )
+                        coverEditorOpen = false
+                    },
+                )
+            }
             com.quillora.novelwriter.ui.bookshelf.BookEditDialog(
                 existing = success.book,
                 onDismiss = { editBookOpen = false },
@@ -445,6 +468,8 @@ fun BookDetailScreen(
                             genre = draft.genre,
                             description = draft.description,
                             coverColor = draft.coverColor,
+                            coverImage = draft.coverImage,
+                            coverPattern = draft.coverPattern,
                             targetWordCount = draft.targetWordCount,
                             dailyGoal = draft.dailyGoal,
                             status = draft.status,
@@ -484,7 +509,7 @@ private fun BookWorkspace(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(StageColors.Pill)
-                        .clickable(onClick = onEditBook),
+                        .clickable(onClick = { coverEditorOpen = true }),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_camera),
@@ -631,9 +656,21 @@ private fun BookWorkspace(
 
 @Composable
 private fun CoverArt(book: com.quillora.novelwriter.domain.model.Book, width: Dp, height: Dp) {
+    if (!book.coverImage.isNullOrBlank()) {
+        coil3.compose.AsyncImage(
+            model = book.coverImage,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(width = width, height = height)
+                .clip(RoundedCornerShape(16.dp)),
+        )
+        return
+    }
     if (book.coverColor == 0) {
         com.quillora.novelwriter.ui.components.ShapeCover(
             seed = book.id.hashCode(),
+            pattern = book.coverPattern,
             modifier = Modifier
                 .size(width = width, height = height)
                 .clip(RoundedCornerShape(16.dp)),
