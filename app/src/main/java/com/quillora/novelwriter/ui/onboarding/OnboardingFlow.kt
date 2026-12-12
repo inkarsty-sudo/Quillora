@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.layout.aspectRatio
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.data.preferences.UserPreferenceKeys
 import com.quillora.novelwriter.data.preferences.userDataStore
@@ -274,11 +275,10 @@ private fun PenNamePage(
         }
 
         Spacer(modifier = Modifier.height(61.dp))
-        Image(
-            painter = painterResource(R.drawable.onboarding_penname),
-            contentDescription = null,
+        com.quillora.novelwriter.ui.components.PenArt(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
+                .aspectRatio(3f / 2f)
                 .align(Alignment.CenterHorizontally),
         )
         Spacer(modifier = Modifier.height(30.dp))

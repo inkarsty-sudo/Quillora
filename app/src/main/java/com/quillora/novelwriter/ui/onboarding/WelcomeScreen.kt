@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.aspectRatio
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.ui.components.bouncyClick
@@ -126,11 +127,10 @@ fun WelcomeScreen(onNext: () -> Unit) {
 
             Spacer(modifier = Modifier.height(63.dp))
 
-            Image(
-                painter = painterResource(R.drawable.onboarding_writer),
-                contentDescription = null,
+            com.quillora.novelwriter.ui.components.WriterArt(
                 modifier = Modifier
                     .fillMaxWidth(0.84f)
+                    .aspectRatio(4f / 3f)
                     .align(Alignment.CenterHorizontally),
             )
 

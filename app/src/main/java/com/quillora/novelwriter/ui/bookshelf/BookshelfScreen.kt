@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -337,12 +338,10 @@ private fun GreetingSection() {
 
 @Composable
 private fun ShelfIllustration() {
-    Image(
-        painter = painterResource(R.drawable.illus_shelf),
-        contentDescription = null,
-        contentScale = ContentScale.FillWidth,
+    com.quillora.novelwriter.ui.components.ShelfArt(
         modifier = Modifier
             .fillMaxWidth()
+            .aspectRatio(2.6f)
             .padding(top = 18.dp),
     )
 }
@@ -361,9 +360,7 @@ private fun CreateBookCard(onClick: () -> Unit) {
             .bouncyClick(press, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 18.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.illus_create_book),
-            contentDescription = null,
+        com.quillora.novelwriter.ui.components.CreateBookArt(
             modifier = Modifier.size(72.dp),
         )
         Spacer(modifier = Modifier.width(16.dp))
@@ -666,15 +663,9 @@ private fun BottomBarQuill(
 
 @Composable
 private fun BookCover(book: Book, width: Dp, height: Dp) {
-    val art: Painter? = when (book.id.hashCode().mod(2)) {
-        0 -> painterResource(R.drawable.cover_castle)
-        else -> painterResource(R.drawable.cover_chronicle)
-    }
-    if (book.coverColor == 0 && art != null) {
-        Image(
-            painter = art,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
+    if (book.coverColor == 0) {
+        com.quillora.novelwriter.ui.components.ShapeCover(
+            seed = book.id.hashCode(),
             modifier = Modifier
                 .size(width = width, height = height)
                 .clip(RoundedCornerShape(12.dp)),

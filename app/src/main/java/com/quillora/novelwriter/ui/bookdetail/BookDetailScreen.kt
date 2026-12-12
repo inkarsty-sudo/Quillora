@@ -632,15 +632,8 @@ private fun BookWorkspace(
 @Composable
 private fun CoverArt(book: com.quillora.novelwriter.domain.model.Book, width: Dp, height: Dp) {
     if (book.coverColor == 0) {
-        val art = if (book.id.hashCode().mod(2) == 0) {
-            R.drawable.cover_castle
-        } else {
-            R.drawable.cover_chronicle
-        }
-        Image(
-            painter = painterResource(art),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
+        com.quillora.novelwriter.ui.components.ShapeCover(
+            seed = book.id.hashCode(),
             modifier = Modifier
                 .size(width = width, height = height)
                 .clip(RoundedCornerShape(16.dp)),
@@ -927,8 +920,11 @@ private fun WorkspaceBottomBar(
                 text = stringResource(R.string.bookdetail_continue),
                 fontFamily = BalooFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 color = StageColors.OnCyan,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -961,6 +957,9 @@ private fun BottomActionItem(
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
             color = StageColors.Ink,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

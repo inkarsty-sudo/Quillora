@@ -136,9 +136,7 @@ fun BibleScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
             ) {
-                Image(
-                    painter = painterResource(R.drawable.illus_bible_hero),
-                    contentDescription = null,
+                com.quillora.novelwriter.ui.components.BibleArt(
                     modifier = Modifier.size(132.dp),
                 )
                 Spacer(modifier = Modifier.width(16.dp))
