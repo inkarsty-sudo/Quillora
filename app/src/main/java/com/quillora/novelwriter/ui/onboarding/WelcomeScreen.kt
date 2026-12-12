@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.rotate
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.remember
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.core.theme.BalooFamily
 import com.quillora.novelwriter.ui.components.bouncyClick

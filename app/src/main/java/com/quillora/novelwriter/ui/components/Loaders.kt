@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toPx
 import com.quillora.novelwriter.core.theme.StageColors
 import kotlin.math.PI
 import kotlin.math.cos
@@ -42,7 +43,42 @@ import kotlin.math.sin
 fun QuillLoader(
     modifier: Modifier = Modifier,
     color: androidx.compose.ui.graphics.Color = StageColors.CyanBright,
+    progress: (() -> Float)? = null,
+    strokeWidth: androidx.compose.ui.unit.Dp = 5.dp,
 ) {
+    if (progress != null) {
+        Canvas(modifier = modifier) {
+            val stroke = strokeWidth.toPx()
+            val inset = stroke / 2f + 2f
+            val arcSize = Size(size.width - 2f * inset, size.height - 2f * inset)
+            val topLeft = Offset(inset, inset)
+            drawArc(
+                color = StageColors.Chip.copy(alpha = 0.7f),
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = stroke,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                ),
+            )
+            drawArc(
+                color = color,
+                startAngle = -90f,
+                sweepAngle = 360f * progress().coerceIn(0f, 1f),
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(
+                    width = stroke,
+                    cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                ),
+            )
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "quillLoader")
     val spin by transition.animateFloat(
         initialValue = 0f,

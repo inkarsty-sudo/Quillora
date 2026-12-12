@@ -4,6 +4,7 @@
 
 package com.quillora.novelwriter.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

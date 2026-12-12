@@ -318,6 +318,7 @@ fun BookDetailScreen(
                     onDraftChange = { draft = it },
                     previewMode = previewMode,
                     onEditBook = { editBookOpen = true },
+                    onEditCover = { coverEditorOpen = true },
                     onGenreChange = { viewModel.updateBook(state.book.copy(genre = it)) },
                     paddingValues = paddingValues,
                 )
@@ -489,6 +490,7 @@ private fun BookWorkspace(
     onDraftChange: (TextFieldValue) -> Unit,
     previewMode: Boolean,
     onEditBook: () -> Unit,
+    onEditCover: () -> Unit = {},
     onGenreChange: (String) -> Unit,
     paddingValues: PaddingValues,
 ) {
@@ -509,7 +511,7 @@ private fun BookWorkspace(
                         .size(38.dp)
                         .clip(CircleShape)
                         .background(StageColors.Pill)
-                        .clickable(onClick = { coverEditorOpen = true }),
+                        .clickable(onClick = onEditCover),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_camera),
