@@ -3,6 +3,8 @@
 
 package com.quillora.novelwriter.ui.navigation
 
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -78,32 +80,48 @@ fun QuilloraNavHost(
         navController = navController,
         startDestination = if (onboardingCompleted) BookshelfRoute else WelcomeRoute,
         modifier = modifier,
+        // Forward: the new page glides in from the right while the old page
+        // drifts back and away — depth, direction and one choreographed beat.
         enterTransition = {
-            fadeIn(tween(420, easing = EmphasizedDecelerate)) +
+            slideInHorizontally(
+                animationSpec = tween(430, easing = EmphasizedDecelerate),
+                initialOffsetX = { it / 5 },
+            ) + fadeIn(tween(330, easing = EmphasizedDecelerate)) +
                 scaleIn(
-                    initialScale = 0.9f,
-                    animationSpec = tween(420, easing = EmphasizedDecelerate),
+                    initialScale = 0.97f,
+                    animationSpec = tween(430, easing = EmphasizedDecelerate),
                 )
         },
         exitTransition = {
-            fadeOut(tween(180, easing = EmphasizedAccelerate)) +
+            slideOutHorizontally(
+                animationSpec = tween(330, easing = EmphasizedAccelerate),
+                targetOffsetX = { -it / 8 },
+            ) + fadeOut(tween(250, easing = EmphasizedAccelerate)) +
                 scaleOut(
-                    targetScale = 1.06f,
-                    animationSpec = tween(220, easing = EmphasizedAccelerate),
+                    targetScale = 0.98f,
+                    animationSpec = tween(330, easing = EmphasizedAccelerate),
                 )
         },
+        // Back: mirrored — the page you return to rises from the left,
+        // the page you leave sails out to the right.
         popEnterTransition = {
-            fadeIn(tween(380, easing = EmphasizedDecelerate)) +
+            slideInHorizontally(
+                animationSpec = tween(390, easing = EmphasizedDecelerate),
+                initialOffsetX = { -it / 8 },
+            ) + fadeIn(tween(300, easing = EmphasizedDecelerate)) +
                 scaleIn(
-                    initialScale = 0.94f,
-                    animationSpec = tween(380, easing = EmphasizedDecelerate),
+                    initialScale = 0.98f,
+                    animationSpec = tween(390, easing = EmphasizedDecelerate),
                 )
         },
         popExitTransition = {
-            fadeOut(tween(200, easing = EmphasizedAccelerate)) +
+            slideOutHorizontally(
+                animationSpec = tween(340, easing = EmphasizedAccelerate),
+                targetOffsetX = { it / 5 },
+            ) + fadeOut(tween(250, easing = EmphasizedAccelerate)) +
                 scaleOut(
-                    targetScale = 1.08f,
-                    animationSpec = tween(220, easing = EmphasizedAccelerate),
+                    targetScale = 0.97f,
+                    animationSpec = tween(340, easing = EmphasizedAccelerate),
                 )
         },
     ) {
@@ -159,7 +177,28 @@ fun QuilloraNavHost(
         composable<AiKeysRoute> {
             AiKeysScreen(onBack = { navController.popBackStack() })
         }
-        composable<BookDetailRoute> { backStackEntry ->
+        composable<BookDetailRoute>(
+            enterTransition = {
+                slideInVertically(
+                    animationSpec = tween(440, easing = EmphasizedDecelerate),
+                    initialOffsetY = { it / 16 },
+                ) + fadeIn(tween(340, easing = EmphasizedDecelerate)) +
+                    scaleIn(
+                        initialScale = 0.92f,
+                        animationSpec = tween(440, easing = EmphasizedDecelerate),
+                    )
+            },
+            popExitTransition = {
+                slideOutVertically(
+                    animationSpec = tween(320, easing = EmphasizedAccelerate),
+                    targetOffsetY = { it / 16 },
+                ) + fadeOut(tween(230, easing = EmphasizedAccelerate)) +
+                    scaleOut(
+                        targetScale = 0.94f,
+                        animationSpec = tween(320, easing = EmphasizedAccelerate),
+                    )
+            },
+        ) { backStackEntry ->
             val detailBookId = backStackEntry.toRoute<BookDetailRoute>().bookId
             BookDetailScreen(
                 onBack = { navController.popBackStack() },
@@ -178,7 +217,24 @@ fun QuilloraNavHost(
                 onOpenNames = { navController.navigate(NameGeneratorRoute) },
             )
         }
-        composable<EditorRoute> { backStackEntry ->
+        composable<EditorRoute>(
+            enterTransition = {
+                slideInVertically(
+                    animationSpec = tween(430, easing = EmphasizedDecelerate),
+                    initialOffsetY = { it / 10 },
+                ) + fadeIn(tween(330, easing = EmphasizedDecelerate)) +
+                    scaleIn(
+                        initialScale = 0.98f,
+                        animationSpec = tween(430, easing = EmphasizedDecelerate),
+                    )
+            },
+            popExitTransition = {
+                slideOutVertically(
+                    animationSpec = tween(330, easing = EmphasizedAccelerate),
+                    targetOffsetY = { it / 10 },
+                ) + fadeOut(tween(240, easing = EmphasizedAccelerate))
+            },
+        ) { backStackEntry ->
             val editorSceneId = backStackEntry.toRoute<EditorRoute>().sceneId
             EditorScreen(
                 onBack = { navController.popBackStack() },

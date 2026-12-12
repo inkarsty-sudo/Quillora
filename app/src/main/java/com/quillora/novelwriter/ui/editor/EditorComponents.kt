@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import com.quillora.novelwriter.R
 import com.quillora.novelwriter.ui.components.bouncyClick
@@ -110,15 +111,26 @@ fun StatsBar(
         Spacer(modifier = Modifier.width(8.dp))
         StatChip(stringResource(R.string.editor_reading_time, readingMinutes))
         Spacer(modifier = Modifier.weight(1f))
-        Text(
-            text = stringResource(if (unsavedChanges) R.string.editor_unsaved else R.string.editor_saved),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (unsavedChanges) {
+        val saveTint by androidx.compose.animation.animateColorAsState(
+            targetValue = if (unsavedChanges) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+            animationSpec = tween(280, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+            label = "saveTint",
         )
+        androidx.compose.animation.Crossfade(
+            targetState = unsavedChanges,
+            animationSpec = tween(260, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+            label = "saveState",
+        ) { unsaved ->
+            Text(
+                text = stringResource(if (unsaved) R.string.editor_unsaved else R.string.editor_saved),
+                style = MaterialTheme.typography.labelMedium,
+                color = saveTint,
+            )
+        }
     }
 }
 
@@ -127,6 +139,9 @@ private fun StatChip(text: String) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .animateContentSize(
+                animationSpec = tween(240, easing = com.quillora.novelwriter.ui.components.EmphasizedDecelerate),
+            )
             .clip(RoundedCornerShape(14.dp))
             .background(com.quillora.novelwriter.core.theme.StageColors.Chip)
             .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -674,18 +689,29 @@ private fun ToolbarButton(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    TextButton(
-        onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = description },
+    val press = com.quillora.novelwriter.ui.components.rememberPressScale()
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .pressScale(press)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .bouncyClick(press, onClick = onClick)
+            .size(38.dp)
+            .semantics { contentDescription = description },
     ) {
         if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
+                tint = com.quillora.novelwriter.core.theme.StageColors.Ink,
                 modifier = Modifier.size(20.dp),
             )
         } else {
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                color = com.quillora.novelwriter.core.theme.StageColors.Ink,
+            )
         }
     }
 }
