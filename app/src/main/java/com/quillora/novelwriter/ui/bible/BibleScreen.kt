@@ -401,9 +401,9 @@ fun BibleScreen(
                             .horizontalScroll(rememberScrollState()),
                     ) {
                         refNames.forEach { ref ->
-                            val isCharacter = state is UiState.Success &&
+                            val isCharacter = state is BibleViewModel.UiState.Success &&
                                 state.characters.any { it.name.equals(ref, ignoreCase = true) }
-                            val isLocation = state is UiState.Success &&
+                            val isLocation = state is BibleViewModel.UiState.Success &&
                                 state.locations.any { it.name.equals(ref, ignoreCase = true) }
                             val pressRef = rememberPressScale()
                             Row(
@@ -447,7 +447,7 @@ fun BibleScreen(
                         }
                     }
                 }
-                if (state is UiState.Success) {
+                if (state is BibleViewModel.UiState.Success) {
                     val kindCharacter = stringResource(R.string.bible_kind_character)
                     val kindLocation = stringResource(R.string.bible_kind_location)
                     val canonNames = remember(state.characters, state.locations, kindCharacter, kindLocation) {
