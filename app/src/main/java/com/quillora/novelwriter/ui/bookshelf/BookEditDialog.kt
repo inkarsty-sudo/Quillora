@@ -228,11 +228,11 @@ fun BookEditDialog(
                                 coverColor = coverColor,
                                 targetWordCount = targetWords.toIntOrNull() ?: 0,
                                 dailyGoal = dailyGoal.toIntOrNull() ?: 500,
-                                status = status,,
+                                status = status,
                                 coverImage = coverImage,
-                                coverPattern = coverPattern
+                                coverPattern = coverPattern,
                             ),
-                            )
+                        )
                     }
                 },
             )
