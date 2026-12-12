@@ -28,7 +28,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toPx
 import com.quillora.novelwriter.core.theme.StageColors
 import kotlin.math.PI
 import kotlin.math.cos
