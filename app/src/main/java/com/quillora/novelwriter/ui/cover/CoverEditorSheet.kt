@@ -190,7 +190,7 @@ fun CoverEditorSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.height(120.dp),
                     ) {
-                        items(BookCoverColors.All.map { it.value }) { value ->
+                        items(BookCoverColors.All.map { it.argb }) { value ->
                             Box(
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
